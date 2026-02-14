@@ -1,94 +1,161 @@
-# Obsidian Sample Plugin
+# TagFlow Analytics
 
-This is a sample plugin for Obsidian (https://obsidian.md).
+An [Obsidian](https://obsidian.md) plugin that renders an interactive, force-directed **tag graph** for your vault — specifically designed for managing and exploring academic paper collections.
 
-This project uses TypeScript to provide type checking and documentation.
-The repo depends on the latest plugin API (obsidian.d.ts) in TypeScript Definition format, which contains TSDoc comments describing what it does.
+![Obsidian Plugin](https://img.shields.io/badge/Obsidian-Plugin-7C3AED)
+![Version](https://img.shields.io/badge/version-1.0.0-blue)
 
-This sample plugin demonstrates some of the basic functionality the plugin API can do.
-- Adds a ribbon icon, which shows a Notice when clicked.
-- Adds a command "Open Sample Modal" which opens a Modal.
-- Adds a plugin setting tab to the settings page.
-- Registers a global click event and output 'click' to the console.
-- Registers a global interval which logs 'setInterval' to the console.
+---
 
-## First time developing plugins?
+## ✨ Features
 
-Quick starting guide for new plugin devs:
+### 🔗 Interactive Force Graph
+- Force-directed layout powered by [force-graph](https://github.com/vasturiano/force-graph) (D3-based)
+- Fully interactive: **pan, zoom, drag** nodes in real time
+- Click on any node to open the corresponding file in Obsidian
+- Hover preview: hovering over a paper node shows Obsidian's native page preview
 
-- Check if [someone already developed a plugin for what you want](https://obsidian.md/plugins)! There might be an existing plugin similar enough that you can partner up with.
-- Make a copy of this repo as a template with the "Use this template" button (login to GitHub if you don't see it).
-- Clone your repo to a local development folder. For convenience, you can place this folder in your `.obsidian/plugins/your-plugin-name` folder.
-- Install NodeJS, then run `npm i` in the command line under your repo folder.
-- Run `npm run dev` to compile your plugin from `main.ts` to `main.js`.
-- Make changes to `main.ts` (or create new `.ts` files). Those changes should be automatically compiled into `main.js`.
-- Reload Obsidian to load the new version of your plugin.
-- Enable plugin in settings window.
-- For updates to the Obsidian API run `npm update` in the command line under your repo folder.
+### 🏷️ Tag & Taxonomy Visualization
+- Visualizes **nested/hierarchical tags** (e.g. `DOM/Machine_Learning`, `CON/Transformer`)
+- Configurable tag prefixes to filter which tags appear in the graph
+- **Primary Tags** (from frontmatter `primary_tags`) get a golden ring border and stronger link forces
+- Toggle to show **only primary tags** and hide secondary ones
+- Orphan tags (not connected to any file) can be toggled on/off
 
-## Releasing new releases
+### 📄 Paper Metadata Integration
+Reads YAML frontmatter from your paper notes:
 
-- Update your `manifest.json` with your new version number, such as `1.0.1`, and the minimum Obsidian version required for your latest release.
-- Update your `versions.json` file with `"new-plugin-version": "minimum-obsidian-version"` so older versions of Obsidian can download an older version of your plugin that's compatible.
-- Create new GitHub release using your new version number as the "Tag version". Use the exact version number, don't include a prefix `v`. See here for an example: https://github.com/obsidianmd/obsidian-sample-plugin/releases
-- Upload the files `manifest.json`, `main.js`, `styles.css` as binary attachments. Note: The manifest.json file must be in two places, first the root path of your repository and also in the release.
-- Publish the release.
+| Field | Description |
+|-------|-------------|
+| `tags` | Inline and frontmatter tags |
+| `primary_tags` | Tags marked as primary (highlighted in the graph) |
+| `authors` / `author` | Author nodes linked to papers |
+| `relevanz` / `relevance` | Relevance score (1–10) for sizing & filtering |
+| `beitragstyp` / `contribution_type` | Determines the node shape |
+| `forschungsgebiete` / `research_domains` | Used for domain-based color grouping |
+| `positionierung` / `positioning` | Shown in the tooltip |
 
-> You can simplify the version bump process by running `npm version patch`, `npm version minor` or `npm version major` after updating `minAppVersion` manually in `manifest.json`.
-> The command will bump version in `manifest.json` and `package.json`, and add the entry for the new version to `versions.json`
+### 🔷 Contribution Type Shapes
+Paper nodes use distinct shapes based on their contribution type:
 
-## Adding your plugin to the community plugin list
+| Shape | Type |
+|-------|------|
+| ● Circle | Empirical |
+| △ Triangle | Theoretical |
+| ◇ Diamond | Survey |
+| □ Square | Benchmark |
+| ⬡ Hexagon | Tool / Framework |
 
-- Check the [plugin guidelines](https://docs.obsidian.md/Plugins/Releasing/Plugin+guidelines).
-- Publish an initial version.
-- Make sure you have a `README.md` file in the root of your repo.
-- Make a pull request at https://github.com/obsidianmd/obsidian-releases to add your plugin.
+### ⚙️ In-Graph Settings Overlay
+A fully interactive overlay panel with collapsible sections, directly inside the graph view:
 
-## How to use
+- **Filter**: Search files, toggle tags/authors/orphans, folder filter, category checkboxes
+- **Display**: Node size, link width, text zoom threshold, directional arrows
+- **Forces**: Center force, repulsion, link strength, link distance
+- **Legend**: Shape–type mapping reference
 
-- Clone this repo.
-- Make sure your NodeJS is at least v16 (`node --version`).
-- `npm i` or `yarn` to install dependencies.
-- `npm run dev` to start compilation in watch mode.
+### 🎨 Differential Link Forces
+Links have type-dependent strength and distance:
 
-## Manually installing the plugin
+| Link Type | Strength | Distance |
+|-----------|----------|----------|
+| Domain (`DOM/`) | Strong (1.0) | Close (30) |
+| Primary Tag | Medium (0.7) | Medium (60) |
+| Wikilink | Medium (0.5) | Medium (80) |
+| Author | Medium (0.5) | Medium (80) |
+| Entity Tag | Weak (0.2) | Far (120) |
 
-- Copy over `main.js`, `styles.css`, `manifest.json` to your vault `VaultFolder/.obsidian/plugins/your-plugin-id/`.
+### 🌈 Color Grouping
+Color nodes by one of three strategies:
+- **Domain** — based on `forschungsgebiete` or `DOM/` tags
+- **Prefix** — based on the first segment of the tag path
+- **Type** — based on contribution type
 
-## Improve code quality with eslint (optional)
-- [ESLint](https://eslint.org/) is a tool that analyzes your code to quickly find problems. You can run ESLint against your plugin to find common bugs and ways to improve your code. 
-- To use eslint with this project, make sure to install eslint from terminal:
-  - `npm install -g eslint`
-- To use eslint to analyze this project use this command:
-  - `eslint main.ts`
-  - eslint will then create a report with suggestions for code improvement by file and line number.
-- If your source code is in a folder, such as `src`, you can use eslint with this command to analyze all files in that folder:
-  - `eslint ./src/`
+---
 
-## Funding URL
+## 📦 Installation
 
-You can include funding URLs where people who use your plugin can financially support it.
+### Manual
+1. Download `main.js`, `styles.css`, and `manifest.json` from the latest release
+2. Create a folder `tagflow-analytics` in your vault's `.obsidian/plugins/` directory
+3. Copy the files into that folder
+4. Restart Obsidian and enable the plugin under *Settings → Community Plugins*
 
-The simple way is to set the `fundingUrl` field to your link in your `manifest.json` file:
+### From Source
+```bash
+git clone https://github.com/YOUR_USERNAME/tagflow-analytics.git
+cd tagflow-analytics
+npm install
+npm run build
+```
+Copy the built files (`main.js`, `styles.css`, `manifest.json`) into your vault's `.obsidian/plugins/tagflow-analytics/` directory.
 
-```json
-{
-    "fundingUrl": "https://buymeacoffee.com"
-}
+---
+
+## 🚀 Usage
+
+1. Open the graph via the **ribbon icon** (git-merge icon) or the command palette: `Open TagFlow Analytics Graph`
+2. Use the **settings overlay** (top-right corner) to adjust filters, display, and forces
+3. **Click** on a node to open the file — **hover** over paper nodes to preview them
+
+### Example Frontmatter
+```yaml
+---
+type: paper
+tags:
+  - DOM/Machine_Learning
+  - CON/Transformer
+  - MET/Benchmark
+primary_tags:
+  - Transformer
+  - Benchmark
+authors:
+  - Jane Doe
+  - John Smith
+relevanz: 8
+beitragstyp: empirisch
+forschungsgebiete:
+  - Natural Language Processing
+positionierung: "Extends prior work on attention mechanisms"
+---
 ```
 
-If you have multiple URLs, you can also do:
+---
 
-```json
-{
-    "fundingUrl": {
-        "Buy Me a Coffee": "https://buymeacoffee.com",
-        "GitHub Sponsor": "https://github.com/sponsors",
-        "Patreon": "https://www.patreon.com/"
-    }
-}
+## ⚙️ Plugin Settings
+
+Configurable under *Settings → TagFlow Analytics*:
+
+| Setting | Description | Default |
+|---------|-------------|---------|
+| Folder Filter | Only scan files in this folder | `Paper Collection` |
+| Allowed Tag Prefixes | Comma-separated list of tag prefixes | `DOM/, CON/, MET/, HW/, ARC/, FRA/, TOL/` |
+| Node Size | Multiplier for node radius | `1.0` |
+| Show Authors | Toggle author nodes | `true` |
+| Size by Relevance | Scale paper nodes by their relevance score | `true` |
+| Min Relevance | Hide papers below this score | `1` |
+| Color By | Color grouping strategy | `domain` |
+| Hidden Categories | Comma-separated list of hidden groups | — |
+| Hidden Contrib Types | Comma-separated list of hidden contribution types | — |
+
+---
+
+## 🛠️ Development
+
+```bash
+npm install        # Install dependencies
+npm run dev        # Start compilation in watch mode
+npm run build      # Build for production
 ```
 
-## API Documentation
+---
 
-See https://github.com/obsidianmd/obsidian-api
+## 📄 License
+
+[MIT](LICENSE)
+
+---
+
+## 🙏 Acknowledgments
+
+Built on the [Obsidian Sample Plugin](https://github.com/obsidianmd/obsidian-sample-plugin) template and powered by [force-graph](https://github.com/vasturiano/force-graph).
