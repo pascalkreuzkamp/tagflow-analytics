@@ -83,7 +83,6 @@ Color nodes by one of three strategies:
 
 ### From Source
 ```bash
-git clone https://github.com/YOUR_USERNAME/tagflow-analytics.git
 cd tagflow-analytics
 npm install
 npm run build
