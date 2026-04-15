@@ -7,22 +7,22 @@ An [Obsidian](https://obsidian.md) plugin that renders an interactive, force-dir
 
 ---
 
-## ✨ Features
+## Features
 
-### 🔗 Interactive Force Graph
+### Interactive Force Graph
 - Force-directed layout powered by [force-graph](https://github.com/vasturiano/force-graph) (D3-based)
 - Fully interactive: **pan, zoom, drag** nodes in real time
 - Click on any node to open the corresponding file in Obsidian
 - Hover preview: hovering over a paper node shows Obsidian's native page preview
 
-### 🏷️ Tag & Taxonomy Visualization
+### Tag & Taxonomy Visualization
 - Visualizes **nested/hierarchical tags** (e.g. `DOM/Machine_Learning`, `CON/Transformer`)
 - Configurable tag prefixes to filter which tags appear in the graph
 - **Primary Tags** (from frontmatter `primary_tags`) get a golden ring border and stronger link forces
 - Toggle to show **only primary tags** and hide secondary ones
 - Orphan tags (not connected to any file) can be toggled on/off
 
-### 📄 Paper Metadata Integration
+### Paper Metadata Integration
 Reads YAML frontmatter from your paper notes:
 
 | Field | Description |
@@ -35,7 +35,7 @@ Reads YAML frontmatter from your paper notes:
 | `forschungsgebiete` / `research_domains` | Used for domain-based color grouping |
 | `positionierung` / `positioning` | Shown in the tooltip |
 
-### 🔷 Contribution Type Shapes
+### Contribution Type Shapes
 Paper nodes use distinct shapes based on their contribution type:
 
 | Shape | Type |
@@ -46,7 +46,7 @@ Paper nodes use distinct shapes based on their contribution type:
 | □ Square | Benchmark |
 | ⬡ Hexagon | Tool / Framework |
 
-### ⚙️ In-Graph Settings Overlay
+### In-Graph Settings Overlay
 A fully interactive overlay panel with collapsible sections, directly inside the graph view:
 
 - **Filter**: Search files, toggle tags/authors/orphans, folder filter, category checkboxes
@@ -54,7 +54,7 @@ A fully interactive overlay panel with collapsible sections, directly inside the
 - **Forces**: Center force, repulsion, link strength, link distance
 - **Legend**: Shape–type mapping reference
 
-### 🎨 Differential Link Forces
+### Differential Link Forces
 Links have type-dependent strength and distance:
 
 | Link Type | Strength | Distance |
@@ -65,7 +65,7 @@ Links have type-dependent strength and distance:
 | Author | Medium (0.5) | Medium (80) |
 | Entity Tag | Weak (0.2) | Far (120) |
 
-### 🌈 Color Grouping
+### Color Grouping
 Color nodes by one of three strategies:
 - **Domain** — based on `forschungsgebiete` or `DOM/` tags
 - **Prefix** — based on the first segment of the tag path
@@ -73,7 +73,7 @@ Color nodes by one of three strategies:
 
 ---
 
-## 📦 Installation
+## Installation
 
 ### Manual
 1. Download `main.js`, `styles.css`, and `manifest.json` from the latest release
@@ -92,7 +92,7 @@ Copy the built files (`main.js`, `styles.css`, `manifest.json`) into your vault'
 
 ---
 
-## 🚀 Usage
+## Usage
 
 1. Open the graph via the **ribbon icon** (git-merge icon) or the command palette: `Open TagFlow Analytics Graph`
 2. Use the **settings overlay** (top-right corner) to adjust filters, display, and forces
@@ -122,7 +122,7 @@ positionierung: "Extends prior work on attention mechanisms"
 
 ---
 
-## ⚙️ Plugin Settings
+## Plugin Settings
 
 Configurable under *Settings → TagFlow Analytics*:
 
@@ -140,7 +140,7 @@ Configurable under *Settings → TagFlow Analytics*:
 
 ---
 
-## 🛠️ Development
+## Development
 
 ```bash
 npm install        # Install dependencies
@@ -150,12 +150,12 @@ npm run build      # Build for production
 
 ---
 
-## 📄 License
+## License
 
 [MIT](LICENSE)
 
 ---
 
-## 🙏 Acknowledgments
+## Acknowledgments
 
 Built on the [Obsidian Sample Plugin](https://github.com/obsidianmd/obsidian-sample-plugin) template and powered by [force-graph](https://github.com/vasturiano/force-graph).
