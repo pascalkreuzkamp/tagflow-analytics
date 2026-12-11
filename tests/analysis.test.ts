@@ -154,3 +154,20 @@ describe("Zeit", () => {
 		console.log("timeline buckets", t.buckets.length, t.buckets[0], t.buckets[t.buckets.length - 1], "yearOnly", t.yearOnly, "undated", t.undated);
 	});
 });
+
+import { bubbleGroups, convexHull } from "../src/analysis/hulls";
+
+describe("Bubbles", () => {
+	it("konvexe Hülle", () => {
+		const h = convexHull([{ x: 0, y: 0 }, { x: 2, y: 0 }, { x: 1, y: 1 }, { x: 2, y: 2 }, { x: 0, y: 2 }]);
+		expect(h).toHaveLength(4);
+		expect(convexHull([{ x: 1, y: 1 }])).toHaveLength(1);
+	});
+	it("Gruppen nach Wert, ohne none/other, größte zuerst", () => {
+		const b = bubbleGroups(corpus.papers, "D4_efficiency_method", 3, 5);
+		expect(b[0].value).toBe("efficient rollout");
+		expect(b.map((x) => x.value)).not.toContain("none");
+		expect(b.find((x) => x.value === "PTQ")).toBeUndefined(); // 12 < Platz 5
+		expect(bubbleGroups(corpus.papers, "D4_efficiency_method", 12, 20).find((x) => x.value === "PTQ")?.keys).toHaveLength(12);
+	});
+});

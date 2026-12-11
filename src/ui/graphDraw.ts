@@ -84,6 +84,7 @@ export interface Palette {
 	valueFill: string;
 	/** Interface font family for canvas text. */
 	font: string;
+	background: string;
 }
 
 const TOPICS = ["E1", "E2", "E3", "R1", "R2", "R3", "R4", "R5", "V1", "V2", "V3"];
@@ -108,5 +109,6 @@ export function readPalette(el: HTMLElement): Palette {
 		excluded: v("--tf-excluded", "--text-faint"),
 		valueFill: v("--tf-value-fill", "--background-secondary"),
 		font: cs.getPropertyValue("--font-interface").trim() || "sans-serif",
+		background: v("--background-primary", "--background-primary"),
 	};
 }

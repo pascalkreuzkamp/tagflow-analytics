@@ -136,11 +136,12 @@ describe("UI smoke test (jsdom)", () => {
 		};
 		set("Modus", "cite");
 		expect(root().querySelector(".tf-legend")?.textContent).toContain("Keine Zitatdaten");
-		for (const [label, value] of [["Modus", "bipartite"], ["Modus", "sim"], ["Farbe", "cluster"], ["Umriss", "weight_compression"], ["Außerhalb Filter", "remove"], ["Größe", "degree"]]) {
+		for (const [label, value] of [["Modus", "bipartite"], ["Modus", "sim"], ["Bubbles", "D4_efficiency_method"], ["Bubbles", "cluster"], ["Bubbles", "topic"], ["Farbe", "cluster"], ["Umriss", "weight_compression"], ["Außerhalb Filter", "remove"], ["Größe", "degree"]]) {
 			set(label, value);
 		}
 		expect(view.clusters).not.toBeNull();
 		expect(root().querySelector(".tf-legend")?.textContent).toContain("Farbe = Cluster");
+		expect(root().querySelector(".tf-legend")?.textContent).toContain("Bubbles: Thema");
 	});
 
 	it("Detail eines Papers mit Cluster", () => {

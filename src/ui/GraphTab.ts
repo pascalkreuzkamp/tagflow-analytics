@@ -1,5 +1,6 @@
 import ForceGraph from "force-graph";
 import type { EventRef } from "obsidian";
+import { Bubble, bubbleGroups, convexHull } from "../analysis/hulls";
 import { clusterProfile, findBridges, knnEdges, labelPropagation, normalizeProfile } from "../analysis/similarity";
 import { FIELDS, OTHER, isInformative } from "../data/fields";
 import { PLANNED_KEY, orderedValues } from "../data/store";
@@ -63,6 +64,11 @@ export class GraphTab implements Tab {
 	private size: "uniform" | "citations" | "degree" = "uniform";
 	private showBridges = true;
 	private showPlanned = true;
+	/** Bubbles around papers sharing a value: "" = off, "cluster", or a field id. */
+	private bubbleField = "";
+	private bubbleMin = 3;
+	private bubbleMax = 10;
+	private bubbles: Bubble[] = [];
 	private legendOpen = true;
 	private k: number;
 	private minSim: number;
@@ -102,7 +108,7 @@ export class GraphTab implements Tab {
 			if (this.outside === "remove") this.rebuild();
 			else {
 				this.updateFilterSet();
-				this.repaint();
+				this.updateBubbles();
 			}
 		} else if (reason === "selection") {
 			const key = this.ctx.store.selected;
@@ -214,6 +220,29 @@ export class GraphTab implements Tab {
 			this.showBridges = v;
 			this.repaint();
 		});
+		const bubbleOpts = [
+			{ value: "", label: "–" },
+			{ value: "cluster", label: "Cluster" },
+			...FIELDS.filter((f) => f.matrix && f.id !== "year" && (f.id !== "tags" || this.ctx.plugin.settings.tagFacet)).map((f) => ({
+				value: f.id,
+				label: fieldLabel(f.id),
+			})),
+		];
+		select(labelled(bar, "Bubbles"), bubbleOpts, this.bubbleField, (v) => {
+			this.bubbleField = v;
+			this.renderToolbar();
+			this.updateBubbles();
+		});
+		if (this.bubbleField) {
+			slider(bar, "min. Paper", 2, 20, 1, this.bubbleMin, (v) => {
+				this.bubbleMin = v;
+				this.updateBubbles();
+			});
+			slider(bar, "max. Bubbles", 1, 20, 1, this.bubbleMax, (v) => {
+				this.bubbleMax = v;
+				this.updateBubbles();
+			});
+		}
 		checkbox(bar, "Geplantes Paper", this.showPlanned, (v) => {
 			this.showPlanned = v;
 			this.rebuild();
@@ -246,7 +275,8 @@ export class GraphTab implements Tab {
 				this.canvasEl.style.cursor = n ? "pointer" : "";
 			})
 			.onNodeClick((n, ev) => this.onClick(n, ev))
-			.onBackgroundClick(() => this.ctx.store.select(null));
+			.onBackgroundClick(() => this.ctx.store.select(null))
+			.onRenderFramePre((c, s) => this.drawBubbles(c, s));
 		g.d3Force("charge")?.strength(-45);
 		let lastHover: GNode | null = null;
 		this.canvasEl.addEventListener("mousemove", (ev) => {
@@ -373,6 +403,7 @@ export class GraphTab implements Tab {
 		}
 		this.graph.graphData({ nodes: [...nodes.values()], links });
 		this.ctx.clusters = this.mode === "sim" ? this.clusterInfo(papers) : null;
+		this.updateBubbles(false);
 		this.renderLegend();
 		this.ctx.refreshDetail();
 		if (this.mode === "cite" && !state.citations) {
@@ -493,6 +524,86 @@ export class GraphTab implements Tab {
 		c.globalAlpha = 1;
 	}
 
+	/** Recompute bubble membership (papers in the filter only). */
+	private updateBubbles(render = true) {
+		const field = this.bubbleField;
+		if (!field || (field === "cluster" && this.clusterOf.size === 0)) {
+			this.bubbles = [];
+		} else {
+			const papers = this.ctx.filtered().filter((p) => this.nodes.has(p.key));
+			this.bubbles = bubbleGroups(papers, field, this.bubbleMin, this.bubbleMax, this.clusterOf);
+		}
+		if (render) {
+			this.renderLegend();
+			this.repaint();
+		}
+	}
+
+	private bubbleLabel(b: Bubble): string {
+		if (this.bubbleField === "cluster") {
+			const c = Number(b.value);
+			const top = this.ctx.clusters?.profile(c).slice(0, 2).map((f) => this.ctx.label(f.field, f.value)).join(", ");
+			return `C${c + 1}${top ? ": " + top : ""}`;
+		}
+		const label = this.ctx.label(this.bubbleField, b.value);
+		return label.length > 48 ? label.slice(0, 46) + " …" : label;
+	}
+
+	private bubbleColor(b: Bubble, i: number): string {
+		const pal = this.pal();
+		if (this.bubbleField === "topic") return pal.topic[/^([A-Z]\d+)/.exec(b.value)?.[1] ?? ""] ?? pal.faint;
+		if (this.bubbleField === "cluster") return pal.cluster[Number(b.value) % pal.cluster.length];
+		return pal.cluster[i % pal.cluster.length];
+	}
+
+	/** Padded convex hull per bubble, drawn under links and nodes, named at its top. */
+	private drawBubbles(c: CanvasRenderingContext2D, scale: number) {
+		if (this.bubbles.length === 0) return;
+		const pal = this.pal();
+		const pad = 14;
+		this.bubbles.forEach((b, i) => {
+			const pts = b.keys
+				.map((k) => this.nodes.get(k))
+				.filter((n): n is GNode => !!n && n.x !== undefined && n.y !== undefined)
+				.map((n) => ({ x: n.x as number, y: n.y as number }));
+			if (pts.length === 0) return;
+			const hull = convexHull(pts);
+			const color = this.bubbleColor(b, i);
+			c.save();
+			c.lineJoin = "round";
+			c.lineCap = "round";
+			c.beginPath();
+			hull.forEach((p, j) => (j === 0 ? c.moveTo(p.x, p.y) : c.lineTo(p.x, p.y)));
+			c.closePath();
+			// thick round stroke = padding around the hull
+			c.globalAlpha = 0.1;
+			c.strokeStyle = color;
+			c.fillStyle = color;
+			c.lineWidth = pad * 2;
+			c.stroke();
+			c.fill();
+			c.globalAlpha = 0.55;
+			c.lineWidth = 1 / scale;
+			c.setLineDash([4 / scale, 3 / scale]);
+			c.stroke();
+			// label above the topmost point
+			const top = hull.reduce((a, p) => (p.y < a.y ? p : a), hull[0]);
+			const fs = Math.max(11 / scale, 3.5);
+			c.setLineDash([]);
+			c.globalAlpha = 0.95;
+			c.font = `600 ${fs}px ${pal.font}`;
+			c.textAlign = "center";
+			c.textBaseline = "bottom";
+			const text = `${this.bubbleLabel(b)} (${b.keys.length})`;
+			c.lineWidth = 3 / scale;
+			c.strokeStyle = pal.background;
+			c.strokeText(text, top.x, top.y - pad - 1);
+			c.fillStyle = color;
+			c.fillText(text, top.x, top.y - pad - 1);
+			c.restore();
+		});
+	}
+
 	private drawLink(l: GLink, c: CanvasRenderingContext2D, scale: number) {
 		const s = l.source as GNode;
 		const t = l.target as GNode;
@@ -593,6 +704,13 @@ export class GraphTab implements Tab {
 		if (this.links.some((l) => l.kind === "cite")) sw(other, "Kante: Zitat (gestrichelt, Pfeil zum zitierten Paper)", "tf-swatch-cite");
 		if (this.mode === "bipartite") sw(other, `Merkmalsknoten ${fieldLabel(this.dim)} (Größe = Anzahl)`, "tf-swatch-value");
 		if (this.showPlanned && this.mode !== "cite") sw(other, state.config.planned_paper.label, "tf-swatch-planned");
+		if (this.bubbleField) {
+			const field = this.bubbleField === "cluster" ? "Cluster" : fieldLabel(this.bubbleField);
+			other.createDiv({
+				cls: "tf-muted tf-small",
+				text: `Bubbles: ${field}, ${this.bubbles.length} Gruppen mit ≥ ${this.bubbleMin} Paper im Filter`,
+			});
+		}
 		other.createDiv({ cls: "tf-muted tf-small", text: "Klick: Detail · Doppelklick/Strg-Klick: Notiz öffnen" });
 	}
 }

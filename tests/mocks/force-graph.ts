@@ -60,6 +60,7 @@ export default class ForceGraph {
 		const c = fakeCtx();
 		const node = this.props.nodeCanvasObject as Fn | undefined;
 		const link = this.props.linkCanvasObject as Fn | undefined;
+		(this.props.onRenderFramePre as Fn | undefined)?.(c, 1);
 		for (const l of this.data.links) link?.(l, c, 1);
 		for (const n of this.data.nodes) node?.(n, c, 3);
 	}
