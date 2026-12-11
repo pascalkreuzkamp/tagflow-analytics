@@ -1,13 +1,18 @@
 import { Plugin, WorkspaceLeaf } from "obsidian";
 import { DEFAULT_SETTINGS, TagFlowSettings, sanitizeSettings } from "./src/settings";
 import { TagFlowSettingTab } from "./src/ui/SettingsTab";
+import { DataService } from "./src/DataService";
 import { ResearchView, VIEW_TYPE_RESEARCH } from "./src/ui/ResearchView";
 
 export default class TagFlowPlugin extends Plugin {
 	settings: TagFlowSettings = DEFAULT_SETTINGS;
+	data!: DataService;
+	private reloadTimer: number | null = null;
 
 	async onload() {
 		this.settings = sanitizeSettings(await this.loadData());
+		// Data is loaded lazily when the view opens.
+		this.data = new DataService(this);
 		this.registerView(VIEW_TYPE_RESEARCH, (leaf) => new ResearchView(leaf, this));
 		this.addRibbonIcon("git-merge", "TagFlow Research öffnen", () => this.activateView());
 		// Stable command id from 1.x, kept on purpose.
@@ -15,6 +20,11 @@ export default class TagFlowPlugin extends Plugin {
 			id: "open-tagflow-graph",
 			name: "TagFlow Research öffnen",
 			callback: () => this.activateView(),
+		});
+		this.addCommand({
+			id: "reload-research-data",
+			name: "Daten neu laden",
+			callback: () => void this.data.reload(),
 		});
 		this.addSettingTab(new TagFlowSettingTab(this.app, this));
 	}
@@ -31,5 +41,15 @@ export default class TagFlowPlugin extends Plugin {
 
 	async saveSettings() {
 		await this.saveData(this.settings);
+		// Paths and loader options may have changed; reload once typing stops.
+		if (this.reloadTimer !== null) window.clearTimeout(this.reloadTimer);
+		this.reloadTimer = window.setTimeout(() => {
+			this.reloadTimer = null;
+			if (this.data.state || this.app.workspace.getLeavesOfType(VIEW_TYPE_RESEARCH).length) void this.data.reload();
+		}, 600);
+	}
+
+	onunload() {
+		if (this.reloadTimer !== null) window.clearTimeout(this.reloadTimer);
 	}
 }

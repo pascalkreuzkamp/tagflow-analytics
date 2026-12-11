@@ -1,0 +1,6449 @@
+[
+ {
+  "path": "Source/Mapping Review - LWM/@achituveAdaptiveLatentCapacity2026.md",
+  "frontmatter": {
+   "zotero-key": "NKLRSBNB",
+   "citationKey": "achituveAdaptiveLatentCapacity2026",
+   "title": "Adaptive Latent Capacity for World Models",
+   "creators": [
+    "Idan Achituve",
+    "Lior Dikstein",
+    "Idit Diamant",
+    "Arnon Netzer",
+    "Hai Habi"
+   ],
+   "date": "2026-09-26",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2609.32921",
+   "url": "https://doi.org/10.48550/arxiv.2609.32921",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Efficiency",
+    "#include",
+    "#label/Efficiency",
+    "#topic/E2"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@agrawalClosingTrainTestGap2025.md",
+  "frontmatter": {
+   "zotero-key": "S2KK2QQY",
+   "citationKey": "agrawalClosingTrainTestGap2025",
+   "title": "Closing the Train-Test Gap in World Models for Gradient-Based Planning",
+   "creators": [
+    "Rohun Agrawal",
+    "Nimit Kalra",
+    "Arjun Parthasarathy",
+    "Yann LeCun",
+    "Oumayma Bounou",
+    "Pavel Izmailov",
+    "Micah Goldblum"
+   ],
+   "date": "2025-12-10",
+   "year": 2025,
+   "doi": "10.48550/arxiv.2512.09929",
+   "url": "https://doi.org/10.48550/arxiv.2512.09929",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Efficiency",
+    "#axis/Evaluation",
+    "#include",
+    "#label/Efficiency",
+    "#label/Manipulation",
+    "#label/Navigation",
+    "#topic/R2"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@ahmadLibraryHandsFix2026.md",
+  "frontmatter": {
+   "zotero-key": "NHNVX5PC",
+   "citationKey": "ahmadLibraryHandsFix2026",
+   "title": "Library of Hands: Fix the Hands, Not the World Model",
+   "creators": [
+    "Hasaan Ahmad",
+    "Qizhen Ying",
+    "Yuxuan Sun",
+    "Tianjin Huang",
+    "Guangming Wang"
+   ],
+   "date": "2026-11-09",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2611.12678",
+   "url": "https://doi.org/10.48550/arxiv.2611.12678",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Robustness",
+    "#include",
+    "#label/Manipulation",
+    "#label/Robustness",
+    "#search/v0.5",
+    "#topic/R2"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@allbrightRecoveryDynamicsPersistent2026.md",
+  "frontmatter": {
+   "zotero-key": "HKASFZBL",
+   "citationKey": "allbrightRecoveryDynamicsPersistent2026",
+   "title": "Recovery Dynamics and Persistent Structural Excursion in Disrupted World Models",
+   "creators": [
+    "Jeffery Allbright"
+   ],
+   "date": "2026-07-13",
+   "year": 2026,
+   "doi": "10.21203/rs.3.rs-10317525/v1",
+   "url": "https://doi.org/10.21203/rs.3.rs-10317525/v1",
+   "publication": "Research Square",
+   "tags": [
+    "#axis/Evaluation",
+    "#axis/Robustness",
+    "#include",
+    "#label/Evaluation",
+    "#label/Manipulation",
+    "#label/Robustness",
+    "#topic/R2"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@alrasheedLatentVideoPrediction2026.md",
+  "frontmatter": {
+   "zotero-key": "3MBVF96M",
+   "citationKey": "alrasheedLatentVideoPrediction2026",
+   "title": "Latent Video Prediction for World Modeling: An Evaluation Uncovering Intriguing Favorable Evidence",
+   "creators": [
+    "Ali Alrasheed",
+    "Aryan Parast",
+    "Basim Azam",
+    "James Bailey",
+    "Naveed Akhtar"
+   ],
+   "date": "2026-05-15",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2605.15618",
+   "url": "https://doi.org/10.48550/arxiv.2605.15618",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Evaluation",
+    "#axis/Robustness",
+    "#doubt/E",
+    "#include",
+    "#label/Evaluation",
+    "#label/Manipulation",
+    "#label/Robustness",
+    "#topic/R1"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@alrasheedMENDLabelFreeDetection2026.md",
+  "frontmatter": {
+   "zotero-key": "YJTSKWGC",
+   "citationKey": "alrasheedMENDLabelFreeDetection2026",
+   "title": "MEND: Label-Free Detection, Localisation, and Correction of Latent Hallucination in World Models",
+   "creators": [
+    "Ali Alrasheed",
+    "Aryan Parast",
+    "Basim Azam",
+    "James Bailey",
+    "Naveed Akhtar"
+   ],
+   "date": "2026-09-30",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2609.39182",
+   "url": "https://doi.org/10.48550/arxiv.2609.39182",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Evaluation",
+    "#axis/Robustness",
+    "#basis/fulltext",
+    "#doubt/A",
+    "#ft/IC1",
+    "#label/Evaluation",
+    "#label/Navigation",
+    "#label/Robustness",
+    "#maybe"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@alrasheedPlanningLimitsLatent2026.md",
+  "frontmatter": {
+   "zotero-key": "68WD3R4F",
+   "citationKey": "alrasheedPlanningLimitsLatent2026",
+   "title": "The Planning Limits of Latent World Models",
+   "creators": [
+    "Ali Alrasheed",
+    "Basim Azam",
+    "Naveed Akhtar"
+   ],
+   "date": "2026-09-30",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2609.39235",
+   "url": "https://doi.org/10.48550/arxiv.2609.39235",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Evaluation",
+    "#include",
+    "#label/Evaluation",
+    "#label/Manipulation",
+    "#topic/V1"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@anDiagnosingJEPAWorld2026.md",
+  "frontmatter": {
+   "zotero-key": "WSCWR45D",
+   "citationKey": "anDiagnosingJEPAWorld2026",
+   "title": "Diagnosing JEPA World Models with Action-Conditioned Predictive Consistency",
+   "creators": [
+    "Guo An",
+    "Zijing Wu",
+    "Honghua Dong",
+    "Yuhao Yan",
+    "Zixuan Gui",
+    "Haochong Chen",
+    "Shanzhao Ruan",
+    "Xiang Wang",
+    "Yurong Ling",
+    "Qi Tian"
+   ],
+   "date": "2026-08-13",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2608.12939",
+   "url": "https://doi.org/10.48550/arxiv.2608.12939",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Evaluation",
+    "#axis/Robustness",
+    "#include",
+    "#label/Evaluation",
+    "#label/Robustness",
+    "#topic/V1"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@anFeedbackWorldModel2026.md",
+  "frontmatter": {
+   "zotero-key": "9CDAVYSC",
+   "citationKey": "anFeedbackWorldModel2026",
+   "title": "Feedback World Model Enables Precise Guidance of Diffusion Policy",
+   "creators": [
+    "Tuo An",
+    "Jindou Jia",
+    "Li",
+    "Jingliang Li",
+    "Chuhao Zhou",
+    "Pengfei Liu",
+    "Bofan Lyu",
+    "Jiaqi Bai",
+    "Xinying Guo",
+    "Geng Li",
+    "Jianfei Yang"
+   ],
+   "date": "2026-05-15",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2605.15705",
+   "url": "https://doi.org/10.48550/arxiv.2605.15705",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Robustness",
+    "#include",
+    "#label/Manipulation",
+    "#label/Robustness",
+    "#topic/R5"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@anWAJEPAGoalAwarePredictive2026.md",
+  "frontmatter": {
+   "zotero-key": "KGM7VL6C",
+   "citationKey": "anWAJEPAGoalAwarePredictive2026",
+   "title": "WA-JEPA: Goal-Aware Predictive Feedback Action Refinement for a World-Action Model",
+   "creators": [
+    "Tao An",
+    "Weihang Liang",
+    "Tianqi Wang",
+    "Chuqing Cao",
+    "Wenming Tan",
+    "Kai Zhang",
+    "Haibo Lei",
+    "Tao Xie",
+    "Lijun Zhao",
+    "Ruifeng Li"
+   ],
+   "date": "2026-11-14",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2611.19183",
+   "url": "https://doi.org/10.48550/arxiv.2611.19183",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Efficiency",
+    "#doubt/B",
+    "#label/Efficiency",
+    "#label/Manipulation",
+    "#maybe",
+    "#topic/E3"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@anonymousauthorsWAMPTQWeightQuantization2026.md",
+  "frontmatter": {
+   "zotero-key": "UYDRHP9P",
+   "citationKey": "anonymousauthorsWAMPTQWeightQuantization2026",
+   "title": "WAMPTQ: Beyond Weight Quantization via Task-Utility-Guided Precision Allocation for Efficient World Model Deployment",
+   "creators": [
+    "Anonymous authors"
+   ],
+   "date": "2026",
+   "year": 2026,
+   "doi": null,
+   "url": "https://openreview.net/forum?id=hdBfu8lIC7",
+   "publication": "OpenReview",
+   "tags": [
+    "#axis/Efficiency",
+    "#axis/Evaluation",
+    "#basis/fulltext",
+    "#include",
+    "#source/snowballing",
+    "#topic/E1"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@anonymousauthorsWhatMustQuantization2026.md",
+  "frontmatter": {
+   "zotero-key": "ZD8V43VJ",
+   "citationKey": "anonymousauthorsWhatMustQuantization2026",
+   "title": "What Must Quantization Preserve in Latent World Models?",
+   "creators": [
+    "Anonymous authors"
+   ],
+   "date": "2026",
+   "year": 2026,
+   "doi": null,
+   "url": "https://openreview.net/forum?id=3VSa1Kx7HD",
+   "publication": "OpenReview",
+   "tags": [
+    "#axis/Efficiency",
+    "#axis/Evaluation",
+    "#basis/fulltext",
+    "#include",
+    "#source/snowballing",
+    "#topic/E1"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@aponWasModelGiven2026.md",
+  "frontmatter": {
+   "zotero-key": "VA8VSY4U",
+   "citationKey": "aponWasModelGiven2026",
+   "title": "Was the Model Given the Right Action? Auditing and Repairing Action Interfaces in Navigation World Models",
+   "creators": [
+    "Ajmain Apon",
+    "Mehedi Hasan",
+    "Sejuti Rahman"
+   ],
+   "date": "2026-11-25",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2611.34739",
+   "url": "https://doi.org/10.48550/arxiv.2611.34739",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Evaluation",
+    "#doubt/A",
+    "#label/Evaluation",
+    "#label/Navigation",
+    "#maybe",
+    "#topic/V3"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@arapinActionJetsLearning2026.md",
+  "frontmatter": {
+   "zotero-key": "MMEUW4I5",
+   "citationKey": "arapinActionJetsLearning2026",
+   "title": "Action Jets: Learning the Local Shape of the Action-conditioned Data Manifold",
+   "creators": [
+    "Anton Arapin",
+    "Chahyon Ku",
+    "Bernadette Bucher"
+   ],
+   "date": "2026-10-13",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2610.19007",
+   "url": "https://doi.org/10.48550/arxiv.2610.19007",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Efficiency",
+    "#doubt/A",
+    "#include",
+    "#label/Efficiency",
+    "#label/Manipulation",
+    "#search/v0.5",
+    "#topic/E3"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@bansalLePlannerIterativeAmortized2026.md",
+  "frontmatter": {
+   "zotero-key": "778LFP7N",
+   "citationKey": "bansalLePlannerIterativeAmortized2026",
+   "title": "LePlanner: An Iterative Amortized Controller For World Models",
+   "creators": [
+    "Saksham Bansal",
+    "Om Naphade",
+    "Chayan Aggarwal",
+    "Vrishin M"
+   ],
+   "date": "2026-09-12",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2609.13845",
+   "url": "https://doi.org/10.48550/arxiv.2609.13845",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Efficiency",
+    "#include",
+    "#label/Efficiency",
+    "#topic/E3"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@baurNotAllWorld2026.md",
+  "frontmatter": {
+   "zotero-key": "WLFTRIKL",
+   "citationKey": "baurNotAllWorld2026",
+   "title": "Not all world models can doubt: how training objective and architecture shape epistemic uncertainty in JEPA and RSSM world models",
+   "creators": [
+    "Simon Baur",
+    "Wojciech Samek",
+    "Jackie Ma"
+   ],
+   "date": "2026-11-25",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2611.34830",
+   "url": "https://doi.org/10.48550/arxiv.2611.34830",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Evaluation",
+    "#axis/Robustness",
+    "#include",
+    "#label/Evaluation",
+    "#label/Robustness",
+    "#topic/R4"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@bhosikarSpoofingLatentState2026.md",
+  "frontmatter": {
+   "zotero-key": "K9B3P8RD",
+   "citationKey": "bhosikarSpoofingLatentState2026",
+   "title": "Spoofing the Latent State: Imperceptible Goal-Image Attacks Derail Planning in LeWorldModel",
+   "creators": [
+    "Kunal Bhosikar",
+    "Nicole Meng",
+    "Charu Sharma",
+    "Yingjie Lao"
+   ],
+   "date": "2026-10-30",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2611.00427",
+   "url": "https://doi.org/10.48550/arxiv.2611.00427",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Robustness",
+    "#include",
+    "#label/Robustness",
+    "#topic/R3"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@byrdCFJEPAImprovingRobustness2026.md",
+  "frontmatter": {
+   "zotero-key": "PUUSDIF7",
+   "citationKey": "byrdCFJEPAImprovingRobustness2026",
+   "title": "CF-JEPA: Improving Robustness of JEPA World Models via Controllability Factorization",
+   "creators": [
+    "Morgan Byrd",
+    "Robert Wright",
+    "Sehoon Ha"
+   ],
+   "date": "2026-09-30",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2610.00727",
+   "url": "https://doi.org/10.48550/arxiv.2610.00727",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Robustness",
+    "#include",
+    "#label/Robustness",
+    "#topic/R1"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@caoWhenWorldModels2026.md",
+  "frontmatter": {
+   "zotero-key": "YZHZ5PNM",
+   "citationKey": "caoWhenWorldModels2026",
+   "title": "When World Models Lie: Adaptive Safety Analysis Under Wrong Imaginations",
+   "creators": [
+    "John Cao",
+    "Somil Bansal"
+   ],
+   "date": "2026-09-28",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2609.34300",
+   "url": "https://doi.org/10.48550/arxiv.2609.34300",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Robustness",
+    "#doubt/B",
+    "#include",
+    "#label/Evaluation",
+    "#label/Robustness",
+    "#topic/R4"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@chaheLatentWorldModels2026.md",
+  "frontmatter": {
+   "zotero-key": "AMPWF4Q7",
+   "citationKey": "chaheLatentWorldModels2026",
+   "title": "Latent World Models with Monotone Planning Costs for Image-Goal Navigation",
+   "creators": [
+    "Amirhosein Chahe",
+    "Siwei Cai",
+    "Lifeng Zhou"
+   ],
+   "date": "2026-08-10",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2608.09073",
+   "url": "https://doi.org/10.48550/arxiv.2608.09073",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Evaluation",
+    "#include",
+    "#label/Evaluation",
+    "#label/Navigation",
+    "#topic/V1"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@chenATMWhyLatent2026.md",
+  "frontmatter": {
+   "zotero-key": "VU4BS68V",
+   "citationKey": "chenATMWhyLatent2026",
+   "title": "ATM: Why Latent World Models Can Fail to Plan",
+   "creators": [
+    "Jiaheng Chen",
+    "Tinghe Zhang",
+    "Yucheng Xiao",
+    "Xinyong Cai",
+    "Lan Yu",
+    "Juncheng Bu",
+    "Jiaxing Li",
+    "Yunlong Wang"
+   ],
+   "date": "2026-06-08",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2606.09028",
+   "url": "https://doi.org/10.48550/arxiv.2606.09028",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Evaluation",
+    "#include",
+    "#label/Evaluation",
+    "#search/v0.5",
+    "#topic/V1"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@chenDREAMChunkReactiveAction2026.md",
+  "frontmatter": {
+   "zotero-key": "ZEPLQW3S",
+   "citationKey": "chenDREAMChunkReactiveAction2026",
+   "title": "DREAM-Chunk: Reactive Action Chunking with Latent World Model",
+   "creators": [
+    "Wenxi Chen",
+    "Kaidi Zhang",
+    "C Lin",
+    "Zhiyuan Zhang",
+    "Yu She",
+    "Yuejiang Liu",
+    "Raymond Yeh",
+    "Shaoshuai Mou",
+    "Yan Gu"
+   ],
+   "date": "2026-06-17",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2606.18589",
+   "url": "https://doi.org/10.48550/arxiv.2606.18589",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Robustness",
+    "#include",
+    "#label/Manipulation",
+    "#label/Robustness",
+    "#topic/R5"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@chenFewerStepsBetter2026.md",
+  "frontmatter": {
+   "zotero-key": "SC43K7J7",
+   "citationKey": "chenFewerStepsBetter2026",
+   "title": "Fewer Steps, Better Plans: Sampling Variance in Flow-Matching Navigation World Models",
+   "creators": [
+    "Po-Heng Chen",
+    "Maks Ovsjanikov",
+    "Leonidas Guibas",
+    "Chi-Que Pan",
+    "Ming-Hsuan Yang"
+   ],
+   "date": "2026-11-26",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2611.36153",
+   "url": "https://doi.org/10.48550/arxiv.2611.36153",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Efficiency",
+    "#axis/Evaluation",
+    "#include",
+    "#label/Efficiency",
+    "#label/Evaluation",
+    "#label/Navigation",
+    "#search/v0.5",
+    "#topic/E3"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@chenMotionguidedContrastiveRegularization2026.md",
+  "frontmatter": {
+   "zotero-key": "QSYW3U8E",
+   "citationKey": "chenMotionguidedContrastiveRegularization2026",
+   "title": "Motion-guided Contrastive Regularization For Latent World Models",
+   "creators": [
+    "Yiwen Chen",
+    "Qiqi Hou",
+    "Jisoo Jeong",
+    "Yinhao Zhu",
+    "Huaizu Jiang",
+    "Amir Said"
+   ],
+   "date": "2026-11-04",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2611.06901",
+   "url": "https://doi.org/10.48550/arxiv.2611.06901",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Robustness",
+    "#include",
+    "#label/Manipulation",
+    "#label/Robustness",
+    "#topic/R1"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@chenReimaginationTesttimeObservation2026.md",
+  "frontmatter": {
+   "zotero-key": "CS42BG29",
+   "citationKey": "chenReimaginationTesttimeObservation2026",
+   "title": "Reimagination with Test-time Observation Interventions: Distractor-Robust World Model Predictions for Visual Model Predictive Control",
+   "creators": [
+    "Yuxin Chen",
+    "Jianglan Wei",
+    "Chenfeng Xu",
+    "Boyi Li",
+    "Masayoshi Tomizuka",
+    "Andrea Bajcsy",
+    "Ran Tian"
+   ],
+   "date": "2026-06-01",
+   "year": 2026,
+   "doi": "10.1109/icra57385.2026.11696601",
+   "url": "https://doi.org/10.1109/icra57385.2026.11696601",
+   "publication": "2026 IEEE International Conference on Robotics and Automation (ICRA)",
+   "tags": [
+    "#Color",
+    "#Current",
+    "#Modeling",
+    "#Planning",
+    "#Printing",
+    "#Robots",
+    "#Testing",
+    "#Timing",
+    "#Training",
+    "#Visualization",
+    "#axis/Robustness",
+    "#include",
+    "#label/Manipulation",
+    "#label/Robustness",
+    "#topic/R1"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@chenWhenMorePlanning2026.md",
+  "frontmatter": {
+   "zotero-key": "S8ZXMQ7M",
+   "citationKey": "chenWhenMorePlanning2026",
+   "title": "When More Planning Hurts: Learned Planners for World Models",
+   "creators": [
+    "Josef Chen"
+   ],
+   "date": "2026-10-27",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2610.37891",
+   "url": "https://doi.org/10.48550/arxiv.2610.37891",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Efficiency",
+    "#axis/Evaluation",
+    "#include",
+    "#label/Efficiency",
+    "#label/Evaluation",
+    "#topic/E3"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@cheungOneStepPredictionFidelity2026.md",
+  "frontmatter": {
+   "zotero-key": "LEF7IQ2W",
+   "citationKey": "cheungOneStepPredictionFidelity2026",
+   "title": "One-Step Prediction Fidelity Is a Poor Proxy for Planning Performance in JEPA World Models",
+   "creators": [
+    "Joshua Cheung",
+    "Zhang He"
+   ],
+   "date": "2026-10-14",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2610.19375",
+   "url": "https://doi.org/10.48550/arxiv.2610.19375",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Evaluation",
+    "#include",
+    "#label/Evaluation",
+    "#topic/V2"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@chowdhuryTargetConsistentActionGuidance2026.md",
+  "frontmatter": {
+   "zotero-key": "BHAXVCTT",
+   "citationKey": "chowdhuryTargetConsistentActionGuidance2026",
+   "title": "Target-Consistent Action Guidance via Semi-Unbalanced Optimal Transport for Drifting World Models",
+   "creators": [
+    "Abtahi Chowdhury",
+    "Rifat Rahman",
+    "Sakib Shovon",
+    "Jaesik Choi",
+    "Minhyuk Sung"
+   ],
+   "date": "2026-11-18",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2611.24222",
+   "url": "https://doi.org/10.48550/arxiv.2611.24222",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Efficiency",
+    "#axis/Evaluation",
+    "#doubt/A",
+    "#label/Evaluation",
+    "#label/Manipulation",
+    "#maybe",
+    "#search/v0.5",
+    "#topic/V3"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@chunSparseImaginationEfficient2026.md",
+  "frontmatter": {
+   "zotero-key": "EVNDEFFN",
+   "citationKey": "chunSparseImaginationEfficient2026",
+   "title": "Sparse Imagination for Efficient Visual World Model Planning",
+   "creators": [
+    "Junha Chun",
+    "Youngjoon Jeong",
+    "Taesup Kim"
+   ],
+   "date": "2026-04-20",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2506.01392",
+   "url": "https://doi.org/10.48550/arxiv.2506.01392",
+   "publication": null,
+   "tags": [
+    "#axis/Efficiency",
+    "#include",
+    "#label/Efficiency",
+    "#topic/E2"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@correaLatentSafetyAwarePlanning2026.md",
+  "frontmatter": {
+   "zotero-key": "RM6B9CSY",
+   "citationKey": "correaLatentSafetyAwarePlanning2026",
+   "title": "Latent Safety-Aware Planning using Action-Conditioned Visual WorldModels for USVs",
+   "creators": [
+    "Wanderson Corrêa",
+    "Cosimo Distante",
+    "Luiz Gonçalves",
+    "Esteban Clua",
+    "Daniel Dias"
+   ],
+   "date": "2026-01-01",
+   "year": 2026,
+   "doi": "10.2139/ssrn.6888904",
+   "url": "https://doi.org/10.2139/ssrn.6888904",
+   "publication": "SSRN Electronic Journal",
+   "tags": [
+    "#axis/Evaluation",
+    "#axis/Robustness",
+    "#label/Robustness",
+    "#maybe",
+    "#topic/V3"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@cuiDREAMSTEERLatentWorld2026.md",
+  "frontmatter": {
+   "zotero-key": "XSR78X97",
+   "citationKey": "cuiDREAMSTEERLatentWorld2026",
+   "title": "DREAMSTEER: Latent World Models Can Steer VLA Policies During Deployment Without Any Finetuning",
+   "creators": [
+    "Hanchen Cui",
+    "Sergio Arnaud",
+    "Arjun Majumdar",
+    "Daniel Dugas",
+    "Elie Aljalbout",
+    "Karthik Desingh",
+    "J. Murthy",
+    "Franziska Meier"
+   ],
+   "date": "2026-07-03",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2607.02865",
+   "url": "https://doi.org/10.48550/arxiv.2607.02865",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Efficiency",
+    "#axis/Robustness",
+    "#include",
+    "#label/Manipulation",
+    "#label/Robustness",
+    "#topic/R5"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@cuiGeneralizationTheoryJEPABased2026.md",
+  "frontmatter": {
+   "zotero-key": "RZIHT6WG",
+   "citationKey": "cuiGeneralizationTheoryJEPABased2026",
+   "title": "A Generalization Theory for JEPA-Based World Models",
+   "creators": [
+    "Jingyi Cui",
+    "Q. Zhang",
+    "Hongwei Wen",
+    "Letian Cheng",
+    "Yisen Wang"
+   ],
+   "date": "2026-06-25",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2606.27014",
+   "url": "https://doi.org/10.48550/arxiv.2606.27014",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Evaluation",
+    "#axis/Robustness",
+    "#doubt/A",
+    "#include",
+    "#label/Evaluation",
+    "#label/Robustness",
+    "#topic/V3"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@diprodiBetterPredictionsWorse2026.md",
+  "frontmatter": {
+   "zotero-key": "F22IXFDB",
+   "citationKey": "diprodiBetterPredictionsWorse2026",
+   "title": "Better Predictions, Worse Plans: Persistent Test-Time Adaptation of JEPA World Models under Dynamics Shift",
+   "creators": [
+    "Paolo Di Prodi"
+   ],
+   "date": "2026-05-13",
+   "year": 2026,
+   "doi": "10.5281/zenodo.20162473",
+   "url": "https://doi.org/10.5281/zenodo.20162473",
+   "publication": "Zenodo (CERN European Organization for Nuclear Research)",
+   "tags": [
+    "#axis/Evaluation",
+    "#axis/Robustness",
+    "#include",
+    "#label/Evaluation",
+    "#label/Robustness",
+    "#topic/R2"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@diprodiGoldilocksZoneBalancing2026.md",
+  "frontmatter": {
+   "zotero-key": "JZE35ELD",
+   "citationKey": "diprodiGoldilocksZoneBalancing2026",
+   "title": "The Goldilocks Zone of Z: Balancing Expressivity and Efficiency in JEPA World Models",
+   "creators": [
+    "Paolo Di Prodi"
+   ],
+   "date": "2026-05-04",
+   "year": 2026,
+   "doi": "10.5281/zenodo.20017428",
+   "url": "https://doi.org/10.5281/zenodo.20017428",
+   "publication": "Zenodo (CERN European Organization for Nuclear Research)",
+   "tags": [
+    "#axis/Efficiency",
+    "#axis/Evaluation",
+    "#include",
+    "#label/Efficiency",
+    "#label/Evaluation",
+    "#topic/E2"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@duActionPredictionLearning2026.md",
+  "frontmatter": {
+   "zotero-key": "NPTBKGUB",
+   "citationKey": "duActionPredictionLearning2026",
+   "title": "Beyond Action Prediction: Learning Search-Free Planning in Latent Space",
+   "creators": [
+    "Guanchen Du",
+    "Jinhao Du",
+    "Yanpeng Sun",
+    "Shan Zhang",
+    "Na Zhao",
+    "Zechao Li"
+   ],
+   "date": "2026-10-16",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2610.23615",
+   "url": "https://doi.org/10.48550/arxiv.2610.23615",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Efficiency",
+    "#include",
+    "#label/Efficiency",
+    "#topic/E3"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@duanTRAPTailawareRanking2026.md",
+  "frontmatter": {
+   "zotero-key": "TE7VGXEP",
+   "citationKey": "duanTRAPTailawareRanking2026",
+   "title": "TRAP: Tail-aware Ranking Attack for World-Model Planning",
+   "creators": [
+    "Siyuan Duan",
+    "Ke Zhang",
+    "Xizhao Luo"
+   ],
+   "date": "2026-11-09",
+   "year": 2026,
+   "doi": "10.1145/3767308.3835432",
+   "url": "https://doi.org/10.1145/3767308.3835432",
+   "publication": "Association for Computing Machinery",
+   "tags": [
+    "#axis/Robustness",
+    "#doubt/E",
+    "#include",
+    "#label/Robustness",
+    "#topic/R3"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@dubrayDeclaredStateAuditState2026.md",
+  "frontmatter": {
+   "zotero-key": "FHTCIDA4",
+   "citationKey": "dubrayDeclaredStateAuditState2026",
+   "title": "A Declared-State Audit of State Recovery and Planning in a Joint-Embedding World Model",
+   "creators": [
+    "Jean-Jacques Dubray"
+   ],
+   "date": "2026-09-28",
+   "year": 2026,
+   "doi": "10.20944/preprints202609.2310.v1",
+   "url": "https://doi.org/10.20944/preprints202609.2310.v1",
+   "publication": "Preprints.org",
+   "tags": [
+    "#axis/Evaluation",
+    "#doubt/D",
+    "#include",
+    "#label/Evaluation",
+    "#label/Navigation",
+    "#topic/V2"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@dubrayDeclaredWorldAuditGrammar2026.md",
+  "frontmatter": {
+   "zotero-key": "Q5B4YMHX",
+   "citationKey": "dubrayDeclaredWorldAuditGrammar2026",
+   "title": "A Declared-World Audit of the Grammar a Joint-Embedding World Model Learns",
+   "creators": [
+    "Jean-Jacques Dubray"
+   ],
+   "date": "2026-09-29",
+   "year": 2026,
+   "doi": "10.20944/preprints202609.2505.v1",
+   "url": "https://doi.org/10.20944/preprints202609.2505.v1",
+   "publication": "Preprints.org",
+   "tags": [
+    "#axis/Evaluation",
+    "#doubt/A",
+    "#include",
+    "#label/Evaluation",
+    "#label/Navigation",
+    "#topic/V3"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@dubrayOpenWorldPredictiveArchitecture2026.md",
+  "frontmatter": {
+   "zotero-key": "ZEUEY5UI",
+   "citationKey": "dubrayOpenWorldPredictiveArchitecture2026",
+   "title": "An Open-World Predictive Architecture Beside a Latent World-Model Planner: Declared Goals in Place of Image Goals",
+   "creators": [
+    "Jean-Jacques Dubray"
+   ],
+   "date": "2026-11-05",
+   "year": 2026,
+   "doi": "10.20944/preprints202611.0557.v1",
+   "url": "https://doi.org/10.20944/preprints202611.0557.v1",
+   "publication": "Preprints.org",
+   "tags": [
+    "#axis/Evaluation",
+    "#include",
+    "#label/Evaluation",
+    "#label/Manipulation",
+    "#topic/V1"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@ezeVerify2ActCriticGuidedLatent2026.md",
+  "frontmatter": {
+   "zotero-key": "3K4PL9XN",
+   "citationKey": "ezeVerify2ActCriticGuidedLatent2026",
+   "title": "Verify2Act: Critic-Guided Latent World Models for Verifying Language-Conditioned Manipulation Plans",
+   "creators": [
+    "Chrisantus Eze",
+    "Christopher Crick"
+   ],
+   "date": "2026-11-18",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2611.25243",
+   "url": "https://doi.org/10.48550/arxiv.2611.25243",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Efficiency",
+    "#axis/Evaluation",
+    "#include",
+    "#label/Efficiency",
+    "#label/Manipulation",
+    "#topic/R5"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@fangATLASAlignedTransport2026.md",
+  "frontmatter": {
+   "zotero-key": "2GRN3A8G",
+   "citationKey": "fangATLASAlignedTransport2026",
+   "title": "ATLAS: Aligned Transport of Latent Structure for Reliable World Model Planning",
+   "creators": [
+    "Ke Fang",
+    "Yupu Yao",
+    "Lu Cheng"
+   ],
+   "date": "2026-09-28",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2609.36333",
+   "url": "https://doi.org/10.48550/arxiv.2609.36333",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Evaluation",
+    "#axis/Robustness",
+    "#include",
+    "#label/Evaluation",
+    "#label/Robustness",
+    "#topic/R1"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@farkhPredictiveExplainableUAV2026b.md",
+  "frontmatter": {
+   "zotero-key": "9LEIPQZ7",
+   "citationKey": "farkhPredictiveExplainableUAV2026b",
+   "title": "Predictive and Explainable UAV Navigation via World Models, Structured Future Reasoning and LLM-Based Explanation",
+   "creators": [
+    "Rihem Farkh",
+    "Ghislain Oudinet",
+    "Alaeddine Moussa",
+    "Yasser Fouad"
+   ],
+   "date": "2026-01-01",
+   "year": 2026,
+   "doi": "10.32604/cmes.2026.085610",
+   "url": "https://doi.org/10.32604/cmes.2026.085610",
+   "publication": "Computer Modeling in Engineering & Sciences",
+   "tags": [
+    "#axis/Evaluation",
+    "#doubt/B",
+    "#label/Navigation",
+    "#label/Robustness",
+    "#maybe",
+    "#topic/R4"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@farkhStructuredFutureInterpretation2026.md",
+  "frontmatter": {
+   "zotero-key": "Y499HTSD",
+   "citationKey": "farkhStructuredFutureInterpretation2026",
+   "title": "Structured Future Interpretation for Predictive and Explainable Autonomous Driving",
+   "creators": [
+    "R. Farkh",
+    "G. Oudinet",
+    "A. Moussa",
+    "Y. Fouad"
+   ],
+   "date": "2026",
+   "year": 2026,
+   "doi": "10.32604/cmc.2026.086607",
+   "url": "https://www.scopus.com/pages/publications/105050464264?origin=resultslist",
+   "publication": "Computers, Materials and Continua",
+   "tags": [
+    "#axis/Efficiency",
+    "#axis/Evaluation",
+    "#axis/Robustness",
+    "#label/Driving",
+    "#label/Efficiency",
+    "#label/Evaluation",
+    "#label/Robustness",
+    "#maybe",
+    "#topic/R4"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@fengFinetuningOfflineWorld2023.md",
+  "frontmatter": {
+   "zotero-key": "PJULSGGY",
+   "citationKey": "fengFinetuningOfflineWorld2023",
+   "title": "Finetuning Offline World Models in the Real World",
+   "creators": [
+    "Y. Feng",
+    "N. Hansen",
+    "Z. Xiong",
+    "C. Rajagopalan",
+    "X. Wang"
+   ],
+   "date": "2023",
+   "year": 2023,
+   "doi": "10.48550/arxiv.2310.16029",
+   "url": "https://www.scopus.com/pages/publications/85184345994?origin=resultslist",
+   "publication": "ML Research Press",
+   "tags": [
+    "#axis/Robustness",
+    "#doubt/E",
+    "#label/Manipulation",
+    "#label/Robustness",
+    "#maybe",
+    "#topic/R2"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@fengParallelPredictiveWorld2026.md",
+  "frontmatter": {
+   "zotero-key": "RL9AWGSL",
+   "citationKey": "fengParallelPredictiveWorld2026",
+   "title": "Parallel Predictive World Models for Accurate and Efficient Long-Horizon Planning",
+   "creators": [
+    "Wanjin Feng",
+    "Baobin Zhang",
+    "Ao Yu",
+    "Shibo Feng",
+    "Xi Wang",
+    "Xingyu Gao"
+   ],
+   "date": "2026-10-06",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2610.08627",
+   "url": "https://doi.org/10.48550/arxiv.2610.08627",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Efficiency",
+    "#include",
+    "#label/Efficiency",
+    "#topic/E3"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@focaWorldModel41k2026.md",
+  "frontmatter": {
+   "zotero-key": "4G27LMUU",
+   "citationKey": "focaWorldModel41k2026",
+   "title": "A World Model in 41k Parameters: Planning and On-Chip Learning with a JEPA on an ESP32-S3",
+   "creators": [
+    "Vladin-Antonio Foca"
+   ],
+   "date": "2026-10-20",
+   "year": 2026,
+   "doi": "10.5281/zenodo.23504231",
+   "url": "https://doi.org/10.5281/zenodo.23504231",
+   "publication": "Zenodo (CERN European Organization for Nuclear Research)",
+   "tags": [
+    "#axis/Efficiency",
+    "#axis/Robustness",
+    "#include",
+    "#label/Efficiency",
+    "#topic/E1"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@fuControlGeometryStraighteningSamplingBased2026.md",
+  "frontmatter": {
+   "zotero-key": "JNX56ZQM",
+   "citationKey": "fuControlGeometryStraighteningSamplingBased2026",
+   "title": "Control-Geometry Straightening for Sampling-Based Latent Planning",
+   "creators": [
+    "Ziang Fu",
+    "Ning Ning"
+   ],
+   "date": "2026-09-28",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2609.35603",
+   "url": "https://doi.org/10.48550/arxiv.2609.35603",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Efficiency",
+    "#include",
+    "#label/Efficiency",
+    "#topic/E3"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@fuEmpiricalStudyWorld2026.md",
+  "frontmatter": {
+   "zotero-key": "TSGKNPA2",
+   "citationKey": "fuEmpiricalStudyWorld2026",
+   "title": "An Empirical Study of World Model Quantization",
+   "creators": [
+    "Zhongqian Fu",
+    "Tianyi Zhao",
+    "Kai Han",
+    "Hang Zhou",
+    "Xinghao Chen",
+    "Yunhe Wang"
+   ],
+   "date": "2026-02-02",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2602.02110",
+   "url": "https://doi.org/10.48550/arxiv.2602.02110",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Efficiency",
+    "#include",
+    "#label/Efficiency",
+    "#label/Evaluation",
+    "#topic/E1"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@fuLeWAMEndtoEndWorld2026.md",
+  "frontmatter": {
+   "zotero-key": "U48J99FB",
+   "citationKey": "fuLeWAMEndtoEndWorld2026",
+   "title": "LeWAM: End-to-End World and Action Modeling with JEPAs",
+   "creators": [
+    "Minghao Fu",
+    "Tavis Siebert",
+    "Eryk Halicki",
+    "Randall Balestriero"
+   ],
+   "date": "2026-10-08",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2610.12818",
+   "url": "https://doi.org/10.48550/arxiv.2610.12818",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Efficiency",
+    "#include",
+    "#label/Efficiency",
+    "#label/Manipulation",
+    "#topic/E3"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@fuProDreamProactiveThreat2026.md",
+  "frontmatter": {
+   "zotero-key": "TC5S6GSR",
+   "citationKey": "fuProDreamProactiveThreat2026",
+   "title": "ProDream: Proactive threat dreaming with a latent world model for robust autonomous driving",
+   "creators": [
+    "Qiang Fu",
+    "J.H. Liu",
+    "Shaofeng Chen",
+    "Zexuan Cui",
+    "Tianyuan Zhang",
+    "Zonglei Jing",
+    "Yaoyuan Zhang",
+    "Miao Wang",
+    "Jiakai Wang",
+    "Yuqing Ma",
+    "Aishan Liu",
+    "Xianglong Liu"
+   ],
+   "date": "2026-11-11",
+   "year": 2026,
+   "doi": "10.1016/j.patcog.2026.115276",
+   "url": "https://doi.org/10.1016/j.patcog.2026.115276",
+   "publication": "Pattern Recognition",
+   "tags": [
+    "#axis/Robustness",
+    "#doubt/B",
+    "#label/Driving",
+    "#label/Robustness",
+    "#maybe",
+    "#topic/R4"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@fujiiRealWorldRobotControl2026.md",
+  "frontmatter": {
+   "zotero-key": "4AGVZSMW",
+   "citationKey": "fujiiRealWorldRobotControl2026",
+   "title": "Real-World Robot Control by Deep Active Inference With a Temporally Hierarchical World Model",
+   "creators": [
+    "K. Fujii",
+    "S. Murata"
+   ],
+   "date": "2026",
+   "year": 2026,
+   "doi": "10.1109/LRA.2025.3636032",
+   "url": "https://www.scopus.com/pages/publications/105023197561?origin=resultslist",
+   "publication": "IEEE Robotics and Automation Letters",
+   "tags": [
+    "#Cognitive_control_architectures",
+    "#Computational_modeling",
+    "#Data_models",
+    "#Decoding",
+    "#Feature_extraction",
+    "#Minimization",
+    "#Predictive_models",
+    "#Robot_control",
+    "#Stochastic_processes",
+    "#Uncertainty",
+    "#Vectors",
+    "#active_inference",
+    "#axis/Efficiency",
+    "#imitation_learning",
+    "#label/Efficiency",
+    "#label/Manipulation",
+    "#maybe",
+    "#representation_learning",
+    "#topic/R1",
+    "#world_model"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@gaoFastLeWorldModel2026.md",
+  "frontmatter": {
+   "zotero-key": "NIBYP5FM",
+   "citationKey": "gaoFastLeWorldModel2026",
+   "title": "Fast LeWorldModel",
+   "creators": [
+    "Yuntian Gao",
+    "Xiangyu Xu"
+   ],
+   "date": "2026-06-24",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2606.26217",
+   "url": "https://doi.org/10.48550/arxiv.2606.26217",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Efficiency",
+    "#include",
+    "#label/Efficiency",
+    "#topic/E3"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@gaoIMWMIntuitionModels2026.md",
+  "frontmatter": {
+   "zotero-key": "TS2D727K",
+   "citationKey": "gaoIMWMIntuitionModels2026",
+   "title": "IMWM: Intuition Models Complement World Models for Latent Planning",
+   "creators": [
+    "Baoqi Gao",
+    "Ruize Han",
+    "Miao Wang",
+    "Song Wang"
+   ],
+   "date": "2026-06-01",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2606.01626",
+   "url": "https://doi.org/10.48550/arxiv.2606.01626",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Evaluation",
+    "#doubt/E",
+    "#include",
+    "#label/Evaluation",
+    "#topic/V1"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@gaoSamplingbasedKinodynamicPlanning2026.md",
+  "frontmatter": {
+   "zotero-key": "8EGTVZN4",
+   "citationKey": "gaoSamplingbasedKinodynamicPlanning2026",
+   "title": "Sampling-based Kinodynamic Planning with World Models",
+   "creators": [
+    "Yitian Gao",
+    "Hanlan Yang",
+    "Zachary Kingston"
+   ],
+   "date": "2026-10-09",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2610.12910",
+   "url": "https://doi.org/10.48550/arxiv.2610.12910",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Efficiency",
+    "#include",
+    "#label/Efficiency",
+    "#topic/E1"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@garciaRetrievedErrorsImprove2026.md",
+  "frontmatter": {
+   "zotero-key": "3RPEX98U",
+   "citationKey": "garciaRetrievedErrorsImprove2026",
+   "title": "Do Retrieved Errors Improve Decisions? A Prospective Audit of Memory-Corrected Visual Planning",
+   "creators": [
+    "Daniel Garcia"
+   ],
+   "date": "2026-01-01",
+   "year": 2026,
+   "doi": "10.2139/ssrn.7538938",
+   "url": "https://doi.org/10.2139/ssrn.7538938",
+   "publication": "SSRN Electronic Journal",
+   "tags": [
+    "#axis/Evaluation",
+    "#label/Evaluation",
+    "#maybe",
+    "#search/v0.5",
+    "#topic/V1"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@gazzaevAquaJEPAActionConditionedMultimodal2026.md",
+  "frontmatter": {
+   "zotero-key": "HZEYWB6J",
+   "citationKey": "gazzaevAquaJEPAActionConditionedMultimodal2026",
+   "title": "AquaJEPA: An Action-Conditioned Multimodal JEPA Family for Underwater Robot Dynamics",
+   "creators": [
+    "Alan-Barsag Gazzaev",
+    "Alexey Gavrilov",
+    "Sergey Muravyov"
+   ],
+   "date": "2026-07-31",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2607.29393",
+   "url": "https://doi.org/10.48550/arxiv.2607.29393",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Robustness",
+    "#include",
+    "#label/Navigation",
+    "#label/Robustness",
+    "#topic/R5"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@geRozTasteTest2026.md",
+  "frontmatter": {
+   "zotero-key": "KFHC52MT",
+   "citationKey": "geRozTasteTest2026",
+   "title": "Roz: A Taste Test for World Model Latents",
+   "creators": [
+    "Kenneth Ge",
+    "Dhruv Sheth",
+    "Kunvar Thaman"
+   ],
+   "date": "2026-10-31",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2611.00612",
+   "url": "https://doi.org/10.48550/arxiv.2611.00612",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Evaluation",
+    "#basis/fulltext",
+    "#doubt/A",
+    "#ft/EC1",
+    "#ft/IC1",
+    "#include",
+    "#label/Evaluation"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@gengGLoMaNavGlobalLocal2026.md",
+  "frontmatter": {
+   "zotero-key": "3VTDCEM6",
+   "citationKey": "gengGLoMaNavGlobalLocal2026",
+   "title": "GLoMa-Nav: Global–local Mamba world modeling with history-conditioned prediction in vision-and-language navigation",
+   "creators": [
+    "X. Geng",
+    "S. Liu",
+    "Y. Liu",
+    "F. Liu",
+    "F. Zha"
+   ],
+   "date": "2026",
+   "year": 2026,
+   "doi": "10.1016/j.knosys.2026.117212",
+   "url": "https://www.scopus.com/pages/publications/105054045545?origin=resultslist",
+   "publication": "Knowledge-Based Systems",
+   "tags": [
+    "#axis/Robustness",
+    "#doubt/E",
+    "#include",
+    "#label/Navigation",
+    "#label/Robustness",
+    "#topic/R2"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@hammerWMQuantRolloutAwarePostTraining2026.md",
+  "frontmatter": {
+   "zotero-key": "KRDETJVJ",
+   "citationKey": "hammerWMQuantRolloutAwarePostTraining2026",
+   "title": "WM-Quant: Rollout-Aware Post-Training Quantization for JEPA-Style World Models",
+   "creators": [
+    "William Hammer",
+    "Andy Heuer",
+    "Nikhil Krishna",
+    "Matthew Grenier",
+    "Ramtin Zand"
+   ],
+   "date": "2026-11-16",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2611.21882",
+   "url": "https://doi.org/10.48550/arxiv.2611.21882",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Efficiency",
+    "#include",
+    "#label/Efficiency",
+    "#topic/E1"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@haraSuperviseWhatDecides2026.md",
+  "frontmatter": {
+   "zotero-key": "E5QZSNGM",
+   "citationKey": "haraSuperviseWhatDecides2026",
+   "title": "Supervise What Decides Success: Criterion-Aligned Auxiliary Losses for Latent World-Model Planning",
+   "creators": [
+    "Takumi Hara",
+    "Kanata Suzuki"
+   ],
+   "date": "2026-10-01",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2610.01224",
+   "url": "https://doi.org/10.48550/arxiv.2610.01224",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Evaluation",
+    "#include",
+    "#label/Evaluation",
+    "#label/Manipulation",
+    "#topic/V1"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@hegdeDiffusionSteeringBasedMPCJEPA2026.md",
+  "frontmatter": {
+   "zotero-key": "MLRVZ26S",
+   "citationKey": "hegdeDiffusionSteeringBasedMPCJEPA2026",
+   "title": "Diffusion-Steering-Based MPC with a JEPA World Action Model",
+   "creators": [
+    "Shashank Hegde",
+    "Alexander Popov",
+    "Elie Aljalbout",
+    "Nikolai Smolyanskiy"
+   ],
+   "date": "2026-10-08",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2610.12407",
+   "url": "https://doi.org/10.48550/arxiv.2610.12407",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Robustness",
+    "#include",
+    "#label/Manipulation",
+    "#label/Robustness",
+    "#topic/R1"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@huReperesentationGeometryMatters2026.md",
+  "frontmatter": {
+   "zotero-key": "IIBYW9XC",
+   "citationKey": "huReperesentationGeometryMatters2026",
+   "title": "Reperesentation Geometry Matters for Planning with JEPA World Models",
+   "creators": [
+    "Jiaming Hu",
+    "Yan Zheng",
+    "Shi Bo",
+    "Tian Wang",
+    "Florian Dubost",
+    "Alejandro Mottini",
+    "Junze Liu",
+    "Arvind Srinivasan",
+    "Kai Zhong",
+    "Kun Qian",
+    "Sharon Gao",
+    "Qingjun Cui"
+   ],
+   "date": "2026-08-17",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2608.16287",
+   "url": "https://doi.org/10.48550/arxiv.2608.16287",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Evaluation",
+    "#include",
+    "#label/Evaluation",
+    "#label/Manipulation",
+    "#label/Navigation",
+    "#topic/V1"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@huStealthyWorldModel2026.md",
+  "frontmatter": {
+   "zotero-key": "BHD9ZIKH",
+   "citationKey": "huStealthyWorldModel2026",
+   "title": "Stealthy World Model Manipulation via Data Poisoning",
+   "creators": [
+    "Yibin Hu",
+    "Xiaolin Sun",
+    "Zizhan Zheng"
+   ],
+   "date": "2026-06-17",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2606.18697",
+   "url": "https://doi.org/10.48550/arxiv.2606.18697",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Robustness",
+    "#doubt/C",
+    "#label/Robustness",
+    "#maybe",
+    "#topic/R3"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@huangLRCJEPADisentanglingDynamics2026.md",
+  "frontmatter": {
+   "zotero-key": "KMTJPMLD",
+   "citationKey": "huangLRCJEPADisentanglingDynamics2026",
+   "title": "LRC-JEPA: Disentangling Dynamics and Residual Context for Efficient World Models",
+   "creators": [
+    "Luzhe Huang",
+    "Lei Chu",
+    "Jingyi Liang",
+    "Yuhuan Zhao"
+   ],
+   "date": "2026-09-28",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2609.34375",
+   "url": "https://doi.org/10.48550/arxiv.2609.34375",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Efficiency",
+    "#axis/Robustness",
+    "#include",
+    "#label/Efficiency",
+    "#topic/E2"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@huangLeFlowGenerativeLatent2026.md",
+  "frontmatter": {
+   "zotero-key": "6HTCF64T",
+   "citationKey": "huangLeFlowGenerativeLatent2026",
+   "title": "LeFlow: Generative Latent Flow Planning for World Models",
+   "creators": [
+    "Hsiang-Wei Huang",
+    "Jianxu Shangguan",
+    "Junbin Lu",
+    "Jenq-Neng Hwang"
+   ],
+   "date": "2026-08-25",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2608.24855",
+   "url": "https://doi.org/10.48550/arxiv.2608.24855",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Efficiency",
+    "#include",
+    "#label/Efficiency",
+    "#topic/E3"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@huoFlowJEPARobustLatent2026.md",
+  "frontmatter": {
+   "zotero-key": "YYNK78TR",
+   "citationKey": "huoFlowJEPARobustLatent2026",
+   "title": "Flow-JEPA: Robust Latent Dynamics for JEPA World Models via Flow Matching",
+   "creators": [
+    "Yanchen Huo",
+    "Ziying Song",
+    "Yadan Luo"
+   ],
+   "date": "2026-08-29",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2608.29029",
+   "url": "https://doi.org/10.48550/arxiv.2608.29029",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Robustness",
+    "#include",
+    "#label/Robustness",
+    "#topic/R1"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@j.jangUncertaintyTriggeredReranking2026.md",
+  "frontmatter": {
+   "zotero-key": "TYDJ6JSH",
+   "citationKey": "j.jangUncertaintyTriggeredReranking2026",
+   "title": "Uncertainty Triggered Re-ranking to Counter Uncertainty Induced Conservatism in High Speed World Model Based Trajectory Selection",
+   "creators": [
+    "J. Jang",
+    "J. Lee",
+    "S. Kim"
+   ],
+   "date": "22-22 June 2026",
+   "year": 2026,
+   "doi": "10.1109/IVWorkshops71735.2026.11624054",
+   "url": null,
+   "publication": "2026 IEEE Intelligent Vehicles Symposium Workshops (IV Workshops)",
+   "tags": [
+    "#Conferences",
+    "#Entropy",
+    "#Equations",
+    "#Modeling",
+    "#Planning",
+    "#Printing",
+    "#Ranking_(statistics)",
+    "#Safety",
+    "#Trajectory",
+    "#Uncertainty",
+    "#axis/Efficiency",
+    "#axis/Evaluation",
+    "#doubt/D",
+    "#include",
+    "#label/Driving",
+    "#label/Evaluation",
+    "#topic/V1"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@jainSmoothSeaNever2025a.md",
+  "frontmatter": {
+   "zotero-key": "YFSUYBSY",
+   "citationKey": "jainSmoothSeaNever2025a",
+   "title": "A Smooth Sea Never Made a Skilled SAILOR: Robust Imitation via Learning to Search",
+   "creators": [
+    "Arnav Jain",
+    "Vibhakar Mohta",
+    "Subin Kim",
+    "Atiksh Bhardwaj",
+    "Juntao Ren",
+    "Yunhai Feng",
+    "Sanjiban Choudhury",
+    "Gokul Swamy"
+   ],
+   "date": "2025-01-01",
+   "year": 2025,
+   "doi": "10.52202/085713-2101",
+   "url": "https://doi.org/10.52202/085713-2101",
+   "publication": "Neural Information Processing Systems Foundation",
+   "tags": [
+    "#axis/Robustness",
+    "#doubt/E",
+    "#label/Manipulation",
+    "#label/Robustness",
+    "#maybe",
+    "#topic/R2"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@jainWEAVERBetterFaster2026.md",
+  "frontmatter": {
+   "zotero-key": "PQSULQRJ",
+   "citationKey": "jainWEAVERBetterFaster2026",
+   "title": "WEAVER, Better, Faster, Longer: An Effective World Model for Robotic Manipulation",
+   "creators": [
+    "Arnav Jain",
+    "Yilin Wu",
+    "Jesse Farebrother",
+    "Gokul Swamy",
+    "Andrea Bajcsy"
+   ],
+   "date": "2026-06-11",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2606.13672",
+   "url": "https://doi.org/10.48550/arxiv.2606.13672",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Efficiency",
+    "#axis/Evaluation",
+    "#include",
+    "#label/Efficiency",
+    "#label/Manipulation",
+    "#label/Robustness",
+    "#topic/R5"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@jangLatentProjectionLatent2026.md",
+  "frontmatter": {
+   "zotero-key": "NRA3ZHKM",
+   "citationKey": "jangLatentProjectionLatent2026",
+   "title": "Latent Projection for Latent Planning",
+   "creators": [
+    "Yoo Jang",
+    "Michael Ryoo"
+   ],
+   "date": "2026-10-19",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2610.26979",
+   "url": "https://doi.org/10.48550/arxiv.2610.26979",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Evaluation",
+    "#doubt/E",
+    "#label/Evaluation",
+    "#maybe",
+    "#topic/V1"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@jhaCausalDreamerLearningPredictive2026.md",
+  "frontmatter": {
+   "zotero-key": "XMJNRPYA",
+   "citationKey": "jhaCausalDreamerLearningPredictive2026",
+   "title": "CausalDreamer: Learning Predictive World Models with Latent Disentanglement",
+   "creators": [
+    "Jha",
+    "Nils Lukas",
+    "Kun Zhang",
+    "Salem Lahlou"
+   ],
+   "date": "2026-10-08",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2610.12016",
+   "url": "https://doi.org/10.48550/arxiv.2610.12016",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Robustness",
+    "#include",
+    "#label/Robustness",
+    "#topic/R1"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@jhaReconstructionSemanticsWhat2026.md",
+  "frontmatter": {
+   "zotero-key": "6CYZ2NEQ",
+   "citationKey": "jhaReconstructionSemanticsWhat2026",
+   "title": "Reconstruction or Semantics? What Makes a Latent Space Useful for Robotic World Models",
+   "creators": [
+    "Nilaksh",
+    "Saurav Jha",
+    "Artem Zholus",
+    "Sarath Chandar"
+   ],
+   "date": "2026-05-07",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2605.06388",
+   "url": "https://doi.org/10.48550/arxiv.2605.06388",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Evaluation",
+    "#doubt/A",
+    "#include",
+    "#label/Evaluation",
+    "#label/Manipulation",
+    "#topic/V3"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@jiaImagineSmarterDrive2026.md",
+  "frontmatter": {
+   "zotero-key": "ZESUZPQF",
+   "citationKey": "jiaImagineSmarterDrive2026",
+   "title": "Imagine Smarter, Drive Faster: Efficient World Modeling for Decision-Aware Autonomous Driving",
+   "creators": [
+    "Feiyang Jia",
+    "Lin Liu",
+    "Zhicheng Bao",
+    "Caiyan Jia",
+    "Ziying Song",
+    "Shengkai Zhang",
+    "L. Han",
+    "Yan Zhao",
+    "Xiaoshuai Hao"
+   ],
+   "date": "2026-11-21",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2611.28779",
+   "url": "https://doi.org/10.48550/arxiv.2611.28779",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Efficiency",
+    "#doubt/D",
+    "#include",
+    "#label/Driving",
+    "#label/Efficiency",
+    "#topic/E3"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@jiaSearchScoringDiagnosing2026.md",
+  "frontmatter": {
+   "zotero-key": "4Q8543AM",
+   "citationKey": "jiaSearchScoringDiagnosing2026",
+   "title": "Search or Scoring? Diagnosing Why Visual World-Model Planners Fail",
+   "creators": [
+    "Haoxuan Jia",
+    "Yang Liu",
+    "Shang Luo",
+    "Chenhao Wu",
+    "Zixiang Ni",
+    "Yingguang Yang",
+    "Feng Zhang",
+    "Chongyang Zhang",
+    "Hao Zheng",
+    "Kefu Xu",
+    "Congjing Ran",
+    "Jifeng Zhu",
+    "Bin Chong"
+   ],
+   "date": "2026-11-19",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2611.25347",
+   "url": "https://doi.org/10.48550/arxiv.2611.25347",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Evaluation",
+    "#include",
+    "#label/Evaluation",
+    "#label/Manipulation",
+    "#topic/V1"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@jiaoAERINAerialInstance2026.md",
+  "frontmatter": {
+   "zotero-key": "KILJH5Q6",
+   "citationKey": "jiaoAERINAerialInstance2026",
+   "title": "AERIN: Aerial Instance Navigation with a Visual World Model",
+   "creators": [
+    "Zhenzhen Jiao",
+    "Rui Tian",
+    "Zhineng Chen"
+   ],
+   "date": "2026-11-21",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2611.28723",
+   "url": "https://doi.org/10.48550/arxiv.2611.28723",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Efficiency",
+    "#include",
+    "#label/Efficiency",
+    "#label/Navigation",
+    "#topic/E2"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@jinDeepJEPAScalingWorld2026.md",
+  "frontmatter": {
+   "zotero-key": "E5KT6HH9",
+   "citationKey": "jinDeepJEPAScalingWorld2026",
+   "title": "DeepJEPA: Scaling World Models from Within",
+   "creators": [
+    "Zijian Jin",
+    "Yunbei Zhang",
+    "Yuanzhe Liu",
+    "Ming Liu",
+    "Baian Chen",
+    "Weirui Ye",
+    "Shilong Liu",
+    "Marco Pavone"
+   ],
+   "date": "2026-09-30",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2610.00368",
+   "url": "https://doi.org/10.48550/arxiv.2610.00368",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Efficiency",
+    "#axis/Evaluation",
+    "#include",
+    "#label/Efficiency",
+    "#topic/E3"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@jingBoundingDistributionalShifts2025a.md",
+  "frontmatter": {
+   "zotero-key": "UYSKXYHQ",
+   "citationKey": "jingBoundingDistributionalShifts2025a",
+   "title": "Bounding Distributional Shifts in World Modeling through Novelty Detection",
+   "creators": [
+    "Eric Jing",
+    "Abdeslam Boularias"
+   ],
+   "date": "2025-10-19",
+   "year": 2025,
+   "doi": "10.1109/iros60139.2025.11247183",
+   "url": "https://doi.org/10.1109/iros60139.2025.11247183",
+   "publication": "2025 IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)",
+   "tags": [
+    "#Anomaly_detection",
+    "#Data_models",
+    "#Intelligent_robots",
+    "#Planning",
+    "#Predictive_control",
+    "#Reliability",
+    "#Training",
+    "#Training_data",
+    "#Trajectory",
+    "#Visualization",
+    "#axis/Robustness",
+    "#include",
+    "#label/Robustness",
+    "#topic/R1"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@kaiboLearningGoalConditionedSubgoals2026.md",
+  "frontmatter": {
+   "zotero-key": "KVBJL36Q",
+   "citationKey": "kaiboLearningGoalConditionedSubgoals2026",
+   "title": "Learning Goal-Conditioned Subgoals through Frozen Hierarchical World Models",
+   "creators": [
+    "Xiang Kaibo",
+    "Qingfeng Liu"
+   ],
+   "date": "2026-10-19",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2610.26179",
+   "url": "https://doi.org/10.48550/arxiv.2610.26179",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Efficiency",
+    "#include",
+    "#label/Efficiency",
+    "#topic/E3"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@karimRobotWorldModels2026.md",
+  "frontmatter": {
+   "zotero-key": "3EJT26EG",
+   "citationKey": "karimRobotWorldModels2026",
+   "title": "Robot World Models Are Not Invariant to How the Actions Are Written",
+   "creators": [
+    "Ahmed Karim",
+    "Leon Chlon"
+   ],
+   "date": "2026-09-19",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2609.23252",
+   "url": "https://doi.org/10.48550/arxiv.2609.23252",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Evaluation",
+    "#axis/Robustness",
+    "#include",
+    "#label/Evaluation",
+    "#label/Manipulation",
+    "#label/Robustness",
+    "#topic/R2"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@karmannMotionJEPAPreventingTemporal2026.md",
+  "frontmatter": {
+   "zotero-key": "MVMSHF28",
+   "citationKey": "karmannMotionJEPAPreventingTemporal2026",
+   "title": "MotionJEPA: Preventing Temporal Feature Collapse by Capturing Visual Changes in Latent Space",
+   "creators": [
+    "Markus Karmann",
+    "Shile Li",
+    "Christian Internò",
+    "Bruno Andreis",
+    "David Klindt",
+    "Randall Balestriero",
+    "Jindong Gu",
+    "Philip Torr",
+    "Qi Zhang",
+    "Peng-Tao Jiang",
+    "Hao Zhang",
+    "Bo Li",
+    "Onay Urfalıoǧlu"
+   ],
+   "date": "2026-09-20",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2609.23881",
+   "url": "https://doi.org/10.48550/arxiv.2609.23881",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Robustness",
+    "#include",
+    "#label/Robustness",
+    "#topic/R1"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@khalidScalingLawsArchitectural2026.md",
+  "frontmatter": {
+   "zotero-key": "XM74XEZI",
+   "citationKey": "khalidScalingLawsArchitectural2026",
+   "title": "Scaling Laws and Architectural Advances of Hierarchical JEPA (H-JEPA) Model for Planning, Control and Robotics in Physical Systems",
+   "creators": [
+    "Abdul Khalid",
+    "Mayank Lal"
+   ],
+   "date": "2026-05-11",
+   "year": 2026,
+   "doi": "10.55041/ijsmt.v2i5.169",
+   "url": "https://doi.org/10.55041/ijsmt.v2i5.169",
+   "publication": "International Journal of Science Strategic Management and Technology",
+   "tags": [
+    "#axis/Evaluation",
+    "#doubt/E",
+    "#label/Evaluation",
+    "#maybe",
+    "#topic/V2"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@khudherUncertaintyGuidedBeliefWorld2026.md",
+  "frontmatter": {
+   "zotero-key": "KU4VX8YE",
+   "citationKey": "khudherUncertaintyGuidedBeliefWorld2026",
+   "title": "Uncertainty-Guided Belief World Models for Long-Horizon UAV Navigation under Partial Observability and Visual Degradation",
+   "creators": [
+    "Dhayaa Khudher"
+   ],
+   "date": "2026-11-05",
+   "year": 2026,
+   "doi": "10.21203/rs.3.rs-10749144/v1",
+   "url": "https://doi.org/10.21203/rs.3.rs-10749144/v1",
+   "publication": "Research Square",
+   "tags": [
+    "#axis/Efficiency",
+    "#axis/Robustness",
+    "#include",
+    "#label/Efficiency",
+    "#label/Navigation",
+    "#label/Robustness",
+    "#topic/R4"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@kimHowWellLatent2025.md",
+  "frontmatter": {
+   "zotero-key": "QICYRFT6",
+   "citationKey": "kimHowWellLatent2025",
+   "title": "How Well Do Latent World Models Understand Partially Observable Safety Constraints?",
+   "creators": [
+    "Matthew Kim",
+    "Kensuke Nakamura",
+    "Andrea Bajcsy"
+   ],
+   "date": "2025-10-07",
+   "year": 2025,
+   "doi": "10.48550/arxiv.2510.06492",
+   "url": "https://doi.org/10.48550/arxiv.2510.06492",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Evaluation",
+    "#axis/Robustness",
+    "#doubt/B",
+    "#include",
+    "#label/Evaluation",
+    "#label/Manipulation",
+    "#topic/R4"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@kimPlanning8Tokens2026.md",
+  "frontmatter": {
+   "zotero-key": "2LDQBK2W",
+   "citationKey": "kimPlanning8Tokens2026",
+   "title": "Planning in 8 Tokens: A Compact Discrete Tokenizer for Latent World Model",
+   "creators": [
+    "Dongwon Kim",
+    "Gawon Seo",
+    "Jinsung Lee",
+    "Minsu Cho",
+    "Suha Kwak"
+   ],
+   "date": "2026-03-05",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2603.05438",
+   "url": "https://doi.org/10.48550/arxiv.2603.05438",
+   "publication": "Institute of Electrical and Electronics Engineers",
+   "tags": [
+    "#axis/Efficiency",
+    "#include",
+    "#label/Efficiency",
+    "#topic/E2"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@kobayashiSparseRepresentationLearning2023.md",
+  "frontmatter": {
+   "zotero-key": "84HKJWEU",
+   "citationKey": "kobayashiSparseRepresentationLearning2023",
+   "title": "Sparse representation learning with modified q-VAE towards minimal realization of world model",
+   "creators": [
+    "T. Kobayashi",
+    "R. Watanuki"
+   ],
+   "date": "2023",
+   "year": 2023,
+   "doi": "10.1080/01691864.2023.2221715",
+   "url": "https://www.scopus.com/pages/publications/85162191028?origin=resultslist",
+   "publication": "Advanced Robotics",
+   "tags": [
+    "#axis/Efficiency",
+    "#include",
+    "#label/Efficiency",
+    "#label/Manipulation",
+    "#topic/E2"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@kwonPosteriorPriorEpistemicGap2026.md",
+  "frontmatter": {
+   "zotero-key": "RFNNJ4FC",
+   "citationKey": "kwonPosteriorPriorEpistemicGap2026",
+   "title": "The Posterior-Prior Epistemic Gap: When World Model Imagination Fails to Carry Task-Relevant Signals",
+   "creators": [
+    "Jaerock Kwon",
+    "Elahe Delavari",
+    "Donghyun Kim",
+    "Haewoon Nam"
+   ],
+   "date": "2026-11-11",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2611.14955",
+   "url": "https://doi.org/10.48550/arxiv.2611.14955",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Evaluation",
+    "#axis/Robustness",
+    "#include",
+    "#label/Driving",
+    "#label/Evaluation",
+    "#search/v0.5",
+    "#topic/V3"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@leeMetroWMLongHorizonLatent2026.md",
+  "frontmatter": {
+   "zotero-key": "B337ZG58",
+   "citationKey": "leeMetroWMLongHorizonLatent2026",
+   "title": "Metro-WM: Long-Horizon Latent Planning with Realisable Sub-Goals",
+   "creators": [
+    "Royson Lee",
+    "Fady Rezk",
+    "Titouan Parcollet",
+    "Timothy Hospedales",
+    "Cristina Cornelio"
+   ],
+   "date": "2026-09-25",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2609.31868",
+   "url": "https://doi.org/10.48550/arxiv.2609.31868",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Efficiency",
+    "#axis/Evaluation",
+    "#include",
+    "#label/Evaluation",
+    "#topic/E3"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@leeStuckPlaceStall2026.md",
+  "frontmatter": {
+   "zotero-key": "7IEVG5S8",
+   "citationKey": "leeStuckPlaceStall2026",
+   "title": "Stuck in Place: Stall Diagnosis and Remedies for JEPA Planners",
+   "creators": [
+    "Junhyeok Lee",
+    "Dongheon Lee",
+    "Kyu Choi"
+   ],
+   "date": "2026-11-19",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2611.25415",
+   "url": "https://doi.org/10.48550/arxiv.2611.25415",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Evaluation",
+    "#axis/Robustness",
+    "#include",
+    "#label/Evaluation",
+    "#label/Manipulation",
+    "#label/Robustness",
+    "#topic/V1"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@levySimulationDistillationPretraining2026.md",
+  "frontmatter": {
+   "zotero-key": "4T76NQE9",
+   "citationKey": "levySimulationDistillationPretraining2026",
+   "title": "Simulation Distillation: Pretraining World Models in Simulation for Rapid Real-World Adaptation",
+   "creators": [
+    "Jacob Levy",
+    "Tyler Westenbroek",
+    "Kevin Huang",
+    "Fernando Palafox",
+    "Patrick Yin",
+    "Shayegan Omidshafiei",
+    "Dong Kim",
+    "Abhishek Gupta",
+    "David Fridovich-Keil"
+   ],
+   "date": "2026-07-13",
+   "year": 2026,
+   "doi": "10.15607/rss.2026.xxii.017",
+   "url": "https://doi.org/10.15607/rss.2026.xxii.017",
+   "publication": null,
+   "tags": [
+    "#axis/Robustness",
+    "#doubt/E",
+    "#include",
+    "#label/Manipulation",
+    "#label/Robustness",
+    "#topic/R2"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@liCoTrainingMultimodalWorld2025.md",
+  "frontmatter": {
+   "zotero-key": "P9SMZUI8",
+   "citationKey": "liCoTrainingMultimodalWorld2025",
+   "title": "Co-Training Multimodal World Models and Diffusion-Guided Policies for Zero-Shot Contact- Rich Manipulation",
+   "creators": [
+    "Lei Li",
+    "Tianrong Zhang"
+   ],
+   "date": "2025-10-03",
+   "year": 2025,
+   "doi": "10.21203/rs.3.rs-7347334/v1",
+   "url": "https://doi.org/10.21203/rs.3.rs-7347334/v1",
+   "publication": "Research Square",
+   "tags": [
+    "#axis/Robustness",
+    "#label/Manipulation",
+    "#label/Robustness",
+    "#maybe",
+    "#topic/R5"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@liHowMuchPlanning2026.md",
+  "frontmatter": {
+   "zotero-key": "743AZSFC",
+   "citationKey": "liHowMuchPlanning2026",
+   "title": "How Much Planning Is Enough? Reducing Search and Computation in World-Model Planning",
+   "creators": [
+    "Changbai Li",
+    "Sirui Li",
+    "Yichen Yang",
+    "Tongfei Chen",
+    "Zichao Feng",
+    "Shuwei Shao",
+    "Huobin Tan"
+   ],
+   "date": "2026-10-06",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2610.08350",
+   "url": "https://doi.org/10.48550/arxiv.2610.08350",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Efficiency",
+    "#include",
+    "#label/Efficiency",
+    "#topic/E3"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@liHowUncertainMy2026.md",
+  "frontmatter": {
+   "zotero-key": "A5FB8SYV",
+   "citationKey": "liHowUncertainMy2026",
+   "title": "How Uncertain Is My Action? Self-Correcting Visual Planning with Frozen World Models",
+   "creators": [
+    "Siqing Li",
+    "Luming Yang",
+    "Yijia Jiao",
+    "Junze Deng",
+    "Alper Yılmaz"
+   ],
+   "date": "2026-11-17",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2611.23620",
+   "url": "https://doi.org/10.48550/arxiv.2611.23620",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Robustness",
+    "#include",
+    "#label/Manipulation",
+    "#label/Robustness",
+    "#topic/R2"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@liPredictiveNotPlannable2026.md",
+  "frontmatter": {
+   "zotero-key": "SQ2KW74Z",
+   "citationKey": "liPredictiveNotPlannable2026",
+   "title": "Predictive but Not Plannable: RC-aux for Latent World Models",
+   "creators": [
+    "Wenyuan Li",
+    "Guang Li",
+    "Keisuke Maeda",
+    "Takahiro Ogawa",
+    "Miki Haseyama"
+   ],
+   "date": "2026-05-08",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2605.07278",
+   "url": "https://doi.org/10.48550/arxiv.2605.07278",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Efficiency",
+    "#axis/Evaluation",
+    "#doubt/E",
+    "#include",
+    "#label/Evaluation",
+    "#topic/V1"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@liRethinkingPlanningRecovery2026.md",
+  "frontmatter": {
+   "zotero-key": "FLSVPBBN",
+   "citationKey": "liRethinkingPlanningRecovery2026",
+   "title": "Rethinking Planning Recovery in Quantized Latent World Models",
+   "creators": [
+    "Chunzheng Li",
+    "Jin Wang",
+    "Siao Liu",
+    "Zesheng Jia",
+    "Daqi Liu",
+    "Dongchun Ren",
+    "Jianping Wang"
+   ],
+   "date": "2026-11-30",
+   "year": 2026,
+   "doi": "10.48550/arXiv.2611.40265",
+   "url": "https://arxiv.org/abs/2611.40265",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Efficiency",
+    "#axis/Evaluation",
+    "#basis/fulltext",
+    "#include",
+    "#source/snowballing",
+    "#topic/E1"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@liSOARTrainingFreeRankConsistent2026.md",
+  "frontmatter": {
+   "zotero-key": "HSIHDJEW",
+   "citationKey": "liSOARTrainingFreeRankConsistent2026",
+   "title": "SOAR: Training-Free Rank-Consistent Rollout Compression for Latent World Model Planning",
+   "creators": [
+    "Anqi Li",
+    "Kai Liu",
+    "Linghe Kong",
+    "Yulun Zhang"
+   ],
+   "date": "2026-11-20",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2611.27639",
+   "url": "https://doi.org/10.48550/arxiv.2611.27639",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Efficiency",
+    "#include",
+    "#label/Efficiency",
+    "#topic/E2"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@liScopeWMScopedComputation2026.md",
+  "frontmatter": {
+   "zotero-key": "4RPJCMX3",
+   "citationKey": "liScopeWMScopedComputation2026",
+   "title": "Scope-WM: Scoped Computation for Efficient Visual World Models",
+   "creators": [
+    "Chunzheng Li",
+    "Zesheng Jia",
+    "Hongda Zhang",
+    "Jiaying Tang",
+    "Yuntian Wang",
+    "Siao Liu",
+    "Jin Wang"
+   ],
+   "date": "2026-09-27",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2609.33218",
+   "url": "https://doi.org/10.48550/arxiv.2609.33218",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Efficiency",
+    "#include",
+    "#label/Efficiency",
+    "#topic/E2"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@liWARPJEPAWorldModelintheLoopAmortized2026.md",
+  "frontmatter": {
+   "zotero-key": "DKR2GBKJ",
+   "citationKey": "liWARPJEPAWorldModelintheLoopAmortized2026",
+   "title": "WARP-JEPA: World-Model-in-the-Loop Amortized Rollout Planning for Frozen Hierarchical Joint-Embedding Predictive Architectures",
+   "creators": [
+    "Junjie Li",
+    "Zhaojiacheng Zhou",
+    "Kaixiang Wang",
+    "Zihan Wang",
+    "QingSong Zhao",
+    "Jiong Lou",
+    "Jie Li"
+   ],
+   "date": "2026-11-07",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2611.10806",
+   "url": "https://doi.org/10.48550/arxiv.2611.10806",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Efficiency",
+    "#axis/Evaluation",
+    "#include",
+    "#label/Efficiency",
+    "#label/Evaluation",
+    "#search/v0.5",
+    "#topic/E3"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@liWorldModelControl2026.md",
+  "frontmatter": {
+   "zotero-key": "GYD2FTBT",
+   "citationKey": "liWorldModelControl2026",
+   "title": "World Model Control by Trajectory Reachability Metrics",
+   "creators": [
+    "Liangyu Li",
+    "Shengzhi Wang",
+    "Libin Qiu",
+    "Mingliang Xiong",
+    "Qingwen Liu"
+   ],
+   "date": "2026-05-21",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2605.22164",
+   "url": "https://doi.org/10.48550/arxiv.2605.22164",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Evaluation",
+    "#include",
+    "#label/Evaluation",
+    "#label/Navigation",
+    "#topic/V1"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@lindenbergValdiValueDiffusion2026.md",
+  "frontmatter": {
+   "zotero-key": "J4HUQCXN",
+   "citationKey": "lindenbergValdiValueDiffusion2026",
+   "title": "Valdi: Value Diffusion World Models",
+   "creators": [
+    "Christopher Lindenberg",
+    "Kashyap Chitta"
+   ],
+   "date": "2026-07-01",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2607.00917",
+   "url": "https://doi.org/10.48550/arxiv.2607.00917",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Efficiency",
+    "#axis/Evaluation",
+    "#doubt/E",
+    "#label/Efficiency",
+    "#maybe",
+    "#topic/E3"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@lippiEnsembleLatentSpace2024a.md",
+  "frontmatter": {
+   "zotero-key": "VEILJL99",
+   "citationKey": "lippiEnsembleLatentSpace2024a",
+   "title": "Ensemble Latent Space Roadmap for Improved Robustness in Visual Action Planning",
+   "creators": [
+    "Martina Lippi",
+    "Michael Welle",
+    "Andrea Gasparri",
+    "Danica Kragić"
+   ],
+   "date": "2024-05-13",
+   "year": 2024,
+   "doi": "10.1109/icra57147.2024.10611385",
+   "url": "https://doi.org/10.1109/icra57147.2024.10611385",
+   "publication": "2024 IEEE International Conference on Robotics and Automation (ICRA)",
+   "tags": [
+    "#Pipelines",
+    "#Planning",
+    "#Robots",
+    "#Robustness",
+    "#Stacking",
+    "#Task_analysis",
+    "#Visualization",
+    "#axis/Robustness",
+    "#doubt/C",
+    "#label/Manipulation",
+    "#label/Robustness",
+    "#maybe",
+    "#topic/R1"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@liuAimShortReach2026.md",
+  "frontmatter": {
+   "zotero-key": "C9NTAMZF",
+   "citationKey": "liuAimShortReach2026",
+   "title": "Aim Short to Reach Far: Your Frozen World Model Can Plan Better Than You Think",
+   "creators": [
+    "Xvyuan Liu",
+    "Jianjie Fang",
+    "Wei Wu",
+    "Chen Gao",
+    "Yong Li"
+   ],
+   "date": "2026-09-24",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2609.30036",
+   "url": "https://doi.org/10.48550/arxiv.2609.30036",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Efficiency",
+    "#axis/Evaluation",
+    "#doubt/E",
+    "#label/Evaluation",
+    "#maybe",
+    "#topic/V1"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@liuCheckVLAExecutionTimeVerification2026.md",
+  "frontmatter": {
+   "zotero-key": "77BVT5GU",
+   "citationKey": "liuCheckVLAExecutionTimeVerification2026",
+   "title": "CheckVLA: Execution-Time Verification with Action-Conditioned World Model for Long-Horizon Mobile Manipulation",
+   "creators": [
+    "Yushan Liu",
+    "Peibo Sun",
+    "Xintao Chao",
+    "Zhenyang Yang",
+    "Yifan Xie",
+    "Lingfeng Zhang",
+    "Shoujie Li",
+    "Chenyu Tang",
+    "Fang Chen",
+    "Xiao-Ping Zhang",
+    "Wenbo Ding"
+   ],
+   "date": "2026-07-29",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2607.26789",
+   "url": "https://doi.org/10.48550/arxiv.2607.26789",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Evaluation",
+    "#axis/Robustness",
+    "#label/Evaluation",
+    "#label/Manipulation",
+    "#label/Robustness",
+    "#maybe",
+    "#topic/R5"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@liuCriticJEPAWorldModels2026.md",
+  "frontmatter": {
+   "zotero-key": "ZBC3SIRX",
+   "citationKey": "liuCriticJEPAWorldModels2026",
+   "title": "CriticJEPA: World Models Are Better Critics Than Optimizers",
+   "creators": [
+    "Xvyuan Liu",
+    "Jianjie Fang",
+    "Honglin Zhang",
+    "Zhaolu Wang",
+    "Xin Zhang",
+    "Wei Wu",
+    "Fengli Xu",
+    "Chen Gao",
+    "Yong Li"
+   ],
+   "date": "2026-11-24",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2611.32357",
+   "url": "https://doi.org/10.48550/arxiv.2611.32357",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Efficiency",
+    "#axis/Evaluation",
+    "#include",
+    "#label/Efficiency",
+    "#label/Evaluation",
+    "#label/Manipulation",
+    "#label/Navigation",
+    "#topic/R5"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@liuDJEPADecisionAlignedLatent2026.md",
+  "frontmatter": {
+   "zotero-key": "XS2KS5X7",
+   "citationKey": "liuDJEPADecisionAlignedLatent2026",
+   "title": "D-JEPA: A Decision-Aligned Latent World Model",
+   "creators": [
+    "Shuaijun Liu",
+    "Chengyu Wu",
+    "Qifu Wen",
+    "Feiyang You",
+    "Chenglong Zhang",
+    "Shuyang Hao",
+    "Xi Lin",
+    "Ningxin Su"
+   ],
+   "date": "2026-09-21",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2609.24749",
+   "url": "https://doi.org/10.48550/arxiv.2609.24749",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Evaluation",
+    "#axis/Robustness",
+    "#label/Evaluation",
+    "#maybe",
+    "#topic/V1"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@liuDOCKDualStreamInspiredSelfSupervised2026.md",
+  "frontmatter": {
+   "zotero-key": "EJNF6MYL",
+   "citationKey": "liuDOCKDualStreamInspiredSelfSupervised2026",
+   "title": "DOCK: Dual-Stream-Inspired Self-Supervised Object-Centric Representations Grounded in Robot Kinematics",
+   "creators": [
+    "Pengju Liu",
+    "Caiwen Ding"
+   ],
+   "date": "2026-11-17",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2611.23578",
+   "url": "https://doi.org/10.48550/arxiv.2611.23578",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Evaluation",
+    "#axis/Robustness",
+    "#doubt/C",
+    "#include",
+    "#label/Evaluation",
+    "#label/Manipulation",
+    "#label/Robustness",
+    "#topic/V3"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@liuLiteNWMEfficientLatent2026.md",
+  "frontmatter": {
+   "zotero-key": "V7IDN694",
+   "citationKey": "liuLiteNWMEfficientLatent2026",
+   "title": "LiteNWM: Efficient Latent World Models for Onboard Visual Navigation in the Wild",
+   "creators": [
+    "Linkai Liu",
+    "Yuntian Zhang",
+    "Zhenshan Bing",
+    "Chen Chen",
+    "Lingjuan Lyu",
+    "Shangguang Wang",
+    "Mengwei Xu",
+    "Dongqi Cai"
+   ],
+   "date": "2026-10-08",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2610.12368",
+   "url": "https://doi.org/10.48550/arxiv.2610.12368",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Efficiency",
+    "#include",
+    "#label/Efficiency",
+    "#label/Navigation",
+    "#topic/E2"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@liuMultiTaskInteractiveRobot2024.md",
+  "frontmatter": {
+   "zotero-key": "MG4TH22P",
+   "citationKey": "liuMultiTaskInteractiveRobot2024",
+   "title": "Multi-Task Interactive Robot Fleet Learning with Visual World Models",
+   "creators": [
+    "H. Liu",
+    "Y. Zhang",
+    "V. Betala",
+    "E. Zhang",
+    "J. Liu",
+    "C. Ding",
+    "Y. Zhu"
+   ],
+   "date": "2024",
+   "year": 2024,
+   "doi": "10.48550/arxiv.2410.22689",
+   "url": "https://www.scopus.com/pages/publications/86000749736?origin=resultslist",
+   "publication": "ML Research Press",
+   "tags": [
+    "#axis/Evaluation",
+    "#axis/Robustness",
+    "#doubt/B",
+    "#include",
+    "#label/Evaluation",
+    "#label/Manipulation",
+    "#topic/R4"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@liuPACEWMParallelWorld2026.md",
+  "frontmatter": {
+   "zotero-key": "F7L3MKK4",
+   "citationKey": "liuPACEWMParallelWorld2026",
+   "title": "PACE-WM: Parallel World Modeling with Action History for Visual Planning",
+   "creators": [
+    "Haishan Liu",
+    "Shijie Lian",
+    "Bin Yu",
+    "Yao Zhang",
+    "Changti Wu",
+    "Fanping Liu",
+    "Jianzheng Liu",
+    "Lei Xie",
+    "Cong Huang",
+    "Kai Chen"
+   ],
+   "date": "2026-11-20",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2611.27173",
+   "url": "https://doi.org/10.48550/arxiv.2611.27173",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Efficiency",
+    "#axis/Evaluation",
+    "#include",
+    "#label/Efficiency",
+    "#search/v0.5",
+    "#topic/E3"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@luWhenBetterVisual2026.md",
+  "frontmatter": {
+   "zotero-key": "SQIBYGFZ",
+   "citationKey": "luWhenBetterVisual2026",
+   "title": "When Do Better Visual World Models Make Better Plans? Decision-Aligned Selection for Latent Planning",
+   "creators": [
+    "Chan Lu",
+    "Arya Fayyazi",
+    "Junil Yeo",
+    "Jin Lu",
+    "Kyu Lee",
+    "Mehdi Kamal",
+    "Massoud Pedram"
+   ],
+   "date": "2026-11-21",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2611.28919",
+   "url": "https://doi.org/10.48550/arxiv.2611.28919",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Evaluation",
+    "#include",
+    "#label/Evaluation",
+    "#topic/V1"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@maesLeWorldModelStableEndtoEnd2026.md",
+  "frontmatter": {
+   "zotero-key": "K4KXWYIF",
+   "citationKey": "maesLeWorldModelStableEndtoEnd2026",
+   "title": "LeWorldModel: Stable End-to-End Joint-Embedding Predictive Architecture from Pixels",
+   "creators": [
+    "Lucas Maes",
+    "Quentin Le Lidec",
+    "Damien Scieur",
+    "Yann LeCun",
+    "Randall Balestriero"
+   ],
+   "date": "2026-03-13",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2603.19312",
+   "url": "https://doi.org/10.48550/arxiv.2603.19312",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Efficiency",
+    "#include",
+    "#label/Efficiency",
+    "#label/Evaluation",
+    "#topic/E2"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@maesStableworldmodelPlatformReproducible2026.md",
+  "frontmatter": {
+   "zotero-key": "PXGLBTV8",
+   "citationKey": "maesStableworldmodelPlatformReproducible2026",
+   "title": "stable-worldmodel: A Platform for Reproducible World Modeling Research and Evaluation",
+   "creators": [
+    "Lucas Maes",
+    "Quentin Le Lidec",
+    "Luiz Facury",
+    "Nassim Massaudi",
+    "Ayush Chaurasia",
+    "Francesco Capuano",
+    "Rui‐Bo Gao",
+    "Taj Gillin",
+    "Dan Haramati",
+    "Damien Scieur",
+    "Yann LeCun",
+    "Randall Balestriero"
+   ],
+   "date": "2026-05-20",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2605.21800",
+   "url": "https://doi.org/10.48550/arxiv.2605.21800",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Evaluation",
+    "#axis/Robustness",
+    "#doubt/E",
+    "#include",
+    "#label/Evaluation",
+    "#label/Robustness",
+    "#topic/V3"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@maoHowSafeWill2026.md",
+  "frontmatter": {
+   "zotero-key": "HRFKI9V7",
+   "citationKey": "maoHowSafeWill2026",
+   "title": "How Safe Will I Be Given What I Saw? Calibrated Safety Prediction for Image-Controlled Autonomy",
+   "creators": [
+    "Zhenjiang Mao",
+    "Mrinall Umasudhan",
+    "Ivan Ruchkin"
+   ],
+   "date": "2026-01-01",
+   "year": 2026,
+   "doi": "10.2139/ssrn.7442924",
+   "url": "https://doi.org/10.2139/ssrn.7442924",
+   "publication": "SSRN Electronic Journal",
+   "tags": [
+    "#axis/Evaluation",
+    "#axis/Robustness",
+    "#doubt/B",
+    "#maybe",
+    "#topic/R4"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@meteAdaptPlanningNot2026.md",
+  "frontmatter": {
+   "zotero-key": "KEMCK86F",
+   "citationKey": "meteAdaptPlanningNot2026",
+   "title": "Adapt for Planning, Not just Prediction: Optimistic Test-Time World Model Adaptation",
+   "creators": [
+    "Akshay Mete",
+    "Dileep Kalathil",
+    "P. Kumar"
+   ],
+   "date": "2026-10-26",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2610.35636",
+   "url": "https://doi.org/10.48550/arxiv.2610.35636",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Robustness",
+    "#include",
+    "#label/Robustness",
+    "#topic/R2"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@minWhenLowPrediction2026.md",
+  "frontmatter": {
+   "zotero-key": "V5GMCIPB",
+   "citationKey": "minWhenLowPrediction2026",
+   "title": "When Low Prediction Error Misleads Planning: Diagnosing Representation, Dynamics, and Decision Failures in Latent World Models",
+   "creators": [
+    "Rui Min",
+    "Xianyao Li",
+    "Fang Xu",
+    "Jing Du"
+   ],
+   "date": "2026-10-04",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2610.05550",
+   "url": "https://doi.org/10.48550/arxiv.2610.05550",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Evaluation",
+    "#include",
+    "#label/Evaluation",
+    "#label/Manipulation",
+    "#search/v0.5",
+    "#topic/V1"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@minguAnisotropicRepresentationsImprove2026.md",
+  "frontmatter": {
+   "zotero-key": "Y9E5TNWM",
+   "citationKey": "minguAnisotropicRepresentationsImprove2026",
+   "title": "Anisotropic Representations Improve Planning in JEPA World Models",
+   "creators": [
+    "Kang Mingu",
+    "Yoori Oh",
+    "Sookyung Kim",
+    "Joonseok Lee"
+   ],
+   "date": "2026-09-29",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2609.37441",
+   "url": "https://doi.org/10.48550/arxiv.2609.37441",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Evaluation",
+    "#include",
+    "#label/Evaluation",
+    "#topic/V1"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@moonSPREADScalablePreTrained2026.md",
+  "frontmatter": {
+   "zotero-key": "EL8BZVM7",
+   "citationKey": "moonSPREADScalablePreTrained2026",
+   "title": "SPREAD: Scalable Pre-Trained World Model for Adaptive Dynamics Model",
+   "creators": [
+    "J. Moon",
+    "S.-W. Kim"
+   ],
+   "date": "2026",
+   "year": 2026,
+   "doi": "10.1109/LRA.2026.3688061",
+   "url": "https://www.scopus.com/pages/publications/105037843330?origin=resultslist",
+   "publication": "IEEE Robotics and Automation Letters",
+   "tags": [
+    "#Artificial_intelligence",
+    "#Biomimetics",
+    "#Continual_learning",
+    "#Data_communication",
+    "#Learning_(artificial_intelligence)",
+    "#LoRa",
+    "#Protocols",
+    "#Radio_communication",
+    "#Reinforcement_learning",
+    "#Video_equipment",
+    "#Videos",
+    "#adaptive_control",
+    "#axis/Efficiency",
+    "#axis/Robustness",
+    "#basis/abstract",
+    "#integrated_planning_and_learning",
+    "#label/Robustness",
+    "#maybe",
+    "#topic/R2"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@mootzMeasuringConservatismLatent2026.md",
+  "frontmatter": {
+   "zotero-key": "8RV65BK7",
+   "citationKey": "mootzMeasuringConservatismLatent2026",
+   "title": "Measuring the Conservatism of Latent Safety Filters for World Models",
+   "creators": [
+    "Johannes Mootz",
+    "Mani Amani",
+    "Reza Akhavian"
+   ],
+   "date": "2026-11-18",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2611.23685",
+   "url": "https://doi.org/10.48550/arxiv.2611.23685",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Evaluation",
+    "#axis/Robustness",
+    "#include",
+    "#label/Evaluation",
+    "#label/Navigation",
+    "#topic/R4"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@mostafaVacuityBarrierConditional2026.md",
+  "frontmatter": {
+   "zotero-key": "376GLLLE",
+   "citationKey": "mostafaVacuityBarrierConditional2026",
+   "title": "The Vacuity Barrier: Conditional Lower Bounds and Measured Premises for Latent World Model Planning",
+   "creators": [
+    "Mohsen Mostafa"
+   ],
+   "date": "2026-10-20",
+   "year": 2026,
+   "doi": "10.20944/preprints202610.1780.v1",
+   "url": "https://doi.org/10.20944/preprints202610.1780.v1",
+   "publication": "Preprints.org",
+   "tags": [
+    "#axis/Evaluation",
+    "#axis/Robustness",
+    "#doubt/C",
+    "#include",
+    "#label/Evaluation",
+    "#topic/V1"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@mylonasLearningLatentGoal2026.md",
+  "frontmatter": {
+   "zotero-key": "2CNCYU5C",
+   "citationKey": "mylonasLearningLatentGoal2026",
+   "title": "Learning Latent Goal Costs for Visual World-Model Planning with an Expanding Curriculum",
+   "creators": [
+    "Konstantinos Mylonas",
+    "Thrasyvoulos Spyropoulos"
+   ],
+   "date": "2026-11-12",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2611.17529",
+   "url": "https://doi.org/10.48550/arxiv.2611.17529",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Evaluation",
+    "#axis/Robustness",
+    "#label/Evaluation",
+    "#maybe",
+    "#topic/V1"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@namAnyGoalWorldModel2026.md",
+  "frontmatter": {
+   "zotero-key": "RXXUTJ3J",
+   "citationKey": "namAnyGoalWorldModel2026",
+   "title": "AnyGoal: On World Model Generalization Beyond Expert Rollouts",
+   "creators": [
+    "Heejeong Nam",
+    "Divyat Mahajan",
+    "Quentin Le Lidec",
+    "Randall Balestriero",
+    "David Klindt"
+   ],
+   "date": "2026-10-19",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2610.26844",
+   "url": "https://doi.org/10.48550/arxiv.2610.26844",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Evaluation",
+    "#axis/Robustness",
+    "#include",
+    "#label/Evaluation",
+    "#label/Robustness",
+    "#topic/V3"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@namCausalJEPALearningWorld2026.md",
+  "frontmatter": {
+   "zotero-key": "Z2JZ6YPN",
+   "citationKey": "namCausalJEPALearningWorld2026",
+   "title": "Causal-JEPA: Learning World Models through Object-Level Latent Masking",
+   "creators": [
+    "H. Nam",
+    "Q. Le Lidec",
+    "L. Maes",
+    "Y. LeCun",
+    "R. Balestriero"
+   ],
+   "date": "2026",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2602.11389",
+   "url": "https://www.scopus.com/pages/publications/105057024549?origin=resultslist",
+   "publication": "ML Research Press",
+   "tags": [
+    "#axis/Efficiency",
+    "#include",
+    "#label/Efficiency",
+    "#topic/E2"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@nath$m$MPCMicrosecondScaleNonlinear2026.md",
+  "frontmatter": {
+   "zotero-key": "N8QPY6MR",
+   "citationKey": "nath$m$MPCMicrosecondScaleNonlinear2026",
+   "title": "$μ$MPC: Microsecond-Scale Nonlinear and World Model Control from Edge to GPU via Koopman-Linearized Precompilation",
+   "creators": [
+    "Devesh Nath",
+    "Glen Chou"
+   ],
+   "date": "2026-11-25",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2611.34597",
+   "url": "https://doi.org/10.48550/arxiv.2611.34597",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Efficiency",
+    "#include",
+    "#label/Efficiency",
+    "#search/v0.5",
+    "#topic/E1"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@nazeriHydraNavigationWorld2026.md",
+  "frontmatter": {
+   "zotero-key": "MQIAUB9S",
+   "citationKey": "nazeriHydraNavigationWorld2026",
+   "title": "Hydra: A Navigation World Action Model with Discrete Latent Planning and Continuous Flow-Matching Execution",
+   "creators": [
+    "Mohammad Nazeri",
+    "Alexandyr Card",
+    "Samira Huber",
+    "Anuj Pokhrel",
+    "Yujun Wang",
+    "Ruben Hammele",
+    "Daeun Song",
+    "Sören Pirk",
+    "Xuesu Xiao"
+   ],
+   "date": "2026-08-29",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2608.28995",
+   "url": "https://doi.org/10.48550/arxiv.2608.28995",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Efficiency",
+    "#label/Efficiency",
+    "#label/Navigation",
+    "#maybe",
+    "#topic/E3"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@nazirjonovBetterSlotsBetter2026.md",
+  "frontmatter": {
+   "zotero-key": "5V8TKKRS",
+   "citationKey": "nazirjonovBetterSlotsBetter2026",
+   "title": "Better Slots, Better Worlds: Representation Quality & Robustness in Object-Centric World Models",
+   "creators": [
+    "Shukrullo Nazirjonov",
+    "Sai Prasanna",
+    "Anna Manasyan",
+    "Georg Martius"
+   ],
+   "date": "2026-08-12",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2608.12078",
+   "url": "https://doi.org/10.48550/arxiv.2608.12078",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Evaluation",
+    "#axis/Robustness",
+    "#include",
+    "#label/Evaluation",
+    "#label/Robustness",
+    "#search/v0.5",
+    "#topic/V3"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@nguyenEBMJEPADriveEnergyBasedWorld2026.md",
+  "frontmatter": {
+   "zotero-key": "D34MH8AK",
+   "citationKey": "nguyenEBMJEPADriveEnergyBasedWorld2026",
+   "title": "EBM-JEPA-Drive: Energy-Based World Models for Autonomous Driving via Joint Embedding Predictive Architectures",
+   "creators": [
+    "P.B.T. Nguyen",
+    "T.T. Nguyen",
+    "H.X. Huynh"
+   ],
+   "date": "2026",
+   "year": 2026,
+   "doi": "10.1145/3805862.3805904",
+   "url": "https://www.scopus.com/pages/publications/105048690323?origin=resultslist",
+   "publication": "Association for Computing Machinery, Inc",
+   "tags": [
+    "#axis/Evaluation",
+    "#axis/Robustness",
+    "#doubt/D",
+    "#include",
+    "#label/Driving",
+    "#label/Robustness",
+    "#topic/R4"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@nguyenLatentGeometrySearch2026.md",
+  "frontmatter": {
+   "zotero-key": "AHMFDLEB",
+   "citationKey": "nguyenLatentGeometrySearch2026",
+   "title": "Latent Geometry Beyond Search: Amortizing Planning in World Models",
+   "creators": [
+    "Hoang Nguyen",
+    "Xiaohao Xu",
+    "Xiaonan Huang"
+   ],
+   "date": "2026-05-09",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2605.08732",
+   "url": "https://doi.org/10.48550/arxiv.2605.08732",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Efficiency",
+    "#include",
+    "#label/Efficiency",
+    "#label/Manipulation",
+    "#label/Navigation",
+    "#search/v0.5",
+    "#topic/E3"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@nilavadiDUETDINOSimultaneousCrossView2026.md",
+  "frontmatter": {
+   "zotero-key": "4I5UIKT9",
+   "citationKey": "nilavadiDUETDINOSimultaneousCrossView2026",
+   "title": "DUET-DINO: Simultaneous Cross-View World Modeling for Latent Planning in Robot Manipulation",
+   "creators": [
+    "Nisarga Nilavadi",
+    "Ralf Römer",
+    "Moritz Reuss",
+    "Michael Krawez",
+    "Tobias Jülg",
+    "Angela Schoellig",
+    "Rudolf Lioutikov",
+    "Wolfram Burgard"
+   ],
+   "date": "2026-09-09",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2609.10506",
+   "url": "https://doi.org/10.48550/arxiv.2609.10506",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Robustness",
+    "#include",
+    "#label/Manipulation",
+    "#label/Robustness",
+    "#topic/R1"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@niuWhatTestTimeTraining2026.md",
+  "frontmatter": {
+   "zotero-key": "T6RK9SK8",
+   "citationKey": "niuWhatTestTimeTraining2026",
+   "title": "What Test-Time Training Corrects in Latent World Models? A Slow-Fast Approach",
+   "creators": [
+    "Shuaicheng Niu",
+    "Guohao Chen",
+    "Kevin Shen",
+    "Yunbei Zhang",
+    "Peilin Zhao",
+    "Yinan Zhang",
+    "Cyril Leung"
+   ],
+   "date": "2026-11-22",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2611.29453",
+   "url": "https://doi.org/10.48550/arxiv.2611.29453",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Evaluation",
+    "#axis/Robustness",
+    "#include",
+    "#label/Evaluation",
+    "#label/Robustness",
+    "#topic/R2"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@parienteBilinearWorldModels2026.md",
+  "frontmatter": {
+   "zotero-key": "BAV7ECZK",
+   "citationKey": "parienteBilinearWorldModels2026",
+   "title": "Bilinear World Models: Learning Representations with Structured Dynamics for Efficient Control",
+   "creators": [
+    "Antonio Pariente",
+    "Ignacio Boero",
+    "Nikolai Matni",
+    "Alejandro Ribeiro"
+   ],
+   "date": "2026-09-28",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2609.36305",
+   "url": "https://doi.org/10.48550/arxiv.2609.36305",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Efficiency",
+    "#include",
+    "#label/Efficiency",
+    "#topic/E3"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@psenkaParallelStochasticGradientBased2026.md",
+  "frontmatter": {
+   "zotero-key": "AB6A3H5N",
+   "citationKey": "psenkaParallelStochasticGradientBased2026",
+   "title": "Parallel Stochastic Gradient-Based Planning for World Models",
+   "creators": [
+    "M. Psenka",
+    "M. Rabbat",
+    "A. Krishnapriyan",
+    "Y. LeCun",
+    "A. Bar"
+   ],
+   "date": "2026",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2602.00475",
+   "url": "https://www.scopus.com/pages/publications/105057027538?origin=resultslist",
+   "publication": "ML Research Press",
+   "tags": [
+    "#axis/Efficiency",
+    "#include",
+    "#label/Efficiency",
+    "#topic/E3"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@qiaoAVLJEPAPreventingCausal2026.md",
+  "frontmatter": {
+   "zotero-key": "HULDTBQD",
+   "citationKey": "qiaoAVLJEPAPreventingCausal2026",
+   "title": "AVL-JEPA: Preventing Causal Dynamics Information Collapse In Joint Embedding Predictive Architecture World Models",
+   "creators": [
+    "Yikang Qiao",
+    "Ling Zhang",
+    "Ziying Song",
+    "Duan Huang"
+   ],
+   "date": "2026-10-02",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2610.03587",
+   "url": "https://doi.org/10.48550/arxiv.2610.03587",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Evaluation",
+    "#axis/Robustness",
+    "#include",
+    "#label/Robustness",
+    "#topic/R1"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@qiaoMAIAAnticipatingInteraction2026.md",
+  "frontmatter": {
+   "zotero-key": "6KCZBS24",
+   "citationKey": "qiaoMAIAAnticipatingInteraction2026",
+   "title": "MAIA: Anticipating Interaction Anomalies in Contact-Rich Manipulation via Multimodal World Models",
+   "creators": [
+    "Yi Qiao",
+    "Maolin Zheng",
+    "Haoran Sun",
+    "Lujia Dong",
+    "Wenzhao Lian"
+   ],
+   "date": "2026-10-15",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2610.21686",
+   "url": "https://doi.org/10.48550/arxiv.2610.21686",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Evaluation",
+    "#axis/Robustness",
+    "#doubt/B",
+    "#label/Evaluation",
+    "#label/Manipulation",
+    "#maybe",
+    "#search/v0.5",
+    "#topic/R4"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@qiuADWMActionDiscriminativeWorld2026.md",
+  "frontmatter": {
+   "zotero-key": "B8ZGISQG",
+   "citationKey": "qiuADWMActionDiscriminativeWorld2026",
+   "title": "AD-WM: Action-Discriminative World Models for Counterfactual Model Predictive Control",
+   "creators": [
+    "Jiabin Qiu",
+    "Zixuan Chen",
+    "Hongye Cao",
+    "Jieqi Shi",
+    "Jing Huo",
+    "Yang Gao"
+   ],
+   "date": "2026-09-24",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2609.30264",
+   "url": "https://doi.org/10.48550/arxiv.2609.30264",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Evaluation",
+    "#axis/Robustness",
+    "#include",
+    "#label/Evaluation",
+    "#label/Manipulation",
+    "#topic/V1"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@quSAFERNavigatingExplorationExploitation2026.md",
+  "frontmatter": {
+   "zotero-key": "EPKGSUVB",
+   "citationKey": "quSAFERNavigatingExplorationExploitation2026",
+   "title": "SAFER: Navigating the Exploration-Exploitation Dilemma in World-Model-Based Planning for Autonomous Driving",
+   "creators": [
+    "Yansong Qu",
+    "Zilin Huang",
+    "Zihao Sheng",
+    "Sikai Chen",
+    "Samuel Labi"
+   ],
+   "date": "2026-11-15",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2611.20107",
+   "url": "https://doi.org/10.48550/arxiv.2611.20107",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Efficiency",
+    "#axis/Evaluation",
+    "#axis/Robustness",
+    "#doubt/D",
+    "#label/Driving",
+    "#label/Robustness",
+    "#maybe",
+    "#topic/R4"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@rakhimovQantaraBridgeFlowTraining2026.md",
+  "frontmatter": {
+   "zotero-key": "3F3G9GJN",
+   "citationKey": "rakhimovQantaraBridgeFlowTraining2026",
+   "title": "Qantara: Bridge-Flow Training for Multi-Paradigm JEPA Inference",
+   "creators": [
+    "Ruslan Rakhimov",
+    "George Bredis",
+    "Yuriy Maksyuta",
+    "Daniil Gavrilov"
+   ],
+   "date": "2026-07-06",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2607.04978",
+   "url": "https://doi.org/10.48550/arxiv.2607.04978",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Efficiency",
+    "#include",
+    "#label/Efficiency",
+    "#topic/E3"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@ramkumarWorldModelPlanning2026.md",
+  "frontmatter": {
+   "zotero-key": "F5GK2356",
+   "citationKey": "ramkumarWorldModelPlanning2026",
+   "title": "The World Model Planning Accelerator (WMPA): Hardware-Algorithm Co-Design for Embedded AI in Robotics",
+   "creators": [
+    "Prerana Ramkumar",
+    "Suhas Bharadwaj",
+    "Fazal Hameed"
+   ],
+   "date": "2026-11-06",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2611.10316",
+   "url": "https://doi.org/10.48550/arxiv.2611.10316",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Efficiency",
+    "#basis/fulltext",
+    "#doubt/C",
+    "#ft/IC1",
+    "#ft/IC3",
+    "#include",
+    "#label/Efficiency"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@ranganathWhereBitsMatter2026.md",
+  "frontmatter": {
+   "zotero-key": "DQ3CMD8R",
+   "citationKey": "ranganathWhereBitsMatter2026",
+   "title": "Where Bits Matter in World Model Planning: A Paired Mixed-Bit Study for Efficient Spatial Reasoning",
+   "creators": [
+    "Suraj Ranganath",
+    "Anish Patnaik",
+    "Vaishak Menon"
+   ],
+   "date": "2026-02-12",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2602.11882",
+   "url": "https://doi.org/10.48550/arxiv.2602.11882",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Efficiency",
+    "#include",
+    "#label/Efficiency",
+    "#topic/E1"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@rathbunAdversariallyRobustWorld2026.md",
+  "frontmatter": {
+   "zotero-key": "CAVE38U6",
+   "citationKey": "rathbunAdversariallyRobustWorld2026",
+   "title": "Toward Adversarially Robust World Models",
+   "creators": [
+    "Ethan Rathbun",
+    "Jonathan Nöther",
+    "Christopher Amato",
+    "Alina Oprea",
+    "Goran Radanović"
+   ],
+   "date": "2026-11-20",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2611.28345",
+   "url": "https://doi.org/10.48550/arxiv.2611.28345",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Robustness",
+    "#include",
+    "#label/Robustness",
+    "#topic/R3"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@renContentGeometryTradeoffWorld2026.md",
+  "frontmatter": {
+   "zotero-key": "U4YTBLT2",
+   "citationKey": "renContentGeometryTradeoffWorld2026",
+   "title": "The Content-Geometry Tradeoff in World Models: When JEPA Learns Latent Maps",
+   "creators": [
+    "Mengye Ren",
+    "Ying Wang",
+    "Chris Hoang",
+    "Yilun Kuang",
+    "Yann LeCun"
+   ],
+   "date": "2026-11-18",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2611.35007",
+   "url": "https://doi.org/10.48550/arxiv.2611.35007",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Evaluation",
+    "#label/Evaluation",
+    "#label/Navigation",
+    "#maybe",
+    "#topic/V1"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@renFlexiWorldLearningPlanning2026.md",
+  "frontmatter": {
+   "zotero-key": "HK5JRDNP",
+   "citationKey": "renFlexiWorldLearningPlanning2026",
+   "title": "FlexiWorld: Learning and Planning via Flexible Action Chunks Across Multiple Time Scales",
+   "creators": [
+    "Shidu Ren",
+    "Qilin Gu",
+    "Zhenghao Ni",
+    "Junhan Sun",
+    "Jiaqi Wang",
+    "Damien Scieur",
+    "Yunze Liu"
+   ],
+   "date": "2026-09-28",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2609.35138",
+   "url": "https://doi.org/10.48550/arxiv.2609.35138",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Efficiency",
+    "#include",
+    "#label/Efficiency",
+    "#topic/E3"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@rianoWhenWorldLies2026.md",
+  "frontmatter": {
+   "zotero-key": "8UQ22JCL",
+   "citationKey": "rianoWhenWorldLies2026",
+   "title": "When the World Lies: Backdoor Attacks on Latent World Models for Downstream Control",
+   "creators": [
+    "Roberto Riaño",
+    "Gorka Abad",
+    "Stjepan Picek",
+    "Aitor Urbieta"
+   ],
+   "date": "2026-09-14",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2609.15781",
+   "url": "https://doi.org/10.48550/arxiv.2609.15781",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Robustness",
+    "#include",
+    "#label/Robustness",
+    "#topic/R3"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@sakibLongHorizonPlanningLatent2026.md",
+  "frontmatter": {
+   "zotero-key": "JWZXCUA3",
+   "citationKey": "sakibLongHorizonPlanningLatent2026",
+   "title": "Long-Horizon Planning with Latent World Models via Graph Anchors",
+   "creators": [
+    "Syed Sakib",
+    "Abdul Chowdhury",
+    "Peizhen Li",
+    "Nafiul Haque",
+    "Chandak Chakma",
+    "Mehedi Hasan",
+    "Zehong Cao",
+    "Shifat Arman"
+   ],
+   "date": "2026-11-25",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2611.34509",
+   "url": "https://doi.org/10.48550/arxiv.2611.34509",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Evaluation",
+    "#axis/Robustness",
+    "#include",
+    "#label/Evaluation",
+    "#label/Manipulation",
+    "#topic/V1"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@schallSelfMonitoringVLARobot2026.md",
+  "frontmatter": {
+   "zotero-key": "KLQ3PB3T",
+   "citationKey": "schallSelfMonitoringVLARobot2026",
+   "title": "Self-Monitoring VLA Robot Policies Using Embedded World Models",
+   "creators": [
+    "Daniel Schall"
+   ],
+   "date": "2026-01-01",
+   "year": 2026,
+   "doi": "10.1109/mrl.2026.3733959",
+   "url": "https://doi.org/10.1109/mrl.2026.3733959",
+   "publication": "IEEE reliability magazine",
+   "tags": [
+    "#Arm",
+    "#Cameras",
+    "#Context",
+    "#Modeling",
+    "#Monitoring",
+    "#Radio_access_networks",
+    "#Regional_area_networks",
+    "#Robots",
+    "#Weighted_sum_model",
+    "#Windows",
+    "#axis/Evaluation",
+    "#axis/Robustness",
+    "#basis/abstract",
+    "#label/Manipulation",
+    "#label/Robustness",
+    "#maybe",
+    "#topic/R4"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@seoACIDActionConsistency2026.md",
+  "frontmatter": {
+   "zotero-key": "WXWF2EPL",
+   "citationKey": "seoACIDActionConsistency2026",
+   "title": "ACID: Action Consistency via Inverse Dynamics for Planning with World Models",
+   "creators": [
+    "Gawon Seo",
+    "Dongwon Kim",
+    "Suha Kwak"
+   ],
+   "date": "2026-07-02",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2607.02403",
+   "url": "https://doi.org/10.48550/arxiv.2607.02403",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Efficiency",
+    "#axis/Robustness",
+    "#doubt/E",
+    "#include",
+    "#label/Efficiency",
+    "#label/Manipulation",
+    "#label/Navigation",
+    "#search/v0.5",
+    "#topic/V1"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@seoModelingLatentDisturbances2026.md",
+  "frontmatter": {
+   "zotero-key": "D7VRH3BF",
+   "citationKey": "seoModelingLatentDisturbances2026",
+   "title": "Modeling Latent Disturbances for Robust Decision-Making in World Models",
+   "creators": [
+    "Junwon Seo",
+    "Andrea Bajcsy"
+   ],
+   "date": "2026-10-06",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2610.07599",
+   "url": "https://doi.org/10.48550/arxiv.2610.07599",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Robustness",
+    "#include",
+    "#label/Robustness",
+    "#search/v0.5",
+    "#topic/R4"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@seoUncertaintyawareLatentSafety2025.md",
+  "frontmatter": {
+   "zotero-key": "R52I5LDV",
+   "citationKey": "seoUncertaintyawareLatentSafety2025",
+   "title": "Uncertainty-aware Latent Safety Filters for Avoiding Out-of-Distribution Failures",
+   "creators": [
+    "Junwon Seo",
+    "Kensuke Nakamura",
+    "Andrea Bajcsy"
+   ],
+   "date": "2025-10-07",
+   "year": 2025,
+   "doi": "10.48550/arxiv.2505.00779",
+   "url": "https://doi.org/10.48550/arxiv.2505.00779",
+   "publication": null,
+   "tags": [
+    "#axis/Robustness",
+    "#include",
+    "#label/Manipulation",
+    "#label/Robustness",
+    "#topic/R4"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@shenEfficientMultiModalNavigation2026.md",
+  "frontmatter": {
+   "zotero-key": "V457XDRB",
+   "citationKey": "shenEfficientMultiModalNavigation2026",
+   "title": "An Efficient and Multi-Modal Navigation System with One-Step World Model",
+   "creators": [
+    "Wangtian Shen",
+    "Ziyang Meng",
+    "Jinming Ma",
+    "Mingliang Zhou",
+    "Diyun Xiang"
+   ],
+   "date": "2026-01-18",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2601.12277",
+   "url": "https://doi.org/10.48550/arxiv.2601.12277",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Efficiency",
+    "#axis/Robustness",
+    "#doubt/C",
+    "#include",
+    "#label/Efficiency",
+    "#label/Navigation",
+    "#label/Robustness",
+    "#topic/E2"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@shiDisentanglingVisualDynamics2026.md",
+  "frontmatter": {
+   "zotero-key": "V7LJW8X9",
+   "citationKey": "shiDisentanglingVisualDynamics2026",
+   "title": "Disentangling Visual Dynamics for World Model Planning",
+   "creators": [
+    "Yuhong Shi",
+    "Yihan Guo",
+    "Jie Wei",
+    "Jianyi Liu",
+    "Jingwen Fu"
+   ],
+   "date": "2026-11-24",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2611.32228",
+   "url": "https://doi.org/10.48550/arxiv.2611.32228",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Evaluation",
+    "#axis/Robustness",
+    "#doubt/C",
+    "#label/Robustness",
+    "#maybe",
+    "#topic/R1"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@shiLearningIntrinsicDynamics2026.md",
+  "frontmatter": {
+   "zotero-key": "JHA9HV82",
+   "citationKey": "shiLearningIntrinsicDynamics2026",
+   "title": "Learning Intrinsic Dynamics in Latent World Models",
+   "creators": [
+    "Jiamin Shi",
+    "Yuanhong Zhang",
+    "Zhiyang Liu",
+    "Jiawei Sun",
+    "Jingwen Fu"
+   ],
+   "date": "2026-10-15",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2610.21612",
+   "url": "https://doi.org/10.48550/arxiv.2610.21612",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Robustness",
+    "#include",
+    "#label/Robustness",
+    "#topic/R1"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@shiOvercomingStatisticalBias2026.md",
+  "frontmatter": {
+   "zotero-key": "SKIJ26KJ",
+   "citationKey": "shiOvercomingStatisticalBias2026",
+   "title": "Overcoming Statistical Bias in Action-Controllable World Models",
+   "creators": [
+    "Yuhong Shi",
+    "Zhenhao Chu",
+    "Jie Wei",
+    "Jun Hao",
+    "Jianyi Liu",
+    "Jingwen Fu"
+   ],
+   "date": "2026-08-05",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2608.04653",
+   "url": "https://doi.org/10.48550/arxiv.2608.04653",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Evaluation",
+    "#doubt/C",
+    "#label/Evaluation",
+    "#maybe",
+    "#search/v0.5",
+    "#topic/V2"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@shiWhereWorldModels2026.md",
+  "frontmatter": {
+   "zotero-key": "JR9WTKDN",
+   "citationKey": "shiWhereWorldModels2026",
+   "title": "Where World Models Break: Natural-Input Failure Discovery",
+   "creators": [
+    "Zhanpeng Shi",
+    "Zi Liang",
+    "Rong Feng",
+    "Shiqin Tang",
+    "Xuyang Chen",
+    "Hongzong Li"
+   ],
+   "date": "2026-08-23",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2608.22421",
+   "url": "https://doi.org/10.48550/arxiv.2608.22421",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Evaluation",
+    "#axis/Robustness",
+    "#doubt/A",
+    "#label/Evaluation",
+    "#maybe",
+    "#search/v0.5",
+    "#topic/V3"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@singhEvaluationProtocolDetermines2026.md",
+  "frontmatter": {
+   "zotero-key": "BVH2DZRH",
+   "citationKey": "singhEvaluationProtocolDetermines2026",
+   "title": "The Evaluation Protocol Determines the Result: An Independent Reproduction of LeWorldModel on TwoRoom",
+   "creators": [
+    "Joyjeet Singh"
+   ],
+   "date": "2026-08-10",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2608.10145",
+   "url": "https://doi.org/10.48550/arxiv.2608.10145",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Evaluation",
+    "#include",
+    "#label/Evaluation",
+    "#topic/V2"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@singhObjectiveBottleneckLatent2026.md",
+  "frontmatter": {
+   "zotero-key": "IXN5LRE7",
+   "citationKey": "singhObjectiveBottleneckLatent2026",
+   "title": "The Objective Is the Bottleneck: Latent World Models Encode What Their Planners Cannot Use",
+   "creators": [
+    "Joyjeet Singh"
+   ],
+   "date": "2026-08-13",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2608.12959",
+   "url": "https://doi.org/10.48550/arxiv.2608.12959",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Evaluation",
+    "#include",
+    "#label/Evaluation",
+    "#label/Navigation",
+    "#search/v0.5",
+    "#topic/V1"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@sobalLearningRewardFreeOffline2025a.md",
+  "frontmatter": {
+   "zotero-key": "EWGS2RHP",
+   "citationKey": "sobalLearningRewardFreeOffline2025a",
+   "title": "Learning from Reward-Free Offline Data: A Case for Planning with Latent Dynamics Models",
+   "creators": [
+    "Uladzislau Sobal",
+    "Wancong Zhang",
+    "Kyunghyun Cho",
+    "Randall Balestriero",
+    "Tim Rudner",
+    "Yann LeCun"
+   ],
+   "date": "2025-01-01",
+   "year": 2025,
+   "doi": "10.52202/085713-1465",
+   "url": "https://doi.org/10.52202/085713-1465",
+   "publication": "Neural Information Processing Systems Foundation",
+   "tags": [
+    "#axis/Evaluation",
+    "#axis/Robustness",
+    "#include",
+    "#label/Evaluation",
+    "#label/Navigation",
+    "#label/Robustness",
+    "#topic/V3"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@sommerReinforcedPlanningLatent2026.md",
+  "frontmatter": {
+   "zotero-key": "LZ3WPCKN",
+   "citationKey": "sommerReinforcedPlanningLatent2026",
+   "title": "Reinforced Planning with Latent World Models",
+   "creators": [
+    "Armin Sommer",
+    "Jannik Schilling"
+   ],
+   "date": "2026-08-19",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2608.18669",
+   "url": "https://doi.org/10.48550/arxiv.2608.18669",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Efficiency",
+    "#include",
+    "#label/Efficiency",
+    "#label/Manipulation",
+    "#label/Navigation",
+    "#topic/E3"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@songHowManyCandidates2026.md",
+  "frontmatter": {
+   "zotero-key": "49MFIP6P",
+   "citationKey": "songHowManyCandidates2026",
+   "title": "How Many Candidates Does a One-Step World Model Need? A Random-Codebook Account of Nearest-of-m Training on Frozen DINO Tokens",
+   "creators": [
+    "Yong Song",
+    "Keon Lee"
+   ],
+   "date": "2026-11-09",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2611.11887",
+   "url": "https://doi.org/10.48550/arxiv.2611.11887",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Efficiency",
+    "#axis/Evaluation",
+    "#label/Efficiency",
+    "#maybe",
+    "#topic/E3"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@songLaLaWorldScalingLatent2026.md",
+  "frontmatter": {
+   "zotero-key": "IMLP6NWD",
+   "citationKey": "songLaLaWorldScalingLatent2026",
+   "title": "LaLa-World: Scaling Latent World Models with Natural Language Actions",
+   "creators": [
+    "Junha Song",
+    "Geonmo Gu",
+    "Jeongeun Park",
+    "Heejeong Nam",
+    "Lucas Maes",
+    "Byeongho Heo",
+    "Dongyoon Han",
+    "Sangdoo Yun"
+   ],
+   "date": "2026-10-20",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2610.27851",
+   "url": "https://doi.org/10.48550/arxiv.2610.27851",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Efficiency",
+    "#axis/Robustness",
+    "#include",
+    "#label/Efficiency",
+    "#label/Robustness",
+    "#topic/E3"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@songPlannersExploitDeterministic2026.md",
+  "frontmatter": {
+   "zotero-key": "ZAQRSVI9",
+   "citationKey": "songPlannersExploitDeterministic2026",
+   "title": "Planners Exploit Deterministic Error: Dithered Low-Bit World Models",
+   "creators": [
+    "Yong Song",
+    "Keon Lee"
+   ],
+   "date": "2026-11-09",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2611.11780",
+   "url": "https://doi.org/10.48550/arxiv.2611.11780",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Efficiency",
+    "#axis/Evaluation",
+    "#doubt/E",
+    "#include",
+    "#label/Efficiency",
+    "#label/Evaluation",
+    "#topic/E1"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@soniSandwichResidualsParameterEfficientTesttime2026.md",
+  "frontmatter": {
+   "zotero-key": "XDALJDIU",
+   "citationKey": "soniSandwichResidualsParameterEfficientTesttime2026",
+   "title": "Sandwich-Residuals: Parameter-Efficient Test-time Adaptation of World Models",
+   "creators": [
+    "Krishnam Soni",
+    "Aditya Sehgal",
+    "Vedant Dave",
+    "Elmar Rueckert"
+   ],
+   "date": "2026-09-18",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2609.21740",
+   "url": "https://doi.org/10.48550/arxiv.2609.21740",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Efficiency",
+    "#axis/Robustness",
+    "#include",
+    "#label/Efficiency",
+    "#label/Robustness",
+    "#topic/R2"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@spielerDreamMPCGradientBasedModel2026.md",
+  "frontmatter": {
+   "zotero-key": "NB6WJ9N4",
+   "citationKey": "spielerDreamMPCGradientBasedModel2026",
+   "title": "Dream-MPC: Gradient-Based Model Predictive Control with Latent Imagination",
+   "creators": [
+    "Jonathan Spieler",
+    "Sven Behnke"
+   ],
+   "date": "2026-09-29",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2605.04568",
+   "url": "https://doi.org/10.48550/arxiv.2605.04568",
+   "publication": null,
+   "tags": [
+    "#axis/Efficiency",
+    "#doubt/E",
+    "#label/Efficiency",
+    "#maybe",
+    "#topic/E3"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@spielerSlotMPCGoalConditionedModel2026.md",
+  "frontmatter": {
+   "zotero-key": "7R6TXKKE",
+   "citationKey": "spielerSlotMPCGoalConditionedModel2026",
+   "title": "Slot-MPC: Goal-Conditioned Model Predictive Control with Object-Centric Representations",
+   "creators": [
+    "Jonathan Spieler",
+    "Angel Villar-Corrales",
+    "Sven Behnke"
+   ],
+   "date": "2026-05-14",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2605.14937",
+   "url": "https://doi.org/10.48550/arxiv.2605.14937",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Efficiency",
+    "#include",
+    "#label/Efficiency",
+    "#label/Manipulation",
+    "#topic/E2"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@strohmKeepingJEPAWorld2026.md",
+  "frontmatter": {
+   "zotero-key": "9PSM4TM3",
+   "citationKey": "strohmKeepingJEPAWorld2026",
+   "title": "Keeping JEPA World Models Plannable When Little of the Frame Moves",
+   "creators": [
+    "Florian Strohm",
+    "Patrick Wagner",
+    "Jannik Schwab",
+    "Marco Huber"
+   ],
+   "date": "2026-10-02",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2610.03137",
+   "url": "https://doi.org/10.48550/arxiv.2610.03137",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Evaluation",
+    "#include",
+    "#label/Evaluation",
+    "#label/Manipulation",
+    "#topic/V1"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@subramanianCounterfactualActionEvaluation2026.md",
+  "frontmatter": {
+   "zotero-key": "FTGV7XYK",
+   "citationKey": "subramanianCounterfactualActionEvaluation2026",
+   "title": "Counterfactual Action Evaluation, Observation Bottlenecks, and Representation Geometry in Joint-Embedding Predictive World Models",
+   "creators": [
+    "Arjun Subramanian"
+   ],
+   "date": "2026-10-02",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2610.02860",
+   "url": "https://doi.org/10.48550/arxiv.2610.02860",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Evaluation",
+    "#basis/fulltext",
+    "#doubt/A",
+    "#ft/EC1",
+    "#ft/IC1",
+    "#label/Evaluation",
+    "#maybe"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@suligaFewShotResidualAdaptation2026.md",
+  "frontmatter": {
+   "zotero-key": "9F47ELWE",
+   "citationKey": "suligaFewShotResidualAdaptation2026",
+   "title": "Few-Shot Residual Adaptation of Pretrained Latent World Models",
+   "creators": [
+    "Jakub Suliga",
+    "Pankhuri Vanjani",
+    "Nisarga Nilavadi",
+    "Wolfram Burgard",
+    "Rudolf Lioutikov"
+   ],
+   "date": "2026-11-10",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2611.13592",
+   "url": "https://doi.org/10.48550/arxiv.2611.13592",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Robustness",
+    "#include",
+    "#label/Robustness",
+    "#topic/R2"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@sun$o$EVAEnvisionVerify2026.md",
+  "frontmatter": {
+   "zotero-key": "5GW4MDU5",
+   "citationKey": "sun$o$EVAEnvisionVerify2026",
+   "title": "$ω$-EVA: Envision, Verify, and Act with Latent Interactive World Models",
+   "creators": [
+    "Zhenguo Sun",
+    "Yu Sun",
+    "Hande Huang",
+    "Alois Knoll"
+   ],
+   "date": "2026-06-08",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2606.09457",
+   "url": "https://doi.org/10.48550/arxiv.2606.09457",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Robustness",
+    "#doubt/B",
+    "#include",
+    "#label/Manipulation",
+    "#label/Robustness",
+    "#topic/R5"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@sunINTACTIsomorphicIntenttoAction2026.md",
+  "frontmatter": {
+   "zotero-key": "V72BACK2",
+   "citationKey": "sunINTACTIsomorphicIntenttoAction2026",
+   "title": "INTACT: Isomorphic Intent-to-Action Learning for Search-Free World Models",
+   "creators": [
+    "Junhan Sun",
+    "Hao Zhao",
+    "Guofeng Zhang"
+   ],
+   "date": "2026-07-28",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2607.26056",
+   "url": "https://doi.org/10.48550/arxiv.2607.26056",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Efficiency",
+    "#axis/Evaluation",
+    "#include",
+    "#label/Efficiency",
+    "#topic/E3"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@sunRiskAwareWorldModel2026.md",
+  "frontmatter": {
+   "zotero-key": "DF3XDD39",
+   "citationKey": "sunRiskAwareWorldModel2026",
+   "title": "Risk-Aware World Model Predictive Control for Generalizable End-to-End Autonomous Driving",
+   "creators": [
+    "Jiangxin Sun",
+    "Feng Xue",
+    "Teng Long",
+    "Chang Liu",
+    "Jian–Fang Hu",
+    "Wei-Shi Zheng",
+    "Nicu Sebe"
+   ],
+   "date": "2026-02-26",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2602.23259",
+   "url": "https://doi.org/10.48550/arxiv.2602.23259",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Robustness",
+    "#doubt/D",
+    "#include",
+    "#label/Driving",
+    "#label/Robustness",
+    "#topic/R5"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@sunVeriVLAAdaptiveTestTime2026.md",
+  "frontmatter": {
+   "zotero-key": "LC47TNAV",
+   "citationKey": "sunVeriVLAAdaptiveTestTime2026",
+   "title": "VeriVLA: Adaptive Test-Time Verification for Flow-Based VLAs with Latent World Models",
+   "creators": [
+    "Xueli Sun",
+    "Yuxiang Lu",
+    "Yantong Liu",
+    "Xianzhe Fan",
+    "Xi Chen",
+    "Zhe Liu",
+    "Hengshuang Zhao"
+   ],
+   "date": "2026-10-15",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2610.21985",
+   "url": "https://doi.org/10.48550/arxiv.2610.21985",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Efficiency",
+    "#axis/Robustness",
+    "#include",
+    "#label/Efficiency",
+    "#label/Manipulation",
+    "#label/Robustness",
+    "#topic/R5"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@sundaramCOMponentAwarePruningAccelerated2025.md",
+  "frontmatter": {
+   "zotero-key": "R3ZCFCLF",
+   "citationKey": "sundaramCOMponentAwarePruningAccelerated2025",
+   "title": "COMponent-Aware Pruning for Accelerated Control Tasks in Latent Space Models",
+   "creators": [
+    "Ganesh Sundaram",
+    "Jonas Ulmen",
+    "Amjad Haider",
+    "Daniel Görges"
+   ],
+   "date": "2025-08-11",
+   "year": 2025,
+   "doi": "10.48550/arXiv.2508.08144",
+   "url": "http://arxiv.org/abs/2508.08144",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Efficiency",
+    "#axis/Evaluation",
+    "#basis/fulltext",
+    "#compression/pruning/structured",
+    "#evidence/context",
+    "#hardware/jetson",
+    "#hardware/raspberry-pi",
+    "#include",
+    "#method/pruning",
+    "#model/world-model",
+    "#source/other",
+    "#topic/E1"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@terverWhatDrivesSuccess2026.md",
+  "frontmatter": {
+   "zotero-key": "4Q845JE2",
+   "citationKey": "terverWhatDrivesSuccess2026",
+   "title": "What Drives Success in Physical Planning with Joint-Embedding Predictive World Models?",
+   "creators": [
+    "B. Terver",
+    "T.-Y. Yang",
+    "J. Ponce",
+    "A. Bardes",
+    "Y.L. Cun"
+   ],
+   "date": "2026",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2512.24497",
+   "url": "https://www.scopus.com/pages/publications/105039617137?origin=resultslist",
+   "publication": "Transactions on Machine Learning Research",
+   "tags": [
+    "#axis/Evaluation",
+    "#doubt/E",
+    "#include",
+    "#label/Evaluation",
+    "#label/Manipulation",
+    "#label/Navigation",
+    "#topic/V2"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@tianPlanAdversarialExample2026.md",
+  "frontmatter": {
+   "zotero-key": "AGCTPG28",
+   "citationKey": "tianPlanAdversarialExample2026",
+   "title": "A Plan or an Adversarial Example? A Round-Trip Check for Latent World Models",
+   "creators": [
+    "Huiyuan Tian",
+    "Chihyung Wen",
+    "Shijian Li"
+   ],
+   "date": "2026-11-20",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2611.27124",
+   "url": "https://doi.org/10.48550/arxiv.2611.27124",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Evaluation",
+    "#axis/Robustness",
+    "#include",
+    "#label/Evaluation",
+    "#topic/R3"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@tommaselliLeCropFollowLatentSpace2026.md",
+  "frontmatter": {
+   "zotero-key": "4T8M8QJP",
+   "citationKey": "tommaselliLeCropFollowLatentSpace2026",
+   "title": "LeCropFollow: Latent Space Planning for Navigation in Unstructured Crop Fields",
+   "creators": [
+    "F. Tommaselli",
+    "F. Affonso",
+    "A. Rocha",
+    "G. Capezzuto",
+    "A.N. Sivakumar",
+    "G. Chowdhary",
+    "M. Becker"
+   ],
+   "date": "2026",
+   "year": 2026,
+   "doi": "10.1109/LRA.2026.3710052",
+   "url": "https://www.scopus.com/pages/publications/105044058505?origin=resultslist",
+   "publication": "IEEE Robotics and Automation Letters",
+   "tags": [
+    "#Conferences",
+    "#Field_robots",
+    "#Learning_(artificial_intelligence)",
+    "#Modeling",
+    "#Navigation",
+    "#Planning",
+    "#Radio_access_networks",
+    "#Regional_area_networks",
+    "#Robots",
+    "#Training",
+    "#Visualization",
+    "#axis/Efficiency",
+    "#axis/Robustness",
+    "#doubt/C",
+    "#label/Navigation",
+    "#label/Robustness",
+    "#maybe",
+    "#representation_learning",
+    "#robotics_and_automation_in_agriculture_and_forestry",
+    "#topic/R1"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@tosoJEPABisimLearningRobust2026.md",
+  "frontmatter": {
+   "zotero-key": "WPZPXFZ6",
+   "citationKey": "tosoJEPABisimLearningRobust2026",
+   "title": "JEPA-Bisim: Learning Robust Visual Representations for Planning with Joint-Embedding Predictive World Models",
+   "creators": [
+    "Leonardo Toso",
+    "Davit Shadunts",
+    "Yunyang Lu",
+    "Gloria Geng",
+    "Nihal Sharma",
+    "Donglin Zhan",
+    "Nam Nguyen",
+    "James Anderson"
+   ],
+   "date": "2026-02-20",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2602.18639",
+   "url": "https://doi.org/10.48550/arxiv.2602.18639",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Efficiency",
+    "#axis/Robustness",
+    "#include",
+    "#label/Efficiency",
+    "#label/Manipulation",
+    "#label/Navigation",
+    "#label/Robustness",
+    "#topic/R1"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@vakalisInterventionGapLatent2026.md",
+  "frontmatter": {
+   "zotero-key": "7XXS5LHZ",
+   "citationKey": "vakalisInterventionGapLatent2026",
+   "title": "The Intervention Gap in Latent World Models",
+   "creators": [
+    "Donna Vakalis"
+   ],
+   "date": "2026-08-30",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2608.29998",
+   "url": "https://doi.org/10.48550/arxiv.2608.29998",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Evaluation",
+    "#doubt/E",
+    "#include",
+    "#label/Evaluation",
+    "#topic/V1"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@vakalisOperatoronFComplementsValueequivalence2026.md",
+  "frontmatter": {
+   "zotero-key": "9PHL5B4K",
+   "citationKey": "vakalisOperatoronFComplementsValueequivalence2026",
+   "title": "Operator-on-F complements value-equivalence: a planning-time diagnostic for latent world models",
+   "creators": [
+    "Donna Vakalis"
+   ],
+   "date": "2026-07-05",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2607.04464",
+   "url": "https://doi.org/10.48550/arxiv.2607.04464",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Evaluation",
+    "#doubt/C",
+    "#label/Evaluation",
+    "#maybe",
+    "#topic/V2"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@vanderheijdenDeepKoCoEfficientLatent2021a.md",
+  "frontmatter": {
+   "zotero-key": "EC37DL3Y",
+   "citationKey": "vanderheijdenDeepKoCoEfficientLatent2021a",
+   "title": "DeepKoCo: Efficient latent planning with a task-relevant Koopman representation",
+   "creators": [
+    "Bas van der Heijden",
+    "Laura Ferranti",
+    "Jens Kober",
+    "Robert Babuška"
+   ],
+   "date": "2021-09-27",
+   "year": 2021,
+   "doi": "10.1109/iros51168.2021.9636408",
+   "url": "https://doi.org/10.1109/iros51168.2021.9636408",
+   "publication": "2021 IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)",
+   "tags": [
+    "#Costs",
+    "#Image_reconstruction",
+    "#Intelligent_robots",
+    "#Koopman_theory",
+    "#Model-based_reinforcement_learning",
+    "#Planning",
+    "#Predictive_control",
+    "#Task_analysis",
+    "#axis/Efficiency",
+    "#axis/Robustness",
+    "#include",
+    "#label/Efficiency",
+    "#label/Robustness",
+    "#model-predictive_control",
+    "#topic/R1"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@walkerBehavioralMonitoringJEPA2026.md",
+  "frontmatter": {
+   "zotero-key": "Z6AFRF4M",
+   "citationKey": "walkerBehavioralMonitoringJEPA2026",
+   "title": "Behavioral Monitoring of JEPA World Models with Jacobian Centroids",
+   "creators": [
+    "Thomas Walker",
+    "Randall Balestriero",
+    "R.G. Baraniuk"
+   ],
+   "date": "2026-09-27",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2609.33940",
+   "url": "https://doi.org/10.48550/arxiv.2609.33940",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Evaluation",
+    "#axis/Robustness",
+    "#include",
+    "#label/Evaluation",
+    "#label/Robustness",
+    "#topic/R4"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@wangActionControlledScaleWiseFlow2026.md",
+  "frontmatter": {
+   "zotero-key": "LGWEYT7J",
+   "citationKey": "wangActionControlledScaleWiseFlow2026",
+   "title": "Action-Controlled Scale-Wise Flow Matching for Embodied World Models",
+   "creators": [
+    "Sen Wang",
+    "Sanping Zhou",
+    "Huaiyi Dong",
+    "Kun Xia",
+    "Gang Hua",
+    "Le Wang"
+   ],
+   "date": "2026-08-26",
+   "year": 2026,
+   "doi": "10.1109/tpami.2026.3727986",
+   "url": "https://doi.org/10.1109/tpami.2026.3727986",
+   "publication": "IEEE Transactions on Pattern Analysis and Machine Intelligence",
+   "tags": [
+    "#axis/Evaluation",
+    "#doubt/C",
+    "#maybe",
+    "#topic/V3"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@wangAdaJEPAAdaptiveLatent2026.md",
+  "frontmatter": {
+   "zotero-key": "U9GN5CP9",
+   "citationKey": "wangAdaJEPAAdaptiveLatent2026",
+   "title": "AdaJEPA: An Adaptive Latent World Model",
+   "creators": [
+    "Ying Wang",
+    "Oumayma Bounou",
+    "Yann LeCun",
+    "Mengye Ren"
+   ],
+   "date": "2026-06-30",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2606.32026",
+   "url": "https://doi.org/10.48550/arxiv.2606.32026",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Robustness",
+    "#include",
+    "#label/Robustness",
+    "#topic/R2"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@wangBetterPredictorsNot2026.md",
+  "frontmatter": {
+   "zotero-key": "H9H3N2EI",
+   "citationKey": "wangBetterPredictorsNot2026",
+   "title": "Better Predictors, Not Necessarily Better Plans: Auditing Planning Bottlenecks in a JEPA World Model",
+   "creators": [
+    "Ruiqi Wang"
+   ],
+   "date": "2026-10-04",
+   "year": 2026,
+   "doi": "10.5281/zenodo.23144571",
+   "url": "https://doi.org/10.5281/zenodo.23144571",
+   "publication": "Zenodo (CERN European Organization for Nuclear Research)",
+   "tags": [
+    "#axis/Evaluation",
+    "#include",
+    "#label/Evaluation",
+    "#topic/V2"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@wangDecisionMetricAlignmentLatent2026.md",
+  "frontmatter": {
+   "zotero-key": "VAKBWJ7G",
+   "citationKey": "wangDecisionMetricAlignmentLatent2026",
+   "title": "Decision-Metric Alignment in Latent World Models: Diagnostics and Action-Conditioned Objectives for MPC Planning",
+   "creators": [
+    "Jiawei Wang",
+    "Ke Rui",
+    "Yushen Zuo",
+    "Yichun Feng",
+    "Minglei Li"
+   ],
+   "date": "2026-08-19",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2608.18746",
+   "url": "https://doi.org/10.48550/arxiv.2608.18746",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Evaluation",
+    "#include",
+    "#label/Evaluation",
+    "#topic/V1"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@wangEVWMEventVerifiedWorld2026.md",
+  "frontmatter": {
+   "zotero-key": "9NMMFZH5",
+   "citationKey": "wangEVWMEventVerifiedWorld2026",
+   "title": "EV-WM: Event-Verified World Models for Long-Horizon Robotic Manipulation",
+   "creators": [
+    "Kailin Wang",
+    "Haoxiang Jie",
+    "Yan Yaoyuan",
+    "Jiacheng Zhou",
+    "Zhiyou Heng"
+   ],
+   "date": "2026-06-11",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2606.13053",
+   "url": "https://doi.org/10.48550/arxiv.2606.13053",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Evaluation",
+    "#label/Evaluation",
+    "#label/Manipulation",
+    "#label/Navigation",
+    "#maybe",
+    "#topic/V3"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@wangGroundingSpatialRelations2026.md",
+  "frontmatter": {
+   "zotero-key": "HFWWHT3P",
+   "citationKey": "wangGroundingSpatialRelations2026",
+   "title": "Grounding Spatial Relations in a Compact World Model: Instruction Leakage and a Goal-Free Dynamics Fix",
+   "creators": [
+    "Yufeng Wang",
+    "Lu Wei",
+    "Haibin Ling"
+   ],
+   "date": "2026-07-08",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2607.06925",
+   "url": "https://doi.org/10.48550/arxiv.2607.06925",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Evaluation",
+    "#doubt/E",
+    "#include",
+    "#label/Evaluation",
+    "#label/Manipulation",
+    "#topic/V2"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@wangOntologyGroundedWorldModels2026.md",
+  "frontmatter": {
+   "zotero-key": "IJ6FH5XE",
+   "citationKey": "wangOntologyGroundedWorldModels2026",
+   "title": "Ontology-Grounded World Models for Failure Diagnosis and Closed-Loop Repair in Physical AI Systems",
+   "creators": [
+    "Kailin Wang",
+    "Haoxiang Jie",
+    "Yan Yaoyuan",
+    "Jiacheng Zhou",
+    "Zhiyou Heng"
+   ],
+   "date": "2026-08-14",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2608.13901",
+   "url": "https://doi.org/10.48550/arxiv.2608.13901",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Evaluation",
+    "#doubt/B",
+    "#include",
+    "#label/Evaluation",
+    "#label/Manipulation",
+    "#search/v0.5",
+    "#topic/V3"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@wangPretrainedFeaturesTeachers2026.md",
+  "frontmatter": {
+   "zotero-key": "5NA3HNRL",
+   "citationKey": "wangPretrainedFeaturesTeachers2026",
+   "title": "Pretrained Features as Teachers, Not States: Compact Latent World Models for Visual Planning",
+   "creators": [
+    "Yanbo Wang",
+    "Nan Lin",
+    "Wendelin Böhmer",
+    "Javier Alonso–Mora"
+   ],
+   "date": "2026-10-14",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2610.23984",
+   "url": "https://doi.org/10.48550/arxiv.2610.23984",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Efficiency",
+    "#include",
+    "#label/Efficiency",
+    "#topic/E1"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@wangSAMPOScalewiseAutoregression2025a.md",
+  "frontmatter": {
+   "zotero-key": "LTGT3CWV",
+   "citationKey": "wangSAMPOScalewiseAutoregression2025a",
+   "title": "SAMPO: Scale-wise Autoregression with Motion Prompt for Generative World Models",
+   "creators": [
+    "Sen Wang",
+    "Jingyi Tian",
+    "Le Wang",
+    "Zhimin Liao",
+    "Jun Li",
+    "Huaiyi Dong",
+    "Xia Kun",
+    "Sanping Zhou",
+    "Wei Tang",
+    "Gang Hua"
+   ],
+   "date": "2025-01-01",
+   "year": 2025,
+   "doi": "10.52202/085713-3028",
+   "url": "https://doi.org/10.52202/085713-3028",
+   "publication": "Neural Information Processing Systems Foundation",
+   "tags": [
+    "#axis/Efficiency",
+    "#doubt/C",
+    "#include",
+    "#label/Efficiency",
+    "#label/Manipulation",
+    "#topic/E3"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@wangTrajectoryEvaluationRolloutFree2026.md",
+  "frontmatter": {
+   "zotero-key": "RXCPEJHB",
+   "citationKey": "wangTrajectoryEvaluationRolloutFree2026",
+   "title": "Trajectory Evaluation via Rollout-Free World Model for End-to-end Autonomous Driving",
+   "creators": [
+    "Junzhe Wang",
+    "Jinqing Zhang",
+    "Qingjie Liu"
+   ],
+   "date": "2026-11-03",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2611.05072",
+   "url": "https://doi.org/10.48550/arxiv.2611.05072",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Efficiency",
+    "#doubt/D",
+    "#include",
+    "#label/Driving",
+    "#label/Efficiency",
+    "#search/v0.5",
+    "#topic/E3"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@wenForkCastPredictiveRecovery2026.md",
+  "frontmatter": {
+   "zotero-key": "SVUECVHV",
+   "citationKey": "wenForkCastPredictiveRecovery2026",
+   "title": "ForkCast: Predictive Recovery for Vision-Language-Action Policies via Counterfactual Futures",
+   "creators": [
+    "Chenru Wen",
+    "Huajian Zeng",
+    "Haokai Ding",
+    "Jian Kang",
+    "Anqing Duan",
+    "Dawei Zhou",
+    "Dezhen Song",
+    "Xingxing Zuo"
+   ],
+   "date": "2026-10-13",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2610.18650",
+   "url": "https://doi.org/10.48550/arxiv.2610.18650",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Robustness",
+    "#include",
+    "#label/Manipulation",
+    "#label/Robustness",
+    "#topic/R5"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@wenLucidDreamingWorld2026.md",
+  "frontmatter": {
+   "zotero-key": "RZBHA6VU",
+   "citationKey": "wenLucidDreamingWorld2026",
+   "title": "Lucid Dreaming for World Models: Learning to Doubt Imagination and Decide by Trust",
+   "creators": [
+    "Ziqi Wen",
+    "Ting Xu",
+    "Lianyu Wang",
+    "Xian Lin",
+    "Yanda Meng",
+    "Huazhu Fu",
+    "Meng Wang",
+    "Ching-Yu Cheng"
+   ],
+   "date": "2026-09-29",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2609.37156",
+   "url": "https://doi.org/10.48550/arxiv.2609.37156",
+   "publication": "King Abdullah University of Science and Technology Repository (King Abdullah University of Science and Technology)",
+   "tags": [
+    "#axis/Evaluation",
+    "#axis/Robustness",
+    "#label/Robustness",
+    "#maybe",
+    "#topic/R4"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@wuOrderConsistentLatentGeometry2026.md",
+  "frontmatter": {
+   "zotero-key": "SK9WISHR",
+   "citationKey": "wuOrderConsistentLatentGeometry2026",
+   "title": "Order-Consistent Latent Geometry for Reliable Short-Horizon Planning in World Models",
+   "creators": [
+    "Junlin Wu",
+    "Wen Fan",
+    "Dandan Zhang"
+   ],
+   "date": "2026-10-13",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2610.18570",
+   "url": "https://doi.org/10.48550/arxiv.2610.18570",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Evaluation",
+    "#basis/fulltext",
+    "#doubt/A",
+    "#ft/IC1",
+    "#include",
+    "#label/Evaluation"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@wuProxyLearningDriving2026.md",
+  "frontmatter": {
+   "zotero-key": "CALQEEEY",
+   "citationKey": "wuProxyLearningDriving2026",
+   "title": "From Proxy Learning to Driving Decisions: A Transfer-Based Framework for Evaluating Future-Aware Autonomous Driving Planners",
+   "creators": [
+    "Yikai Wu"
+   ],
+   "date": "2026-09-02",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2609.02688",
+   "url": "https://doi.org/10.48550/arxiv.2609.02688",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Evaluation",
+    "#doubt/A",
+    "#include",
+    "#label/Driving",
+    "#label/Evaluation",
+    "#search/v0.5",
+    "#topic/V3"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@wuVIScoreDiagnosingPlanningRelevant2026.md",
+  "frontmatter": {
+   "zotero-key": "TAY9Q9MQ",
+   "citationKey": "wuVIScoreDiagnosingPlanningRelevant2026",
+   "title": "VIScore: Diagnosing Planning-Relevant Quality in Latent World Models",
+   "creators": [
+    "Haiyu Wu",
+    "Randall Balestriero",
+    "Morgan Levine"
+   ],
+   "date": "2026-08-12",
+   "year": 2026,
+   "doi": "10.48550/arXiv.2608.11174",
+   "url": "http://arxiv.org/abs/2608.11174",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Evaluation",
+    "#axis/Robustness",
+    "#basis/fulltext",
+    "#evidence/context",
+    "#include",
+    "#method/evaluation-methodology",
+    "#model/world-model",
+    "#source/other",
+    "#topic/V2"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@xuSparsePlanningVisual2026.md",
+  "frontmatter": {
+   "zotero-key": "22YKFLYI",
+   "citationKey": "xuSparsePlanningVisual2026",
+   "title": "Sparse Planning in Visual World Models via Cost Gradients",
+   "creators": [
+    "Yingchen Xu",
+    "Edward Grefenstette"
+   ],
+   "date": "2026-10-07",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2610.10274",
+   "url": "https://doi.org/10.48550/arxiv.2610.10274",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Efficiency",
+    "#include",
+    "#label/Efficiency",
+    "#topic/E2"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@yangSkipWorldLatentSkip2026.md",
+  "frontmatter": {
+   "zotero-key": "4XQUVS7D",
+   "citationKey": "yangSkipWorldLatentSkip2026",
+   "title": "SkipWorld: Latent Skip Planning with Distilled World Models for Efficient Visual Navigation",
+   "creators": [
+    "Yifei Yang",
+    "Zehua Fan",
+    "Zike Yan",
+    "Zhongyu Li",
+    "Yan Wang"
+   ],
+   "date": "2026-10-13",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2610.18135",
+   "url": "https://doi.org/10.48550/arxiv.2610.18135",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Efficiency",
+    "#include",
+    "#label/Efficiency",
+    "#label/Navigation",
+    "#topic/E1"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@yangUnderwaterC3JEPAObjectCentric2026.md",
+  "frontmatter": {
+   "zotero-key": "VEDP3NSR",
+   "citationKey": "yangUnderwaterC3JEPAObjectCentric2026",
+   "title": "Underwater C3-JEPA: An Object-Centric Cross-View World Model for ROV Salvage",
+   "creators": [
+    "Yuncong Yang",
+    "Jinlong Li",
+    "Yulong Xue",
+    "Feng Wu",
+    "Chunwen Zhang",
+    "Lei Qiao",
+    "Xuyang Wang"
+   ],
+   "date": "2026-09-24",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2609.30214",
+   "url": "https://doi.org/10.48550/arxiv.2609.30214",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Efficiency",
+    "#axis/Evaluation",
+    "#label/Robustness",
+    "#maybe",
+    "#topic/V3"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@yaoDroneWAMEfficientWorld2026.md",
+  "frontmatter": {
+   "zotero-key": "RNC6ALPI",
+   "citationKey": "yaoDroneWAMEfficientWorld2026",
+   "title": "DroneWAM: Efficient World Action Model for Drone Visual Navigation",
+   "creators": [
+    "Liang Yao",
+    "Fan Liu",
+    "Hongbo Lu",
+    "Wei Xu",
+    "Jianyu Jiang",
+    "Yijun Shen",
+    "Chuanyi Zhang",
+    "Pai Peng"
+   ],
+   "date": "2026-09-27",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2609.33148",
+   "url": "https://doi.org/10.48550/arxiv.2609.33148",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Efficiency",
+    "#doubt/B",
+    "#include",
+    "#label/Efficiency",
+    "#label/Navigation",
+    "#topic/E2"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@yeSpikWMEfficientEndtoEnd2026.md",
+  "frontmatter": {
+   "zotero-key": "MC26E8Q5",
+   "citationKey": "yeSpikWMEfficientEndtoEnd2026",
+   "title": "SpikWM: Efficient End-to-End Spiking World Modeling for Visual Planning",
+   "creators": [
+    "Shuhan Ye",
+    "Hongbin Yu",
+    "Chong Wang",
+    "Hui Lu",
+    "Jiaming He",
+    "Yi Yu",
+    "Jiangbo Qian",
+    "Xudong Jiang"
+   ],
+   "date": "2026-11-17",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2611.22981",
+   "url": "https://doi.org/10.48550/arxiv.2611.22981",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Efficiency",
+    "#include",
+    "#label/Efficiency",
+    "#topic/E1"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@yinDDPWMDisentangledDynamics2026.md",
+  "frontmatter": {
+   "zotero-key": "A8TE5MMU",
+   "citationKey": "yinDDPWMDisentangledDynamics2026",
+   "title": "DDP-WM: Disentangled Dynamics Prediction for Efficient World Models",
+   "creators": [
+    "S. Yin",
+    "K. Yin",
+    "W. Chen",
+    "Y. Liu",
+    "G. Li",
+    "L. Lin"
+   ],
+   "date": "2026",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2602.01780",
+   "url": "https://www.scopus.com/pages/publications/105057193595?origin=resultslist",
+   "publication": "ML Research Press",
+   "tags": [
+    "#axis/Efficiency",
+    "#include",
+    "#label/Efficiency",
+    "#label/Manipulation",
+    "#label/Navigation",
+    "#topic/E2"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@yinWoMAPWorldModels2025.md",
+  "frontmatter": {
+   "zotero-key": "MK9F4JF2",
+   "citationKey": "yinWoMAPWorldModels2025",
+   "title": "WoMAP: World Models For Embodied Open-Vocabulary Object Localization",
+   "creators": [
+    "Tenny Yin",
+    "Zhiting Mei",
+    "Tao Sun",
+    "Lihan Zha",
+    "Emily Zhou",
+    "Jeremy Bao",
+    "M. Yamane",
+    "Ola Shorinwa",
+    "Anirudha Majumdar"
+   ],
+   "date": "2025-10-07",
+   "year": 2025,
+   "doi": "10.48550/arxiv.2506.01600",
+   "url": "https://doi.org/10.48550/arxiv.2506.01600",
+   "publication": null,
+   "tags": [
+    "#axis/Robustness",
+    "#label/Robustness",
+    "#maybe",
+    "#topic/R5"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@youControlTheoryPredictability2026.md",
+  "frontmatter": {
+   "zotero-key": "IRADD4EW",
+   "citationKey": "youControlTheoryPredictability2026",
+   "title": "A Control Theory of Predictability in Latent World Models",
+   "creators": [
+    "Hanzhe You",
+    "Yonggang Zhang",
+    "Maohao Ran",
+    "Zhiqin Yang",
+    "Zhenyuan Zhang",
+    "Wei Xue",
+    "Jun Song",
+    "Xinmei Tian",
+    "Yike Guo"
+   ],
+   "date": "2026-07-11",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2607.10362",
+   "url": "https://doi.org/10.48550/arxiv.2607.10362",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Evaluation",
+    "#doubt/E",
+    "#include",
+    "#label/Evaluation",
+    "#search/v0.5",
+    "#topic/V1"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@youLatentWorldModels2026.md",
+  "frontmatter": {
+   "zotero-key": "6URKA8IV",
+   "citationKey": "youLatentWorldModels2026",
+   "title": "Latent World Models Should Plan with Distances Along the Latent Manifold",
+   "creators": [
+    "Zunzhi You",
+    "Linwei Tao",
+    "Siyu Xu",
+    "Yunke Wang",
+    "Chang Xu"
+   ],
+   "date": "2026-10-18",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2610.25013",
+   "url": "https://doi.org/10.48550/arxiv.2610.25013",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Efficiency",
+    "#axis/Evaluation",
+    "#include",
+    "#label/Evaluation",
+    "#search/v0.5",
+    "#topic/V1"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@yuTimetoGoalLearnedTemporal2026.md",
+  "frontmatter": {
+   "zotero-key": "HSGCNTZQ",
+   "citationKey": "yuTimetoGoalLearnedTemporal2026",
+   "title": "Time-to-Goal: Learned Temporal Metrics for Long-Horizon Planning with JEPA World Models",
+   "creators": [
+    "Ruilong Yu",
+    "Fei Ye"
+   ],
+   "date": "2026-11-04",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2611.05847",
+   "url": "https://doi.org/10.48550/arxiv.2611.05847",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Evaluation",
+    "#include",
+    "#label/Evaluation",
+    "#topic/V1"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@zengPhyLatentLearningDynamicsRelevant2026.md",
+  "frontmatter": {
+   "zotero-key": "45K3JDCQ",
+   "citationKey": "zengPhyLatentLearningDynamicsRelevant2026",
+   "title": "PhyLatent: Learning Dynamics-Relevant Representations for JEPA World Models",
+   "creators": [
+    "Xi Zeng",
+    "Haojie Ren",
+    "Ziying Song",
+    "Yuanbo Nie",
+    "Ross Drummond"
+   ],
+   "date": "2026-08-06",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2608.05720",
+   "url": "https://doi.org/10.48550/arxiv.2608.05720",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Evaluation",
+    "#axis/Robustness",
+    "#include",
+    "#label/Evaluation",
+    "#label/Robustness",
+    "#topic/R1"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@zhangAdversarialAttacksWorld2026.md",
+  "frontmatter": {
+   "zotero-key": "F8EGEDMI",
+   "citationKey": "zhangAdversarialAttacksWorld2026",
+   "title": "Adversarial Attacks Against World Models: Hallucination-Driven Policy Failure",
+   "creators": [
+    "J. Zhang",
+    "H. Tan",
+    "R. Li",
+    "A. Li",
+    "Z. Gu"
+   ],
+   "date": "2026",
+   "year": 2026,
+   "doi": "10.3390/app16115484",
+   "url": "https://www.scopus.com/pages/publications/105041531099?origin=resultslist",
+   "publication": "Applied Sciences (Switzerland)",
+   "tags": [
+    "#ContextB",
+    "#axis/Robustness",
+    "#basis/fulltext",
+    "#doubt/B",
+    "#ft/IC1",
+    "#label/Robustness",
+    "#maybe"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@zhangContactWorldWhatRepresentations2026.md",
+  "frontmatter": {
+   "zotero-key": "JYWRC99F",
+   "citationKey": "zhangContactWorldWhatRepresentations2026",
+   "title": "ContactWorld: What Representations Matter for Vision-Tactile Latent World Models in Contact-Rich Manipulation",
+   "creators": [
+    "Zhiyuan Zhang",
+    "Pokuang Zhou",
+    "Kaidi Zhang",
+    "Adeesh Desai",
+    "Temitope Amosa",
+    "Davood Soleymanzadeh",
+    "Jiuzhou Lei",
+    "Yuhao Zhou",
+    "Minghui Zheng",
+    "Yu She"
+   ],
+   "date": "2026-06-11",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2606.13877",
+   "url": "https://doi.org/10.48550/arxiv.2606.13877",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Evaluation",
+    "#include",
+    "#label/Evaluation",
+    "#label/Manipulation",
+    "#topic/V3"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@zhangEfficientImageGoalNavigation2025.md",
+  "frontmatter": {
+   "zotero-key": "WDDVMBAL",
+   "citationKey": "zhangEfficientImageGoalNavigation2025",
+   "title": "Efficient Image-Goal Navigation with Representative Latent World Model",
+   "creators": [
+    "Zhiwei Zhang",
+    "Hui Zhang",
+    "Kaihong Huang",
+    "Chenghao Shi",
+    "Huimin Lu"
+   ],
+   "date": "2025-11-14",
+   "year": 2025,
+   "doi": "10.48550/arxiv.2511.11011",
+   "url": "https://doi.org/10.48550/arxiv.2511.11011",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Efficiency",
+    "#label/Efficiency",
+    "#label/Navigation",
+    "#maybe",
+    "#topic/E2"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@zhangEfficientWorldModelPlanning2026.md",
+  "frontmatter": {
+   "zotero-key": "7SEUVFL3",
+   "citationKey": "zhangEfficientWorldModelPlanning2026",
+   "title": "Efficient World-Model Planning via Physics-Guided Search Distillation",
+   "creators": [
+    "Hongyu Zhang",
+    "Xiaoshuai Hao",
+    "Heye Huang",
+    "Qingwen Meng",
+    "Wenjun Shi",
+    "Jianao Xu",
+    "Xin Hu",
+    "Xuanru Jin",
+    "Jingyi Zhang",
+    "Baicang Guo"
+   ],
+   "date": "2026-11-18",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2611.24171",
+   "url": "https://doi.org/10.48550/arxiv.2611.24171",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Efficiency",
+    "#doubt/D",
+    "#include",
+    "#label/Driving",
+    "#label/Efficiency",
+    "#topic/E3"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@zhangFastJEPAAdvancingSuccessLatency2026.md",
+  "frontmatter": {
+   "zotero-key": "ZBG9XCRD",
+   "citationKey": "zhangFastJEPAAdvancingSuccessLatency2026",
+   "title": "Fast-JEPA: Advancing the Success-Latency Frontier for Latent World Models",
+   "creators": [
+    "Yao Zhang",
+    "Bin Yu",
+    "Shijie Lian",
+    "Haishan Liu",
+    "Changti Wu",
+    "Yu Wu",
+    "Kai Chen"
+   ],
+   "date": "2026-11-19",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2611.25927",
+   "url": "https://doi.org/10.48550/arxiv.2611.25927",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Efficiency",
+    "#axis/Robustness",
+    "#include",
+    "#label/Efficiency",
+    "#label/Evaluation",
+    "#label/Robustness",
+    "#topic/E3"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@zhangForesightFailureDetection2026.md",
+  "frontmatter": {
+   "zotero-key": "GSIC7N8C",
+   "citationKey": "zhangForesightFailureDetection2026",
+   "title": "Foresight: Failure Detection for Long-Horizon Robotic Manipulation with Action-Conditioned World Model Latents",
+   "creators": [
+    "Haoran Zhang",
+    "Yifu Lu",
+    "Boyang Wang",
+    "Xuhui Kang",
+    "Yen‐Ling Kuo",
+    "Zezhou Cheng",
+    "Mengdi Wang",
+    "Odest Jenkins"
+   ],
+   "date": "2026-06-22",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2606.23085",
+   "url": "https://doi.org/10.48550/arxiv.2606.23085",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Evaluation",
+    "#axis/Robustness",
+    "#doubt/B",
+    "#label/Evaluation",
+    "#label/Manipulation",
+    "#label/Robustness",
+    "#maybe",
+    "#topic/R4"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@zhangFrozenFrameVelocity2026.md",
+  "frontmatter": {
+   "zotero-key": "YXYYG3XY",
+   "citationKey": "zhangFrozenFrameVelocity2026",
+   "title": "Frozen in a Frame: The Velocity Blind Spot in JEPA World Models",
+   "creators": [
+    "Tinghe Zhang",
+    "Chunyu Liu",
+    "Yu Liu",
+    "Zerui Zhao",
+    "Jiaheng Chen",
+    "Yucheng Xiao",
+    "Jiaxing Li",
+    "Yunlong Wang",
+    "Alex Lamb"
+   ],
+   "date": "2026-10-03",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2610.04585",
+   "url": "https://doi.org/10.48550/arxiv.2610.04585",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Evaluation",
+    "#include",
+    "#label/Evaluation",
+    "#topic/V1"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@zhangHJEPAEndtoEndLearning2026.md",
+  "frontmatter": {
+   "zotero-key": "VDBQYCG7",
+   "citationKey": "zhangHJEPAEndtoEndLearning2026",
+   "title": "H-JEPA: End-to-End Learning of Hierarchical World Models for Visual Planning",
+   "creators": [
+    "Wancong Zhang",
+    "Basile Terver",
+    "Michael Rabbat",
+    "Yann LeCun",
+    "Randall Balestriero"
+   ],
+   "date": "2026-10-05",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2610.06805",
+   "url": "https://doi.org/10.48550/arxiv.2610.06805",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Efficiency",
+    "#include",
+    "#label/Efficiency",
+    "#label/Manipulation",
+    "#label/Navigation",
+    "#topic/E3"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@zhangHierarchicalPlanningLatent2026.md",
+  "frontmatter": {
+   "zotero-key": "INU34EGT",
+   "citationKey": "zhangHierarchicalPlanningLatent2026",
+   "title": "Hierarchical Planning with Latent World Models",
+   "creators": [
+    "Wancong Zhang",
+    "Basile Terver",
+    "Artem Zholus",
+    "Soham Chitnis",
+    "Harsh Sutaria",
+    "Mido Assran",
+    "Randall Balestriero",
+    "Amir Bar",
+    "Yann LeCun",
+    "Nicolas Ballas"
+   ],
+   "date": "2026-04-03",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2604.03208",
+   "url": "https://doi.org/10.48550/arxiv.2604.03208",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Efficiency",
+    "#include",
+    "#label/Efficiency",
+    "#label/Manipulation",
+    "#label/Navigation",
+    "#topic/E3"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@zhangIdentifiabilityLatentGeometry2026.md",
+  "frontmatter": {
+   "zotero-key": "F2C7ME5U",
+   "citationKey": "zhangIdentifiabilityLatentGeometry2026",
+   "title": "Identifiability and Latent Geometry of Joint-embedding Predictive World Models",
+   "creators": [
+    "Yunjian Zhang",
+    "Chen-Wei Liang",
+    "Tian-Yi Zhang",
+    "Jian Ding",
+    "Yi-Lun Wu",
+    "Ao-Bo Li",
+    "Wei-Cong Su",
+    "Saiful lah",
+    "AN Hong-yu",
+    "Mujiangshan Wang"
+   ],
+   "date": "2026-01-01",
+   "year": 2026,
+   "doi": "10.2139/ssrn.7158998",
+   "url": "https://doi.org/10.2139/ssrn.7158998",
+   "publication": "SSRN Electronic Journal",
+   "tags": [
+    "#axis/Evaluation",
+    "#doubt/E",
+    "#label/Foundation",
+    "#maybe",
+    "#topic/V1"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@zhangJEPATTTPersistentTestTime2026.md",
+  "frontmatter": {
+   "zotero-key": "64Y5696C",
+   "citationKey": "zhangJEPATTTPersistentTestTime2026",
+   "title": "JEPA-TTT: Persistent Test-Time Training of Latent World Models for Planning under Dynamics Shifts",
+   "creators": [
+    "Zheyuan Zhang",
+    "Suyu Ye",
+    "Nakul Agarwal",
+    "Hossein Mahjoub",
+    "Ehsan Moradi‐Pari",
+    "Daniel Khashabi",
+    "Tianmin Shu",
+    "Vaishnav Tadiparthi"
+   ],
+   "date": "2026-09-30",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2610.00722",
+   "url": "https://doi.org/10.48550/arxiv.2610.00722",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Robustness",
+    "#include",
+    "#label/Robustness",
+    "#topic/R2"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@zhangKnowingWhenStop2026.md",
+  "frontmatter": {
+   "zotero-key": "B26HV9LB",
+   "citationKey": "zhangKnowingWhenStop2026",
+   "title": "Knowing When to Stop Thinking: A Dissection of Expected Free Energy as a Test-Time Compute Controller for Latent World-Model Planning",
+   "creators": [
+    "Tong Zhang",
+    "Zhiyuan Shi",
+    "Yun Peng",
+    "Tao Xie"
+   ],
+   "date": "2026-10-20",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2610.28011",
+   "url": "https://doi.org/10.48550/arxiv.2610.28011",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Efficiency",
+    "#axis/Evaluation",
+    "#include",
+    "#label/Efficiency",
+    "#label/Evaluation",
+    "#topic/E3"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@zhangLatentWorldModels2026.md",
+  "frontmatter": {
+   "zotero-key": "3HQBNCY4",
+   "citationKey": "zhangLatentWorldModels2026",
+   "title": "Do Latent World Models Really Select the Right Actions?",
+   "creators": [
+    "Zhengshu Zhang",
+    "Zhiyuan Li"
+   ],
+   "date": "2026-08-12",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2609.05461",
+   "url": "https://doi.org/10.48550/arxiv.2609.05461",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Evaluation",
+    "#include",
+    "#label/Evaluation",
+    "#topic/V1"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@zhangPhysicsinformedCompactWorld2026.md",
+  "frontmatter": {
+   "zotero-key": "4USM3BWM",
+   "citationKey": "zhangPhysicsinformedCompactWorld2026",
+   "title": "Physics-informed compact world models for predictive control in AUV terminal docking under communication constraints",
+   "creators": [
+    "Bolun Zhang",
+    "Canjun Yang"
+   ],
+   "date": "2026-03-30",
+   "year": 2026,
+   "doi": "10.1007/s41315-026-00530-1",
+   "url": "https://doi.org/10.1007/s41315-026-00530-1",
+   "publication": "International Journal of Intelligent Robotics and Applications",
+   "tags": [
+    "#axis/Efficiency",
+    "#axis/Robustness",
+    "#label/Efficiency",
+    "#maybe",
+    "#topic/E2"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@zhangTaskSuccessStageWise2026.md",
+  "frontmatter": {
+   "zotero-key": "MU9XGL5V",
+   "citationKey": "zhangTaskSuccessStageWise2026",
+   "title": "Beyond Task Success: Stage-Wise Reliability of World Model Planning under Sensing Degradation",
+   "creators": [
+    "이건명",
+    "Byoung-Tak Zhang"
+   ],
+   "date": "2026-09-07",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2609.07126",
+   "url": "https://doi.org/10.48550/arxiv.2609.07126",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Evaluation",
+    "#axis/Robustness",
+    "#include",
+    "#label/Evaluation",
+    "#label/Robustness",
+    "#topic/R1"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@zhangZhengrongWorldModels2026.md",
+  "frontmatter": {
+   "zotero-key": "UXG7IN4T",
+   "citationKey": "zhangZhengrongWorldModels2026",
+   "title": "Zhengrong: World Models with Pole-Based Action-Response Factorization for Direct Visual Planning",
+   "creators": [
+    "Yu Zhang",
+    "Jingrui Li",
+    "Congyu Wang",
+    "Yuhang Cheng",
+    "Wenbo Chen",
+    "Xiaobo Zhang",
+    "邹静",
+    "Yuxi Dai"
+   ],
+   "date": "2026-11-23",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2611.30666",
+   "url": "https://doi.org/10.48550/arxiv.2611.30666",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Efficiency",
+    "#include",
+    "#label/Efficiency",
+    "#topic/E2"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@zhaoDetectingEasyAdapting2026.md",
+  "frontmatter": {
+   "zotero-key": "FLDFX22H",
+   "citationKey": "zhaoDetectingEasyAdapting2026",
+   "title": "Detecting is Easy, Adapting is Hard: Local Expert Growth for Visual Model-Based Reinforcement Learning under Distribution Shift",
+   "creators": [
+    "Haiyang Zhao"
+   ],
+   "date": "2026-04-30",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2604.27411",
+   "url": "https://doi.org/10.48550/arxiv.2604.27411",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Robustness",
+    "#include",
+    "#label/Robustness",
+    "#topic/R2"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@zhaoEscapingLatentTraps2026.md",
+  "frontmatter": {
+   "zotero-key": "22F7YEA7",
+   "citationKey": "zhaoEscapingLatentTraps2026",
+   "title": "Escaping Latent Traps by Remembering: Training-Free Episodic Kernel Repulsion for World-Model Planning",
+   "creators": [
+    "Yican Zhao",
+    "Bolin Yang",
+    "Ruizhe Wang",
+    "Haiyang Guo",
+    "Fuji Yang",
+    "Bingo Ling",
+    "Zelin Zang"
+   ],
+   "date": "2026-11-17",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2611.22470",
+   "url": "https://doi.org/10.48550/arxiv.2611.22470",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Efficiency",
+    "#axis/Evaluation",
+    "#include",
+    "#label/Efficiency",
+    "#label/Evaluation",
+    "#label/Navigation",
+    "#topic/V1"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@zhaoPlansAreNot2026.md",
+  "frontmatter": {
+   "zotero-key": "D6DJYJV6",
+   "citationKey": "zhaoPlansAreNot2026",
+   "title": "Plans Are Not Executions: Adapting Frozen World-Model Planners to Controller-Induced Execution Shift",
+   "creators": [
+    "Danqi Zhao",
+    "Keyu Chen",
+    "Wenchao Sun",
+    "Minglei Huang",
+    "Jianhe Zhang",
+    "Yan Zhu",
+    "Hao Cheng",
+    "Zifan Cao",
+    "Sifa Zheng"
+   ],
+   "date": "2026-10-15",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2610.22041",
+   "url": "https://doi.org/10.48550/arxiv.2610.22041",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Evaluation",
+    "#axis/Robustness",
+    "#doubt/D",
+    "#include",
+    "#label/Driving",
+    "#label/Robustness",
+    "#topic/R2"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@zhengContactGuardPreContactExecution2026.md",
+  "frontmatter": {
+   "zotero-key": "5BXGEYTS",
+   "citationKey": "zhengContactGuardPreContactExecution2026",
+   "title": "ContactGuard: Pre-Contact Execution Monitoring with Action-Conditioned Latent World Models",
+   "creators": [
+    "Gehan Zheng",
+    "Matthew Johnson‐Roberson",
+    "Weiming Zhi"
+   ],
+   "date": "2026-08-13",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2608.13438",
+   "url": "https://doi.org/10.48550/arxiv.2608.13438",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Evaluation",
+    "#doubt/B",
+    "#label/Evaluation",
+    "#label/Manipulation",
+    "#maybe",
+    "#topic/R4"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@zhengSocialWMSafetyAwareLatent2026.md",
+  "frontmatter": {
+   "zotero-key": "NDXBI7QL",
+   "citationKey": "zhengSocialWMSafetyAwareLatent2026",
+   "title": "Social-WM: Safety-Aware Latent World Models for Robot Social Navigation",
+   "creators": [
+    "Zhihao Zheng",
+    "Mooi Chuah"
+   ],
+   "date": "2026-09-30",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2609.40177",
+   "url": "https://doi.org/10.48550/arxiv.2609.40177",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Efficiency",
+    "#axis/Robustness",
+    "#label/Navigation",
+    "#label/Robustness",
+    "#maybe",
+    "#topic/R4"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@zholusRoboJEPAScalingRobotic2026.md",
+  "frontmatter": {
+   "zotero-key": "GWXMLWDE",
+   "citationKey": "zholusRoboJEPAScalingRobotic2026",
+   "title": "RoboJEPA: Scaling Robotic Latent World Models",
+   "creators": [
+    "Artem Zholus",
+    "Nicolas Beltran-Velez",
+    "Jianhao Yuan",
+    "Sarath Chandar",
+    "Tushar Nagarajan",
+    "Daniel Severo",
+    "Koustuv Sinha",
+    "Michal Drozdzal",
+    "Adriana Romero",
+    "Jeannette Bohg",
+    "Nicolas Ballas",
+    "Mahmoud Assran"
+   ],
+   "date": "2026-10-07",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2610.10515",
+   "url": "https://doi.org/10.48550/arxiv.2610.10515",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Efficiency",
+    "#axis/Evaluation",
+    "#include",
+    "#label/Evaluation",
+    "#label/Manipulation",
+    "#topic/V2"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@zhongCalibratedPredictiveSafety2026.md",
+  "frontmatter": {
+   "zotero-key": "QUHAVUGK",
+   "citationKey": "zhongCalibratedPredictiveSafety2026",
+   "title": "Calibrated Predictive Safety for Heterogeneous Robots: An Action-Conditioned JEPA Framework with Model-Based Safety Shields",
+   "creators": [
+    "Kaiming Zhong",
+    "Tianhua Liu",
+    "Yue Wang"
+   ],
+   "date": "2026-08-18",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2608.17496",
+   "url": "https://doi.org/10.48550/arxiv.2608.17496",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Efficiency",
+    "#axis/Evaluation",
+    "#axis/Robustness",
+    "#include",
+    "#label/Efficiency",
+    "#label/Manipulation",
+    "#topic/R4"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@zhouLearningCounterfactualWorld2026.md",
+  "frontmatter": {
+   "zotero-key": "YRFCZB4D",
+   "citationKey": "zhouLearningCounterfactualWorld2026",
+   "title": "Learning Counterfactual World Models for Embodied Reasoning under Partial Observability",
+   "creators": [
+    "Todd Zhou",
+    "Daniel Zhang"
+   ],
+   "date": "2026-09-05",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2609.05834",
+   "url": "https://doi.org/10.48550/arxiv.2609.05834",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Evaluation",
+    "#axis/Robustness",
+    "#label/Evaluation",
+    "#maybe",
+    "#search/v0.5",
+    "#topic/V2"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@zhuADE2EJEPAJointEmbeddingPredictive2026.md",
+  "frontmatter": {
+   "zotero-key": "7XCEJAGC",
+   "citationKey": "zhuADE2EJEPAJointEmbeddingPredictive2026",
+   "title": "AD-E2E-JEPA: A Joint-Embedding Predictive Architecture For End-to-End Autonomous Driving",
+   "creators": [
+    "Haoran Zhu",
+    "Wancong Zhang",
+    "Yann LeCun",
+    "Anna Choromanska"
+   ],
+   "date": "2026-09-28",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2609.34085",
+   "url": "https://doi.org/10.48550/arxiv.2609.34085",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Efficiency",
+    "#axis/Evaluation",
+    "#include",
+    "#label/Driving",
+    "#label/Efficiency",
+    "#label/Evaluation",
+    "#search/v0.5",
+    "#topic/E1"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@zhuManufacturingDifferentialSparsity2026.md",
+  "frontmatter": {
+   "zotero-key": "GB94ZBP8",
+   "citationKey": "zhuManufacturingDifferentialSparsity2026",
+   "title": "Manufacturing Differential Sparsity: Planner-Hardware Co-Design for Efficient World Model Planning",
+   "creators": [
+    "Wenbo Zhu",
+    "Paul Chen",
+    "Yuanhan Li",
+    "Zishen Wan",
+    "Christopher Torng"
+   ],
+   "date": "2026-11-17",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2611.22483",
+   "url": "https://doi.org/10.48550/arxiv.2611.22483",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Efficiency",
+    "#include",
+    "#label/Efficiency",
+    "#topic/E1"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@zhuUncertaintyAwareWorldModel2026.md",
+  "frontmatter": {
+   "zotero-key": "V87RUZQC",
+   "citationKey": "zhuUncertaintyAwareWorldModel2026",
+   "title": "Uncertainty-Aware World Model for Aerial Image-Goal Navigation",
+   "creators": [
+    "Deyi Zhu",
+    "Haoyu Fan",
+    "Yinan Zhu",
+    "Weichen Zhang",
+    "Shilin Ma",
+    "Xinlei Chen",
+    "Yansong Tang"
+   ],
+   "date": "2026-08-06",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2608.05597",
+   "url": "https://doi.org/10.48550/arxiv.2608.05597",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Efficiency",
+    "#axis/Robustness",
+    "#include",
+    "#label/Efficiency",
+    "#label/Navigation",
+    "#label/Robustness",
+    "#topic/R4"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@ziakasGroundingGeneratedVideos2026.md",
+  "frontmatter": {
+   "zotero-key": "CEQT4ZNH",
+   "citationKey": "ziakasGroundingGeneratedVideos2026",
+   "title": "Grounding Generated Videos in Feasible Plans via World Models",
+   "creators": [
+    "Christos Ziakas",
+    "Amir Bar",
+    "Alessandra Russo"
+   ],
+   "date": "2026-02-02",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2602.01960",
+   "url": "https://doi.org/10.48550/arxiv.2602.01960",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Robustness",
+    "#label/Manipulation",
+    "#label/Navigation",
+    "#label/Robustness",
+    "#maybe",
+    "#topic/R1"
+   ]
+  }
+ },
+ {
+  "path": "Source/Mapping Review - LWM/@zu$S$LeWMLearningWorld2026.md",
+  "frontmatter": {
+   "zotero-key": "CZKIWUFX",
+   "citationKey": "zu$S$LeWMLearningWorld2026",
+   "title": "$Σ$-LeWM: Learning World Models via S-Information for Robot Control",
+   "creators": [
+    "Xinrui Zu",
+    "Michael Przystupa",
+    "Zhao Yang",
+    "Shujian Yu",
+    "Kevin Luck"
+   ],
+   "date": "2026-11-09",
+   "year": 2026,
+   "doi": "10.48550/arxiv.2611.12732",
+   "url": "https://doi.org/10.48550/arxiv.2611.12732",
+   "publication": "arXiv",
+   "tags": [
+    "#axis/Efficiency",
+    "#include",
+    "#label/Efficiency",
+    "#topic/E3"
+   ]
+  }
+ }
+]

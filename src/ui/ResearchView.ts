@@ -23,6 +23,14 @@ export class ResearchView extends ItemView {
 	async onOpen() {
 		this.contentEl.empty();
 		this.contentEl.addClass("tagflow-research");
-		this.contentEl.createDiv({ cls: "tagflow-empty", text: "TagFlow Research: Daten werden geladen …" });
+		const msg = this.contentEl.createDiv({ cls: "tagflow-empty", text: "TagFlow Research: Daten werden geladen …" });
+		const show = () => {
+			const st = this.plugin.data.state;
+			if (st) msg.setText(`${st.corpus.papers.length} Paper geladen, ${st.corpus.withoutNote.length} ohne Notiz.`);
+		};
+		this.register(this.plugin.data.subscribe(show));
+		this.register(this.plugin.data.onFailure((p) => msg.setText(p.join("\n"))));
+		await this.plugin.data.ensureLoaded();
+		show();
 	}
 }
