@@ -1,0 +1,2 @@
+# build_citations.py uses only the Python standard library (Python >= 3.9).
+# Nothing to install; this file exists so tooling and readers know that.
