@@ -1,8 +1,9 @@
 import ForceGraph from "force-graph";
+import { forceCollide, forceX, forceY } from "d3-force";
 import type { EventRef } from "obsidian";
 import { Bubble, bubbleGroups, convexHull } from "../analysis/hulls";
-import { clusterProfile, findBridges, knnEdges, labelPropagation, normalizeProfile } from "../analysis/similarity";
-import { FIELDS, OTHER, isInformative } from "../data/fields";
+import { clusterProfile, findBridges, knnEdges, labelPropagation, normalizeProfile, sharedValues } from "../analysis/similarity";
+import { FIELDS, FIELD_BY_ID, OTHER, isInformative } from "../data/fields";
 import { PLANNED_KEY, orderedValues } from "../data/store";
 import type { Paper } from "../types";
 import { ViewContext, checkbox, fieldLabel, labelled, select, slider } from "./common";
@@ -70,6 +71,15 @@ export class GraphTab implements Tab {
 	private bubbleMax = 10;
 	private bubbles: Bubble[] = [];
 	private legendOpen = true;
+	/** Layout grouping: free (similarity only) or pulled towards group centres. */
+	private arrange: "free" | "topic" | "axis" | "cluster" = "topic";
+	/** Edges: all, or only those of the focused paper. */
+	private edgeMode: "all" | "focus" = "all";
+	private adj = new Map<string, Map<string, GLink>>();
+	private hoverLink: GLink | null = null;
+	private cardEl!: HTMLElement;
+	private cardFor = "";
+	private groupCentres = new Map<string, { x: number; y: number }>();
 	private k: number;
 	private minSim: number;
 
@@ -130,6 +140,7 @@ export class GraphTab implements Tab {
 		const stage = this.el.createDiv({ cls: "tf-graph-stage" });
 		this.canvasEl = stage.createDiv({ cls: "tf-graph-canvas" });
 		this.legendEl = stage.createDiv({ cls: "tf-legend" });
+		this.cardEl = stage.createDiv({ cls: "tf-hovercard" });
 		this.renderToolbar();
 		this.initGraph();
 		this.built = true;
@@ -171,6 +182,33 @@ export class GraphTab implements Tab {
 				this.rebuild();
 			}).disabled = !hasCites;
 		}
+		select(
+			labelled(bar, "Anordnung"),
+			[
+				{ value: "free", label: "frei (nur Ähnlichkeit)" },
+				{ value: "topic", label: "nach Thema" },
+				{ value: "axis", label: "nach Achse (E/R/V)" },
+				{ value: "cluster", label: "nach Cluster" },
+			],
+			this.arrange,
+			(v) => {
+				this.arrange = v as "free" | "topic" | "axis" | "cluster";
+				this.applyLayoutForces();
+				this.graph?.d3ReheatSimulation();
+			}
+		);
+		select(
+			labelled(bar, "Kanten"),
+			[
+				{ value: "all", label: "alle" },
+				{ value: "focus", label: "nur im Fokus" },
+			],
+			this.edgeMode,
+			(v) => {
+				this.edgeMode = v as "all" | "focus";
+				this.repaint();
+			}
+		);
 		select(
 			labelled(bar, "Farbe"),
 			[
@@ -272,17 +310,34 @@ export class GraphTab implements Tab {
 			.d3VelocityDecay(0.3)
 			.onNodeHover((n) => {
 				this.hover = n;
-				this.canvasEl.style.cursor = n ? "pointer" : "";
+				this.canvasEl.style.cursor = n || this.hoverLink ? "pointer" : "";
+				this.repaint();
+			})
+			.linkHoverPrecision(5)
+			.onLinkHover((l) => {
+				this.hoverLink = l;
+				this.repaint();
 			})
 			.onNodeClick((n, ev) => this.onClick(n, ev))
 			.onBackgroundClick(() => this.ctx.store.select(null))
-			.onRenderFramePre((c, s) => this.drawBubbles(c, s));
+			.onRenderFramePre((c, s) => {
+				this.drawBubbles(c, s);
+				this.drawGroupLabels(c, s);
+			});
 		g.d3Force("charge")?.strength(-45);
+		g.d3Force("collide", forceCollide<GNode>((n) => this.radius(n) + 2.5).strength(0.7));
 		let lastHover: GNode | null = null;
 		this.canvasEl.addEventListener("mousemove", (ev) => {
 			const n = this.hover;
-			if (n && n !== lastHover && n.paper) this.ctx.hoverNote(ev, this.canvasEl, n.paper);
+			if (n && n !== lastHover && n.paper && (ev.ctrlKey || ev.metaKey)) this.ctx.hoverNote(ev, this.canvasEl, n.paper);
 			lastHover = n;
+			this.updateCard(ev);
+		});
+		this.canvasEl.addEventListener("mouseleave", () => {
+			this.hover = null;
+			this.hoverLink = null;
+			this.updateCard(null);
+			this.repaint();
 		});
 		this.resize = new ResizeObserver(() => this.fitSize());
 		this.resize.observe(this.canvasEl);
@@ -394,6 +449,15 @@ export class GraphTab implements Tab {
 		}
 		this.nodes = nodes;
 		this.links = links;
+		this.adj = new Map();
+		for (const l of links) {
+			const a = endId(l.source);
+			const b = endId(l.target);
+			if (!this.adj.has(a)) this.adj.set(a, new Map());
+			if (!this.adj.has(b)) this.adj.set(b, new Map());
+			(this.adj.get(a) as Map<string, GLink>).set(b, l);
+			(this.adj.get(b) as Map<string, GLink>).set(a, l);
+		}
 
 		const linkForce = this.graph.d3Force("link");
 		if (linkForce) {
@@ -401,6 +465,7 @@ export class GraphTab implements Tab {
 				.distance((l: GLink) => (l.kind === "sim" ? 25 + 50 * (1 - l.sim) : l.kind === "member" ? 40 : 60))
 				.strength((l: GLink) => (l.kind === "sim" ? 0.2 + l.sim : l.kind === "member" ? 0.15 : this.mode === "cite" ? 0.2 : 0));
 		}
+		this.applyLayoutForces();
 		this.graph.graphData({ nodes: [...nodes.values()], links });
 		this.ctx.clusters = this.mode === "sim" ? this.clusterInfo(papers) : null;
 		this.updateBubbles(false);
@@ -463,10 +528,216 @@ export class GraphTab implements Tab {
 		return pal.topic[p.topicCode] ?? pal.faint;
 	}
 
+	/** The paper in focus: hovered node, else the selected paper. */
+	private focusId(): string | null {
+		if (this.hover) return this.hover.id;
+		const sel = this.ctx.store.selected;
+		return sel && this.nodes.has(sel) ? sel : null;
+	}
+
+	private inFocus(id: string): boolean {
+		const f = this.focusId();
+		if (!f) return true;
+		if (this.hoverLink && !this.hover) return id === endId(this.hoverLink.source) || id === endId(this.hoverLink.target);
+		return id === f || (this.adj.get(f)?.has(id) ?? false);
+	}
+
 	private visibleState(n: GNode): number {
-		if (n.kind === "planned") return 1;
-		if (n.kind === "value") return 1;
-		return this.inFilter.has(n.id) ? 1 : 0.13;
+		const base = n.kind !== "paper" ? 1 : this.inFilter.has(n.id) ? 1 : 0.13;
+		const f = this.focusId() ?? (this.hoverLink ? "link" : null);
+		if (f && !this.inFocus(n.id)) return Math.min(base, 0.1);
+		return base;
+	}
+
+	/* ---------- layout forces ---------- */
+
+	private groupOf(n: GNode): string | null {
+		if (n.kind === "planned") return this.arrange === "topic" ? "E1" : this.arrange === "axis" ? "E" : null;
+		const p = n.paper;
+		if (!p) return null;
+		if (this.arrange === "topic") return p.topicCode || null;
+		if (this.arrange === "axis") return p.axisFamily || null;
+		if (this.arrange === "cluster") {
+			const c = this.clusterOf.get(p.key);
+			return c === undefined ? null : `C${c + 1}`;
+		}
+		return null;
+	}
+
+	/** Pull papers towards a centre per group (on a circle); free layout removes the pull. */
+	private applyLayoutForces() {
+		const g = this.graph;
+		if (!g) return;
+		this.groupCentres = new Map();
+		if (this.arrange === "free" || this.mode === "bipartite") {
+			g.d3Force("gx", null);
+			g.d3Force("gy", null);
+			return;
+		}
+		const counts = new Map<string, number>();
+		for (const n of this.nodes.values()) {
+			const k = this.groupOf(n);
+			if (k) counts.set(k, (counts.get(k) ?? 0) + 1);
+		}
+		const keys = [...counts.keys()].sort();
+		const total = [...counts.values()].reduce((a, b) => a + b, 0);
+		const radius = 30 + 9 * Math.sqrt(total) * Math.sqrt(keys.length);
+		keys.forEach((k, i) => {
+			const a = (2 * Math.PI * i) / keys.length - Math.PI / 2;
+			this.groupCentres.set(k, { x: radius * Math.cos(a), y: radius * Math.sin(a) });
+		});
+		const centre = (n: GNode) => this.groupCentres.get(this.groupOf(n) ?? "");
+		const strength = (n: GNode) => (centre(n) ? 0.09 : 0.02);
+		g.d3Force("gx", forceX<GNode>((n) => centre(n)?.x ?? 0).strength(strength));
+		g.d3Force("gy", forceY<GNode>((n) => centre(n)?.y ?? 0).strength(strength));
+	}
+
+	/** Group names at the centroid of their members (when no bubbles of the same grouping are shown). */
+	private drawGroupLabels(c: CanvasRenderingContext2D, scale: number) {
+		if (this.groupCentres.size === 0) return;
+		if (this.bubbleField && ["topic", "cluster"].includes(this.bubbleField) && this.bubbleField === this.arrange) return;
+		const pal = this.pal();
+		const acc = new Map<string, { x: number; y: number; n: number; minY: number }>();
+		for (const n of this.nodes.values()) {
+			const k = this.groupOf(n);
+			if (!k || n.x === undefined || n.y === undefined || !this.inFilter.has(n.id)) continue;
+			const a = acc.get(k) ?? { x: 0, y: 0, n: 0, minY: Infinity };
+			a.x += n.x;
+			a.y += n.y;
+			a.n++;
+			a.minY = Math.min(a.minY, n.y);
+			acc.set(k, a);
+		}
+		const state = this.ctx.data();
+		const name = (k: string) => {
+			if (this.arrange === "topic") return state.corpus.order.topic?.find((t) => t.startsWith(k + " ")) ?? k;
+			if (this.arrange === "axis") return { E: "E Effizienz", R: "R Robustheit", V: "V Evaluation" }[k] ?? k;
+			const info = this.ctx.clusters;
+			const c = Number(k.slice(1)) - 1;
+			const top = info?.profile(c).slice(0, 2).map((f) => this.ctx.label(f.field, f.value)).join(", ");
+			return `${k}${top ? ": " + top : ""}`;
+		};
+		c.save();
+		c.textAlign = "center";
+		c.textBaseline = "bottom";
+		const fs = Math.max(12 / scale, 4);
+		c.font = `700 ${fs}px ${pal.font}`;
+		for (const [k, a] of acc) {
+			const color = this.arrange === "topic" ? pal.topic[k] ?? pal.text : this.arrange === "cluster" ? pal.cluster[(Number(k.slice(1)) - 1) % pal.cluster.length] : pal.text;
+			const text = `${name(k)} (${a.n})`;
+			c.globalAlpha = this.focusId() ? 0.25 : 0.9;
+			c.lineWidth = 3 / scale;
+			c.strokeStyle = pal.background;
+			c.strokeText(text, a.x / a.n, a.minY - 10);
+			c.fillStyle = color;
+			c.fillText(text, a.x / a.n, a.minY - 10);
+		}
+		c.restore();
+	}
+
+	/* ---------- hover card ---------- */
+
+	private shared(a: string, b: string): string {
+		const sim = this.ctx.similarity();
+		const i = sim.matrix.index.get(a);
+		const j = sim.matrix.index.get(b);
+		if (i === undefined || j === undefined) return "";
+		return sharedValues(sim.matrix.items[i], sim.matrix.items[j], sim.fields)
+			.map((s) => `${FIELD_BY_ID.get(s.field)?.short ?? s.field} ${s.values.map((v) => this.ctx.label(s.field, v)).join(", ")}`)
+			.join(" · ");
+	}
+
+	private nodeName(id: string): string {
+		const n = this.nodes.get(id);
+		return n?.label ?? id;
+	}
+
+	private updateCard(ev: MouseEvent | null) {
+		const card = this.cardEl;
+		const n = this.hover;
+		const l = n ? null : this.hoverLink;
+		if (!ev || (!n && !l)) {
+			card.removeClass("is-visible");
+			this.cardFor = "";
+			return;
+		}
+		const id = n ? `n:${n.id}` : `l:${endId((l as GLink).source)}>${endId((l as GLink).target)}`;
+		if (id !== this.cardFor) {
+			this.cardFor = id;
+			card.empty();
+			if (n) this.fillNodeCard(card, n);
+			else this.fillLinkCard(card, l as GLink);
+		}
+		card.addClass("is-visible");
+		const stage = this.canvasEl.getBoundingClientRect();
+		let x = ev.clientX - stage.left + 16;
+		let y = ev.clientY - stage.top + 16;
+		const w = card.offsetWidth || 320;
+		const h = card.offsetHeight || 200;
+		if (x + w > stage.width) x = Math.max(4, ev.clientX - stage.left - w - 16);
+		if (y + h > stage.height) y = Math.max(4, stage.height - h - 4);
+		card.style.left = `${x}px`;
+		card.style.top = `${y}px`;
+	}
+
+	private fillNodeCard(card: HTMLElement, n: GNode) {
+		const state = this.ctx.data();
+		if (n.kind === "value" && n.field && n.value !== undefined) {
+			card.createDiv({ cls: "tf-hc-title", text: `${fieldLabel(n.field)}: ${n.label}` });
+			card.createDiv({ cls: "tf-muted", text: `${n.count} Paper · Klick: als Auswahl` });
+			const field = n.field;
+			const value = n.value;
+			const ps = state.corpus.papers.filter((p) => p.values[field]?.includes(value)).slice(0, 8);
+			const ul = card.createEl("ul");
+			for (const p of ps) ul.createEl("li", { text: `${p.shortName} (${p.topicCode})` });
+			return;
+		}
+		const p = n.paper;
+		card.createDiv({ cls: "tf-hc-title", text: p ? p.shortName : n.label });
+		if (p) {
+			card.createDiv({ cls: "tf-muted tf-small", text: `${p.key} · ${p.year ?? "o. J."} · ${p.topic}` });
+			if (p.keyFinding) card.createDiv({ cls: "tf-hc-finding", text: p.keyFinding.length > 220 ? p.keyFinding.slice(0, 218) + " …" : p.keyFinding });
+			const b = this.bridges.get(p.key);
+			if (b !== undefined && this.mode === "sim") card.createDiv({ cls: "tf-small", text: `◆ Brücke: ${Math.round(b * 100)} % der Nachbarn aus anderen Themen` });
+		}
+		const nb = [...(this.adj.get(n.id)?.entries() ?? [])]
+			.filter(([, l]) => l.kind !== "member")
+			.sort((a, b) => b[1].sim - a[1].sim)
+			.slice(0, 6);
+		if (nb.length) {
+			card.createDiv({ cls: "tf-hc-sub", text: this.mode === "cite" ? "Zitate" : "Verbunden mit" });
+			const ul = card.createEl("ul");
+			for (const [other, l] of nb) {
+				const li = ul.createEl("li");
+				if (l.kind === "cite") {
+					li.createSpan({ text: `${endId(l.source) === n.id ? "zitiert" : "zitiert von"} ${this.nodeName(other)}` });
+					continue;
+				}
+				li.createSpan({ cls: "tf-hc-name", text: `${this.nodeName(other)} ` });
+				li.createSpan({ cls: "tf-muted", text: l.sim.toFixed(2) });
+				const sh = this.shared(n.id, other);
+				if (sh) li.createDiv({ cls: "tf-hc-shared", text: sh });
+			}
+		}
+		card.createDiv({ cls: "tf-muted tf-small", text: "Klick: Fokus + Detail · Doppelklick: Notiz · Strg-Hover: Vorschau" });
+	}
+
+	private fillLinkCard(card: HTMLElement, l: GLink) {
+		const a = endId(l.source);
+		const b = endId(l.target);
+		if (l.kind === "cite") {
+			card.createDiv({ cls: "tf-hc-title", text: `${this.nodeName(a)} zitiert ${this.nodeName(b)}` });
+			return;
+		}
+		if (l.kind === "member") {
+			card.createDiv({ cls: "tf-hc-title", text: `${this.nodeName(a)} → ${this.nodeName(b)}` });
+			return;
+		}
+		card.createDiv({ cls: "tf-hc-title", text: `${this.nodeName(a)} ↔ ${this.nodeName(b)}` });
+		card.createDiv({ cls: "tf-muted", text: `Ähnlichkeit ${l.sim.toFixed(2)}` });
+		const sh = this.shared(a, b);
+		card.createDiv({ cls: "tf-hc-sub", text: "Gemeinsam" });
+		card.createDiv({ cls: "tf-hc-shared", text: sh || "–" });
 	}
 
 	private drawNode(n: GNode, c: CanvasRenderingContext2D, scale: number) {
@@ -511,7 +782,7 @@ export class GraphTab implements Tab {
 			c.arc(x, y, r + 3 / scale + 1, 0, 2 * Math.PI);
 			c.stroke();
 		}
-		const labelAlways = n.kind !== "paper" || selected || hovered;
+		const labelAlways = n.kind !== "paper" || selected || hovered || (this.focusId() !== null && this.inFocus(n.id));
 		if (labelAlways || scale >= this.ctx.plugin.settings.labelZoom) {
 			const fs = Math.max(10 / scale, n.kind === "paper" ? 2.5 : 3.5);
 			c.font = `${n.kind === "paper" ? "" : "600 "}${fs}px ${pal.font}`;
@@ -610,6 +881,22 @@ export class GraphTab implements Tab {
 		if (s.x === undefined || t.x === undefined || s.y === undefined || t.y === undefined) return;
 		const pal = this.pal();
 		const vis = Math.min(this.visibleState(s), this.visibleState(t));
+		const focus = this.focusId();
+		const incident = !!focus && (s.id === focus || t.id === focus);
+		const hovered = this.hoverLink === l;
+		if (this.edgeMode === "focus" && !incident && !hovered && l.kind !== "member") return;
+		if ((focus || this.hoverLink) && !incident && !hovered) {
+			c.save();
+			c.globalAlpha = 0.04;
+			c.strokeStyle = pal.edge;
+			c.lineWidth = 0.5 / scale;
+			c.beginPath();
+			c.moveTo(s.x, s.y);
+			c.lineTo(t.x, t.y);
+			c.stroke();
+			c.restore();
+			return;
+		}
 		c.save();
 		if (l.kind === "cite") {
 			c.globalAlpha = vis < 1 ? 0.12 : 0.85;
@@ -621,9 +908,10 @@ export class GraphTab implements Tab {
 			c.strokeStyle = pal.edge;
 			c.lineWidth = 0.6 / scale;
 		} else {
-			c.globalAlpha = (vis < 1 ? 0.08 : 0.2) + (vis < 1 ? 0 : 0.6 * l.sim);
-			c.strokeStyle = s.kind === "planned" || t.kind === "planned" ? pal.planned : pal.edge;
-			c.lineWidth = (0.3 + 2.2 * l.sim * l.sim) / Math.sqrt(scale);
+			const strong = incident || hovered;
+			c.globalAlpha = strong ? 0.9 : (vis < 1 ? 0.08 : 0.2) + (vis < 1 ? 0 : 0.6 * l.sim);
+			c.strokeStyle = s.kind === "planned" || t.kind === "planned" ? pal.planned : strong ? pal.outline : pal.edge;
+			c.lineWidth = ((strong ? 0.8 : 0.3) + 2.2 * l.sim * l.sim) / Math.sqrt(scale);
 		}
 		c.beginPath();
 		c.moveTo(s.x, s.y);

@@ -1040,3 +1040,52 @@
 	font-size: var(--font-ui-smaller);
 	padding-left: var(--size-4-2);
 }
+
+/* ---------- graph hover card ---------- */
+.tagflow-research .tf-hovercard {
+	position: absolute;
+	z-index: 5;
+	display: none;
+	pointer-events: none;
+	max-width: 340px;
+	background: var(--background-primary);
+	border: 1px solid var(--background-modifier-border);
+	border-radius: var(--radius-m);
+	box-shadow: var(--shadow-s);
+	padding: var(--size-4-2) var(--size-4-3);
+	font-size: var(--font-ui-smaller);
+	line-height: 1.4;
+}
+
+.tagflow-research .tf-hovercard.is-visible {
+	display: block;
+}
+
+.tagflow-research .tf-hc-title {
+	font-weight: var(--font-bold);
+	font-size: var(--font-ui-small);
+}
+
+.tagflow-research .tf-hc-finding {
+	margin: var(--size-4-1) 0;
+}
+
+.tagflow-research .tf-hc-sub {
+	margin-top: var(--size-4-1);
+	font-weight: var(--font-semibold);
+	color: var(--text-muted);
+}
+
+.tagflow-research .tf-hovercard ul {
+	margin: 2px 0;
+	padding-left: var(--size-4-4);
+}
+
+.tagflow-research .tf-hc-name {
+	font-weight: var(--font-semibold);
+}
+
+.tagflow-research .tf-hc-shared {
+	color: var(--text-muted);
+	font-size: var(--font-ui-smallest);
+}

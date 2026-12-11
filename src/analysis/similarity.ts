@@ -235,3 +235,13 @@ export function clusterProfile(members: Paper[], all: Paper[], fields: string[],
 	out.sort((a, b) => b.share * Math.log2(1 + b.lift) - a.share * Math.log2(1 + a.lift));
 	return out.slice(0, limit);
 }
+
+/** Values two items share per weighted field (what makes them similar). */
+export function sharedValues(a: SimItem, b: SimItem, fields: WeightedField[]): { field: string; values: string[] }[] {
+	const out: { field: string; values: string[] }[] = [];
+	for (const { field } of fields) {
+		const vals = [...(a.sets[field] ?? [])].filter((v) => b.sets[field]?.has(v));
+		if (vals.length) out.push({ field, values: vals });
+	}
+	return out;
+}

@@ -144,6 +144,18 @@ describe("UI smoke test (jsdom)", () => {
 		expect(root().querySelector(".tf-legend")?.textContent).toContain("Bubbles: Thema");
 	});
 
+	it("Hover-Karte zeigt Nachbarn und Gemeinsamkeiten", async () => {
+		const FG = (await import("./mocks/force-graph")).default as unknown as { last: { props: Record<string, (...a: unknown[]) => void>; graphData: () => { nodes: { id: string }[] } } };
+		const node = FG.last.graphData().nodes.find((n) => n.id === "KRDETJVJ");
+		FG.last.props.onNodeHover(node, null);
+		root().querySelector(".tf-graph-canvas")?.dispatchEvent(new MouseEvent("mousemove", { bubbles: true, clientX: 50, clientY: 50 }));
+		const card = root().querySelector(".tf-hovercard") as HTMLElement;
+		expect(card.classList.contains("is-visible")).toBe(true);
+		expect(card.textContent).toContain("Verbunden mit");
+		expect(card.textContent).toMatch(/D4 PTQ/);
+		FG.last.props.onNodeHover(null, null);
+	});
+
 	it("Detail eines Papers mit Cluster", () => {
 		view.store.select("ZD8V43VJ");
 		const right = root().querySelector(".tf-right") as HTMLElement;
