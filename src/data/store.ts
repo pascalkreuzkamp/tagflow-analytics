@@ -2,6 +2,15 @@ import type { FacetState, FilterState, Paper, Scope } from "../types";
 
 /* ---------- pure filter functions ---------- */
 
+/** Groups combine with AND by default (e.g. weight compression AND edge hardware), all other facets with OR. */
+export function defaultMode(field: string): "any" | "all" {
+	return field === "group" ? "all" : "any";
+}
+
+export function modeOf(f: FilterState, field: string): "any" | "all" {
+	return f.modes[field] ?? defaultMode(field);
+}
+
 export function emptyFilter(): FilterState {
 	return { facets: {}, modes: {}, search: "" };
 }
@@ -44,7 +53,7 @@ export function filterPapers(papers: Paper[], f: FilterState, scope: Scope | nul
 	return papers.filter((p) => {
 		if (scopeSet && !scopeSet.has(p.key)) return false;
 		for (const [field, state] of facets) {
-			if (!matchesFacet(p, field, state, f.modes[field] ?? "any")) return false;
+			if (!matchesFacet(p, field, state, modeOf(f, field))) return false;
 		}
 		return tokens.length === 0 || matchesSearch(p, tokens);
 	});
@@ -58,7 +67,7 @@ export function facetCounts(papers: Paper[], f: FilterState, scope: Scope | null
 	const base = filterPapers(papers, f, scope, field);
 	const counts = new Map<string, number>();
 	const own = f.facets[field] ?? {};
-	const mode = f.modes[field] ?? "any";
+	const mode = modeOf(f, field);
 	// In AND mode the other included values of the same facet still restrict.
 	const pool = mode === "all" ? base.filter((p) => matchesFacet(p, field, own, "all")) : base;
 	for (const p of pool) {

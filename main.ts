@@ -14,6 +14,8 @@ export default class TagFlowPlugin extends Plugin {
 		// Data is loaded lazily when the view opens.
 		this.data = new DataService(this);
 		this.registerView(VIEW_TYPE_RESEARCH, (leaf) => new ResearchView(leaf, this));
+		// Page preview of paper notes when hovering papers (with the modifier key).
+		this.registerHoverLinkSource(VIEW_TYPE_RESEARCH, { display: "TagFlow Research", defaultMod: true });
 		this.addRibbonIcon("git-merge", "TagFlow Research öffnen", () => this.activateView());
 		// Stable command id from 1.x, kept on purpose.
 		this.addCommand({

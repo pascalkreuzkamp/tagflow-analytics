@@ -1,0 +1,177 @@
+// @vitest-environment jsdom
+import { beforeAll, describe, expect, it } from "vitest";
+import { installDomHelpers, notices } from "./mocks/obsidian";
+import { DataService } from "../src/DataService";
+import { DEFAULT_SETTINGS } from "../src/settings";
+import { ResearchView } from "../src/ui/ResearchView";
+import { readFixture } from "./helpers";
+
+const EXTRACTION = DEFAULT_SETTINGS.extractionPath;
+const CONFIG = EXTRACTION.replace("extraction_all.json", "tagflow-config.json");
+
+function makeApp(files: Map<string, string>) {
+	const notes = JSON.parse(readFixture("notes.json")) as { path: string; frontmatter: Record<string, unknown> }[];
+	const fm = new Map(notes.map((n) => [n.path, n.frontmatter]));
+	const writes: string[] = [];
+	const app = {
+		vault: {
+			adapter: {
+				exists: async (p: string) => files.has(p),
+				read: async (p: string) => files.get(p) as string,
+				write: async (p: string, t: string) => {
+					writes.push(p);
+					files.set(p, t);
+				},
+			},
+			getMarkdownFiles: () => notes.map((n) => ({ path: n.path })),
+			on: () => ({}),
+		},
+		metadataCache: { getFileCache: (f: { path: string }) => ({ frontmatter: fm.get(f.path) }), on: () => ({}) },
+		workspace: {
+			on: () => ({}),
+			offref: () => undefined,
+			trigger: () => undefined,
+			openLinkText: async () => undefined,
+			requestSaveLayout: () => undefined,
+		},
+	};
+	return { app, writes };
+}
+
+describe("UI smoke test (jsdom)", () => {
+	const files = new Map<string, string>([[EXTRACTION, readFixture("extraction_all.json")]]);
+	const { app, writes } = makeApp(files);
+	const plugin = { app, settings: { ...DEFAULT_SETTINGS }, registerEvent: () => undefined } as unknown as ConstructorParameters<typeof DataService>[0];
+	(plugin as unknown as { data: DataService }).data = new DataService(plugin);
+	let view: ResearchView;
+	const errors: unknown[] = [];
+
+	beforeAll(async () => {
+		installDomHelpers();
+		window.addEventListener("error", (e) => errors.push(e.error));
+		(globalThis as unknown as { ResizeObserver: unknown }).ResizeObserver = class {
+			observe() {}
+			disconnect() {}
+		};
+		(navigator as unknown as { clipboard: unknown }).clipboard = { writeText: async () => undefined };
+		view = new ResearchView({ app } as never, plugin as never);
+		await view.onOpen();
+	});
+
+	const root = () => view.contentEl;
+	const text = () => root().textContent ?? "";
+	const click = (el: Element | null | undefined) => {
+		expect(el, "element to click").toBeTruthy();
+		(el as HTMLElement).dispatchEvent(new MouseEvent("click", { bubbles: true }));
+	};
+
+	it("lädt Daten und legt die Konfiguration an", () => {
+		expect(view.data().corpus.papers).toHaveLength(226);
+		expect(files.has(CONFIG)).toBe(true);
+		expect(writes).toEqual([CONFIG]);
+		expect(text()).toContain("226 von 226");
+		expect(view.data().problems.filter((p) => p.startsWith("Konfiguration"))).toEqual([]);
+	});
+
+	it("Lücken-Karten zeigen RG2 = 0 und Kontext 6", () => {
+		const cards = [...root().querySelectorAll(".tf-gap-card")];
+		expect(cards.length).toBe(10);
+		const rg2 = cards.find((c) => c.textContent?.includes("RG2")) as HTMLElement;
+		const nums = [...rg2.querySelectorAll(".tf-gap-big")].map((e) => e.textContent);
+		expect(nums).toEqual(["0", "6"]);
+		expect(rg2.querySelector(".tf-gap-status")?.textContent).toBe("offen");
+	});
+
+	it("Facette: muss / darf nicht, Zähler", () => {
+		const facet = [...root().querySelectorAll(".tf-facet")].find((f) => f.textContent?.startsWith("Gruppen")) as HTMLElement;
+		const value = [...facet.querySelectorAll(".tf-facet-value")].find((v) => v.textContent?.includes("Edge-Hardware")) as HTMLElement;
+		expect(value.querySelector(".tf-facet-count")?.textContent).toBe("10");
+		click(value);
+		expect(view.filtered()).toHaveLength(10);
+		expect(text()).toContain("10 von 226");
+		const facet2 = [...root().querySelectorAll(".tf-facet")].find((f) => f.textContent?.startsWith("Gruppen")) as HTMLElement;
+		const wc = [...facet2.querySelectorAll(".tf-facet-value")].find((v) => v.textContent?.includes("Gewichtskompression")) as HTMLElement;
+		expect(wc.querySelector(".tf-facet-count")?.textContent).toBe("4");
+		const v2 = [...facet2.querySelectorAll(".tf-facet-value")].find((v) => v.textContent?.includes("Edge-Hardware")) as HTMLElement;
+		click(v2); // → darf nicht
+		expect(view.filtered()).toHaveLength(216);
+		view.store.reset();
+		expect(view.filtered()).toHaveLength(226);
+	});
+
+	it("Matrix: Tabelle 3.2, Zellklick, Export", async () => {
+		click(root().querySelector('.tf-tab[data-tab="matrix"]'));
+		const rows = [...root().querySelectorAll(".tf-matrix tbody tr")];
+		expect(rows).toHaveLength(11);
+		const e1 = [...rows[0].querySelectorAll("td")].map((c) => c.textContent);
+		expect(e1).toEqual(["16", "11", "14", "5", "5", "2", "3", "10", "8", "2", "5"]);
+		expect(root().querySelectorAll(".tf-cell.is-gap").length).toBeGreaterThan(5);
+		click(rows[0].querySelectorAll(".tf-cell")[3]); // E1 × Edge
+		expect(view.store.scope?.keys).toHaveLength(5);
+		expect(view.filtered()).toHaveLength(5);
+		view.store.setScope(null);
+		const exportBtn = [...root().querySelectorAll("button")].find((b) => b.textContent === "CSV speichern");
+		click(exportBtn);
+		await new Promise((r) => setTimeout(r, 10));
+		expect(writes.some((w) => w.endsWith(".csv"))).toBe(true);
+	});
+
+	it("Lücke → In Matrix zeigen", () => {
+		click(root().querySelector('.tf-tab[data-tab="gaps"]'));
+		const rg6 = [...root().querySelectorAll(".tf-gap-card")].find((c) => c.textContent?.includes("RG6")) as HTMLElement;
+		click([...rg6.querySelectorAll("button")].find((b) => b.textContent === "In Matrix zeigen"));
+		expect(root().querySelector(".tf-tab.is-active")?.textContent).toBe("Matrix");
+		expect(root().querySelector(".tf-matrix .tf-corner")?.textContent).toContain("D4");
+	});
+
+	it("Graph: alle Modi rendern", () => {
+		click(root().querySelector('.tf-tab[data-tab="graph"]'));
+		expect(root().querySelector(".tf-legend")?.textContent).toContain("Farbe = Thema");
+		const sel = (label: string) =>
+			[...root().querySelectorAll(".tf-pane-graph .tf-field")].find((f) => f.textContent?.startsWith(label))?.querySelector("select") as HTMLSelectElement;
+		const set = (label: string, value: string) => {
+			const s = sel(label);
+			s.value = value;
+			s.dispatchEvent(new Event("change"));
+		};
+		set("Modus", "cite");
+		expect(root().querySelector(".tf-legend")?.textContent).toContain("Keine Zitatdaten");
+		for (const [label, value] of [["Modus", "bipartite"], ["Modus", "sim"], ["Farbe", "cluster"], ["Umriss", "weight_compression"], ["Außerhalb Filter", "remove"], ["Größe", "degree"]]) {
+			set(label, value);
+		}
+		expect(view.clusters).not.toBeNull();
+		expect(root().querySelector(".tf-legend")?.textContent).toContain("Farbe = Cluster");
+	});
+
+	it("Detail eines Papers mit Cluster", () => {
+		view.store.select("ZD8V43VJ");
+		const right = root().querySelector(".tf-right") as HTMLElement;
+		expect(right.textContent).toContain("What Must Quantization Preserve");
+		expect(right.textContent).toContain("Kernaussage");
+		expect(right.textContent).toContain("Cluster");
+		view.store.select(null);
+	});
+
+	it("Nachbarn: Vergleichstabelle und Lückenpaare", () => {
+		click(root().querySelector('.tf-tab[data-tab="neighbors"]'));
+		const rows = [...root().querySelectorAll(".tf-nb-row")].map((r) => (r as HTMLElement).dataset.key);
+		expect(rows).toHaveLength(15);
+		for (const k of ["ZD8V43VJ", "KRDETJVJ", "TSGKNPA2", "DQ3CMD8R"]) expect(rows).toContain(k);
+		expect(text()).toContain("Was kein Nachbar abdeckt");
+		expect(root().querySelectorAll(".tf-uncovered li").length).toBeGreaterThan(0);
+		view.store.setReference("KRDETJVJ");
+		expect(text()).toContain("nächste Arbeiten zu WM-Quant");
+	});
+
+	it("Zeit", () => {
+		click(root().querySelector('.tf-tab[data-tab="time"]'));
+		expect(root().querySelectorAll(".tf-chart rect").length).toBeGreaterThan(10);
+		expect(text()).toContain("Dynamik");
+	});
+
+	it("schreibt nie in die Extraktion", () => {
+		expect(writes).not.toContain(EXTRACTION);
+		expect(errors).toEqual([]);
+		expect(notices.some((n) => n.includes("Konfiguration angelegt"))).toBe(true);
+	});
+});

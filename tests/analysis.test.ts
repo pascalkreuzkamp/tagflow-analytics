@@ -1,0 +1,156 @@
+import { describe, expect, it } from "vitest";
+import { evaluateGaps } from "../src/analysis/gaps";
+import { arrange, cellClass, crossTab } from "../src/analysis/matrix";
+import { coverage, profileValues, uncoveredCombinations } from "../src/analysis/cooccurrence";
+import {
+	SimilarityMatrix, clusterProfile, findBridges, knnEdges, labelPropagation, normalizeProfile,
+	paperItem, profileItem, resolveWeights,
+} from "../src/analysis/similarity";
+import { timeline } from "../src/analysis/timeline";
+import { DEFAULT_MATRIX_PRESETS, defaultConfig } from "../src/data/config";
+import { resolveField } from "../src/data/fields";
+import { orderedValues } from "../src/data/store";
+import { matrixToMarkdown } from "../src/export";
+import { loadCorpus, parseMarkdownTable, readFixture } from "./helpers";
+
+const corpus = loadCorpus();
+const config = defaultConfig();
+
+function presetMatrix(id: string) {
+	const p = DEFAULT_MATRIX_PRESETS.find((x) => x.id === id);
+	if (!p) throw new Error(id);
+	const rf = resolveField(p.rows.field) as string;
+	const cf = resolveField(p.cols.field) as string;
+	const rows = p.rows.values ?? orderedValues(corpus.papers, rf, corpus.order[rf]);
+	const cols = p.cols.values ?? orderedValues(corpus.papers, cf, corpus.order[cf]);
+	return crossTab(corpus.papers, rf, cf, rows, cols);
+}
+
+describe("Matrix-Presets reproduzieren das Mapping Review", () => {
+	it("Tabelle 3.2 Thema × Merkmale, jede Zelle", () => {
+		const m = presetMatrix("topic_x_features");
+		const t = parseMarkdownTable(readFixture("table-3.2.md"));
+		const body = t.rows.filter((r) => r[0] !== "Total");
+		expect(m.rows).toHaveLength(body.length);
+		body.forEach((r, i) => {
+			expect(m.rows[i].slice(0, 2)).toBe(r[0].slice(0, 2));
+			expect([m.rowTotals[i], ...m.counts[i]]).toEqual(r.slice(1).map(Number));
+		});
+		const total = t.rows.find((r) => r[0] === "Total") as string[];
+		expect([m.total, ...m.colTotals]).toEqual(total.slice(1).map(Number));
+	});
+	it("Tabelle 3.3 D4 × Lückenmerkmale, jede Zelle", () => {
+		const m = presetMatrix("d4_x_gaps");
+		const t = parseMarkdownTable(readFixture("table-3.3.md"));
+		expect(m.rows).toHaveLength(t.rows.length);
+		t.rows.forEach((r, i) => {
+			expect([m.rowTotals[i], ...m.counts[i]], `${r[0]}`).toEqual(r.slice(1).map(Number));
+		});
+	});
+	it("Zelle zählt mehrwertige Paper in jeder passenden Zelle", () => {
+		const m = presetMatrix("d4_x_d7");
+		const r = m.rows.indexOf("PTQ");
+		const sum = m.counts[r].reduce((a, b) => a + b, 0);
+		expect(m.rowTotals[r]).toBe(12);
+		expect(sum).toBeGreaterThanOrEqual(12);
+	});
+	it("Ausblenden, Sortieren, Lückenklassen, Markdown", () => {
+		const m = arrange(presetMatrix("d4_x_gaps"), { hideEmpty: true, sort: "total" });
+		expect(m.rows[0]).toBe("none");
+		expect(m.rows).not.toContain("QAT");
+		expect(cellClass(0, 2)).toBe("gap");
+		expect(cellClass(2, 2)).toBe("thin");
+		expect(cellClass(3, 2)).toBe("filled");
+		const md = matrixToMarkdown(presetMatrix("topic_x_features"), (_f, v) => v, "abs", "Topic");
+		expect(md.split("\n")[2]).toContain("| 16 | 11 | 14 | 5 | 5 | 2 | 3 | 10 | 8 | 2 | 5 |");
+	});
+});
+
+describe("Lücken-Cockpit", () => {
+	const res = new Map(evaluateGaps(config.gaps, corpus.papers, config.groups, corpus.byKey).map((r) => [r.gap.id, r]));
+	const ks = (id: string, which: "hits" | "context") => (res.get(id)?.[which] ?? []).map((p) => p.key).sort();
+	it("RG2 = 0, Kontext 6", () => {
+		expect(res.get("RG2")?.status).toBe("offen");
+		expect(ks("RG2", "hits")).toEqual([]);
+		expect(ks("RG2", "context")).toEqual(["5NA3HNRL", "6CYZ2NEQ", "EVNDEFFN", "KMTJPMLD", "PQSULQRJ", "RNC6ALPI"]);
+	});
+	it("RG6: Edge-HW 10, davon 4 mit Gewichtskompression", () => {
+		expect(res.get("RG6")?.context).toHaveLength(10);
+		expect(ks("RG6", "hits")).toEqual(["4G27LMUU", "GB94ZBP8", "KRDETJVJ", "R3ZCFCLF"]);
+	});
+	it("RG1 je Methode", () => {
+		expect(res.get("RG1-PTQ")?.hits).toHaveLength(12);
+		expect(res.get("RG1-PTQ")?.status).toBe("besetzt");
+		expect(res.get("RG1-pruning")?.status).toBe("dünn");
+		expect(res.get("RG1-QAT")?.status).toBe("offen");
+	});
+	it("RG5 = Ebene A ∧ Kompression, manuelle Karten", () => {
+		expect(res.get("RG5")?.context).toHaveLength(7);
+		expect(res.get("Z2")?.status).toBe("manuell");
+		expect(ks("Z2", "hits")).toEqual(["FLSVPBBN"]);
+		expect(res.get("RG3")?.missing).toEqual([]);
+	});
+	it("berichtet die Zahlen für RG3 und RG4", () => {
+		for (const id of ["RG3", "RG4", "RG5", "Z1"]) {
+			const r = res.get(id);
+			console.log(id, r?.status, r?.hits.length, r?.context?.length, r?.hits.map((p) => p.key).join(","), "| ctx", r?.context?.map((p) => p.key).join(","));
+		}
+	});
+});
+
+describe("Ähnlichkeit und Nachbarn", () => {
+	const fields = resolveWeights(config.similarity.weights);
+	const items = [profileItem("__planned__", config.planned_paper, fields), ...corpus.papers.map((p) => paperItem(p, fields))];
+	const m = new SimilarityMatrix(items, fields);
+	it("Nachbarn des geplanten Papers", () => {
+		const nb = m.neighbors(0, 15).map((x) => m.items[x.index].key);
+		console.log("planned neighbours", m.neighbors(0, 15).map((x) => `${m.items[x.index].key} ${x.sim.toFixed(3)}`).join(", "));
+		const top = nb.slice(0, 15);
+		for (const k of ["ZD8V43VJ", "KRDETJVJ", "TSGKNPA2", "DQ3CMD8R"]) expect(top, k).toContain(k);
+	});
+	it("kNN-Graph, Brücken, Cluster", () => {
+		const edges = knnEdges(m, 5, 0.3);
+		const cl = labelPropagation(items.map((i) => i.key), edges);
+		const bridges = findBridges(m, 5, 0.3, 0.6);
+		const sizes = new Map<number, number>();
+		for (const c of cl.values()) sizes.set(c, (sizes.get(c) ?? 0) + 1);
+		const sims = Array.from(m.values).filter((v) => v < 1);
+		sims.sort((a, b) => a - b);
+		console.log("edges", edges.length, "clusters", sizes.size, [...sizes.values()].slice(0, 12).join(","), "bridges", bridges.size,
+			"sim quantiles", [0.5, 0.9, 0.99].map((q) => sims[Math.floor(q * sims.length)].toFixed(2)).join("/"));
+		expect(edges.length).toBeGreaterThan(200);
+		expect(sizes.size).toBeGreaterThan(1);
+		const c0 = corpus.papers.filter((p) => cl.get(p.key) === 0);
+		expect(clusterProfile(c0, corpus.papers, ["topic", "D4_efficiency_method"]).length).toBeGreaterThan(0);
+	});
+	it("Profil normalisiert Kurzformen", () => {
+		const prof = normalizeProfile(config.planned_paper);
+		expect(prof.D9_measurement_levels).toEqual(["A", "B", "D2", "E"]);
+		expect(prof.X_efficiency_x_robustness).toEqual(["yes"]);
+	});
+});
+
+describe("Was kein Nachbar abdeckt", () => {
+	it("findet die PTQ × visuelle Verschiebung-Lücke", () => {
+		const prof = normalizeProfile(config.planned_paper);
+		delete prof.topic;
+		const vals = profileValues(prof, corpus.papers);
+		const res = uncoveredCombinations(vals, corpus.papers);
+		const names = res.pairs.map((p) => p.values.map((v) => v.value).join(" + "));
+		console.log("absent", res.absent.map((v) => v.value), "pairs", names.slice(0, 12), "triples", res.triples.slice(0, 5).map((t) => t.values.map((v) => v.value).join(" + ")));
+		expect(names.some((n) => n.includes("PTQ") && n.includes("lighting"))).toBe(true);
+		expect(coverage(["a", "b"], ["a", "b", "c"])).toBe("full");
+		expect(coverage(["a", "b"], ["a"])).toBe("partial");
+		expect(coverage(["a"], ["c"])).toBe("none");
+		expect(coverage([], ["c"])).toBeNull();
+	});
+});
+
+describe("Zeit", () => {
+	it("verteilt alle datierten Paper", () => {
+		const t = timeline(corpus.papers, "topic", corpus.order.topic, "month");
+		const sum = t.totals.reduce((a, b) => a + b, 0);
+		expect(sum + t.undated).toBe(226);
+		console.log("timeline buckets", t.buckets.length, t.buckets[0], t.buckets[t.buckets.length - 1], "yearOnly", t.yearOnly, "undated", t.undated);
+	});
+});

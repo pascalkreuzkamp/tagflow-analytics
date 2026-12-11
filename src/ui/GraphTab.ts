@@ -1,0 +1,598 @@
+import ForceGraph from "force-graph";
+import type { EventRef } from "obsidian";
+import { clusterProfile, findBridges, knnEdges, labelPropagation, normalizeProfile } from "../analysis/similarity";
+import { FIELDS, OTHER, isInformative } from "../data/fields";
+import { PLANNED_KEY, orderedValues } from "../data/store";
+import type { Paper } from "../types";
+import { ViewContext, checkbox, fieldLabel, labelled, select, slider } from "./common";
+import type { Tab, UpdateReason } from "./ResearchView";
+import { Palette, drawShape, readPalette, shapeOf, SHAPE_LABELS } from "./graphDraw";
+
+type Mode = "sim" | "bipartite" | "cite";
+
+interface GNode {
+	id: string;
+	kind: "paper" | "value" | "planned";
+	paper?: Paper;
+	label: string;
+	field?: string;
+	value?: string;
+	count?: number;
+	x?: number;
+	y?: number;
+}
+
+interface GLink {
+	source: string | GNode;
+	target: string | GNode;
+	kind: "sim" | "cite" | "member";
+	sim: number;
+}
+
+const CLUSTER_FIELDS = ["topic", "D1_model_class", "D2_encoder", "D3_planner", "D4_efficiency_method", "D7_shift", "D9_measurement_levels", "D12_environment_categories", "D13_research_type"];
+
+function endId(e: string | GNode): string {
+	return typeof e === "string" ? e : e.id;
+}
+
+/** Graph of papers: similarity (kNN), bipartite paper ↔ values, citations. */
+export class GraphTab implements Tab {
+	private el!: HTMLElement;
+	private canvasEl!: HTMLElement;
+	private legendEl!: HTMLElement;
+	private graph: ForceGraph<GNode, GLink> | null = null;
+	private nodes = new Map<string, GNode>();
+	private links: GLink[] = [];
+	private palette: Palette | null = null;
+	private resize: ResizeObserver | null = null;
+	private cssRef: EventRef | null = null;
+	private hover: GNode | null = null;
+	private lastClick = { id: "", t: 0 };
+	private inFilter = new Set<string>();
+	private bridges = new Map<string, number>();
+	private clusterOf = new Map<string, number>();
+	private degree = new Map<string, number>();
+	private built = false;
+
+	private mode: Mode = "sim";
+	private dim = "D4_efficiency_method";
+	private citeLayer = false;
+	private colorBy: "topic" | "cluster" = "topic";
+	private highlight = "";
+	private outside: "dim" | "remove" = "dim";
+	private size: "uniform" | "citations" | "degree" = "uniform";
+	private showBridges = true;
+	private showPlanned = true;
+	private legendOpen = true;
+	private k: number;
+	private minSim: number;
+
+	constructor(private ctx: ViewContext) {
+		this.k = ctx.plugin.settings.graphK;
+		this.minSim = ctx.plugin.settings.graphMinSimilarity;
+	}
+
+	mount(el: HTMLElement) {
+		this.el = el;
+		this.cssRef = this.ctx.app.workspace.on("css-change", () => {
+			this.palette = null;
+			this.repaint();
+		});
+	}
+
+	destroy() {
+		this.resize?.disconnect();
+		if (this.cssRef) this.ctx.app.workspace.offref(this.cssRef);
+		this.graph?.pauseAnimation();
+		this.graph?._destructor();
+		this.graph = null;
+		this.ctx.clusters = null;
+	}
+
+	update(reason: UpdateReason) {
+		if (!this.built) {
+			this.renderShell();
+			this.rebuild();
+			return;
+		}
+		if (reason === "data") {
+			this.renderToolbar();
+			this.rebuild();
+		} else if (reason === "filter") {
+			if (this.outside === "remove") this.rebuild();
+			else {
+				this.updateFilterSet();
+				this.repaint();
+			}
+		} else if (reason === "selection") {
+			const key = this.ctx.store.selected;
+			const n = key ? this.nodes.get(key) : undefined;
+			if (n && n.x !== undefined && n.y !== undefined) this.graph?.centerAt(n.x, n.y, 400);
+			this.repaint();
+		} else if (reason === "show") {
+			this.fitSize();
+			this.repaint();
+		}
+	}
+
+	/* ---------- layout ---------- */
+
+	private renderShell() {
+		this.el.empty();
+		this.el.addClass("tf-graph-pane");
+		this.el.createDiv({ cls: "tf-toolbar tf-graph-toolbar" });
+		const stage = this.el.createDiv({ cls: "tf-graph-stage" });
+		this.canvasEl = stage.createDiv({ cls: "tf-graph-canvas" });
+		this.legendEl = stage.createDiv({ cls: "tf-legend" });
+		this.renderToolbar();
+		this.initGraph();
+		this.built = true;
+	}
+
+	private renderToolbar() {
+		const bar = this.el.querySelector(".tf-graph-toolbar") as HTMLElement;
+		bar.empty();
+		const state = this.ctx.data();
+		const hasCites = !!state.citations;
+		const modes = [
+			{ value: "sim", label: "Ähnlichkeit" },
+			{ value: "bipartite", label: "Merkmalsnetz" },
+			{ value: "cite", label: hasCites ? "Zitate" : "Zitate (keine Daten)" },
+		];
+		select(labelled(bar, "Modus"), modes, this.mode, (v) => {
+			this.mode = v as Mode;
+			this.renderToolbar();
+			this.rebuild();
+		});
+		if (this.mode === "bipartite") {
+			const dims = FIELDS.filter((f) => f.matrix && f.id !== "year").map((f) => ({ value: f.id, label: fieldLabel(f.id) }));
+			select(labelled(bar, "Dimension"), dims, this.dim, (v) => {
+				this.dim = v;
+				this.rebuild();
+			});
+		}
+		if (this.mode === "sim") {
+			slider(bar, "k", 1, 15, 1, this.k, (v) => {
+				this.k = v;
+				this.rebuild();
+			});
+			slider(bar, "min. Ähnl.", 0, 0.8, 0.05, this.minSim, (v) => {
+				this.minSim = v;
+				this.rebuild();
+			}, (v) => v.toFixed(2));
+			checkbox(bar, "Zitate als Ebene", this.citeLayer, (v) => {
+				this.citeLayer = v;
+				this.rebuild();
+			}).disabled = !hasCites;
+		}
+		select(
+			labelled(bar, "Farbe"),
+			[
+				{ value: "topic", label: "Thema" },
+				{ value: "cluster", label: "Cluster (Label Propagation)" },
+			],
+			this.colorBy,
+			(v) => {
+				this.colorBy = v as "topic" | "cluster";
+				this.renderLegend();
+				this.ctx.refreshDetail();
+				this.repaint();
+			}
+		);
+		const groups = Object.entries(state.config.groups).map(([id, g]) => ({ value: id, label: g.label ?? id }));
+		select(labelled(bar, "Umriss"), [{ value: "", label: "–" }, ...groups], this.highlight, (v) => {
+			this.highlight = v;
+			this.renderLegend();
+			this.repaint();
+		});
+		select(
+			labelled(bar, "Außerhalb Filter"),
+			[
+				{ value: "dim", label: "abblenden" },
+				{ value: "remove", label: "entfernen" },
+			],
+			this.outside,
+			(v) => {
+				this.outside = v as "dim" | "remove";
+				this.rebuild();
+			}
+		);
+		select(
+			labelled(bar, "Größe"),
+			[
+				{ value: "uniform", label: "einheitlich" },
+				{ value: "degree", label: "Grad" },
+				{ value: "citations", label: hasCites ? "Zitate im Korpus" : "Zitate (keine Daten)" },
+			],
+			this.size,
+			(v) => {
+				this.size = v as "uniform" | "citations" | "degree";
+				this.repaint();
+			}
+		);
+		checkbox(bar, "Brücken", this.showBridges, (v) => {
+			this.showBridges = v;
+			this.repaint();
+		});
+		checkbox(bar, "Geplantes Paper", this.showPlanned, (v) => {
+			this.showPlanned = v;
+			this.rebuild();
+		});
+		checkbox(bar, "Legende", this.legendOpen, (v) => {
+			this.legendOpen = v;
+			this.renderLegend();
+		});
+	}
+
+	private initGraph() {
+		const g = new ForceGraph<GNode, GLink>(this.canvasEl);
+		this.graph = g;
+		g.backgroundColor("rgba(0,0,0,0)")
+			.nodeId("id")
+			.nodeLabel(() => "")
+			.nodeCanvasObject((n, c, s) => this.drawNode(n, c, s))
+			.nodePointerAreaPaint((n, color, c) => {
+				c.fillStyle = color;
+				c.beginPath();
+				c.arc(n.x ?? 0, n.y ?? 0, this.radius(n) + 2, 0, 2 * Math.PI);
+				c.fill();
+			})
+			.linkCanvasObjectMode(() => "replace")
+			.linkCanvasObject((l, c, s) => this.drawLink(l, c, s))
+			.cooldownTicks(300)
+			.d3VelocityDecay(0.3)
+			.onNodeHover((n) => {
+				this.hover = n;
+				this.canvasEl.style.cursor = n ? "pointer" : "";
+			})
+			.onNodeClick((n, ev) => this.onClick(n, ev))
+			.onBackgroundClick(() => this.ctx.store.select(null));
+		g.d3Force("charge")?.strength(-45);
+		let lastHover: GNode | null = null;
+		this.canvasEl.addEventListener("mousemove", (ev) => {
+			const n = this.hover;
+			if (n && n !== lastHover && n.paper) this.ctx.hoverNote(ev, this.canvasEl, n.paper);
+			lastHover = n;
+		});
+		this.resize = new ResizeObserver(() => this.fitSize());
+		this.resize.observe(this.canvasEl);
+	}
+
+	private fitSize() {
+		if (!this.graph) return;
+		const w = this.canvasEl.clientWidth;
+		const h = this.canvasEl.clientHeight;
+		if (w > 0 && h > 0) this.graph.width(w).height(h);
+	}
+
+	/** Trigger one redraw without reheating the simulation. */
+	private repaint() {
+		const g = this.graph;
+		if (g) g.zoom(g.zoom());
+	}
+
+	private onClick(n: GNode, ev: MouseEvent) {
+		const now = Date.now();
+		const dbl = this.lastClick.id === n.id && now - this.lastClick.t < 350;
+		this.lastClick = { id: n.id, t: now };
+		if (n.kind === "paper" && n.paper) {
+			if (ev.ctrlKey || ev.metaKey || dbl) this.ctx.openNote(n.paper, ev.ctrlKey || ev.metaKey);
+			else this.ctx.store.select(n.paper.key);
+		} else if (n.kind === "planned") {
+			this.ctx.store.setReference(PLANNED_KEY);
+			if (dbl) this.ctx.switchTab("neighbors");
+		} else if (n.kind === "value" && n.field && n.value !== undefined) {
+			const field = n.field;
+			const value = n.value;
+			const keys = this.ctx.filteredNoScope().filter((p) => p.values[field]?.includes(value)).map((p) => p.key);
+			this.ctx.store.setScope({ label: `${fieldLabel(field)}: ${this.ctx.label(field, value)}`, keys });
+		}
+	}
+
+	/* ---------- data ---------- */
+
+	private updateFilterSet() {
+		this.inFilter = new Set(this.ctx.filtered().map((p) => p.key));
+	}
+
+	private rebuild() {
+		if (!this.graph) return;
+		const state = this.ctx.data();
+		this.updateFilterSet();
+		const papers = this.outside === "remove" ? this.ctx.filtered() : state.corpus.papers;
+		const present = new Set(papers.map((p) => p.key));
+		const old = this.nodes;
+		const nodes = new Map<string, GNode>();
+		const keep = (n: GNode): GNode => {
+			const o = old.get(n.id);
+			if (o) {
+				Object.assign(o, { ...n, x: o.x, y: o.y });
+				return o;
+			}
+			return n;
+		};
+		for (const p of papers) nodes.set(p.key, keep({ id: p.key, kind: "paper", paper: p, label: p.shortName }));
+		const planned = this.showPlanned && this.mode !== "cite";
+		if (planned) nodes.set(PLANNED_KEY, keep({ id: PLANNED_KEY, kind: "planned", label: state.config.planned_paper.label }));
+
+		const links: GLink[] = [];
+		const sim = this.ctx.similarity();
+		const allowed = (i: number) => (i === 0 ? planned : present.has(sim.matrix.items[i].key));
+		this.bridges = new Map();
+		this.clusterOf = new Map();
+
+		if (this.mode === "sim") {
+			const edges = knnEdges(sim.matrix, this.k, this.minSim, allowed);
+			for (const e of edges) links.push({ source: e.source, target: e.target, kind: "sim", sim: e.sim });
+			this.bridges = findBridges(sim.matrix, this.k, this.minSim, this.ctx.plugin.settings.bridgeThreshold, (i) => i !== 0 && allowed(i));
+			const paperEdges = edges.filter((e) => e.source !== PLANNED_KEY && e.target !== PLANNED_KEY);
+			this.clusterOf = labelPropagation(papers.map((p) => p.key), paperEdges);
+		}
+		if (this.mode === "bipartite") {
+			const field = this.dim;
+			const counts = new Map<string, number>();
+			for (const p of papers) for (const v of p.values[field] ?? []) counts.set(v, (counts.get(v) ?? 0) + 1);
+			const usable = (v: string) => v !== OTHER && isInformative(v);
+			for (const v of orderedValues(papers, field, state.corpus.order[field])) {
+				if (!usable(v) || !counts.get(v)) continue;
+				const id = `value:${field}:${v}`;
+				nodes.set(id, keep({ id, kind: "value", field, value: v, count: counts.get(v), label: this.ctx.label(field, v) }));
+			}
+			for (const p of papers) {
+				for (const v of p.values[field] ?? []) {
+					const id = `value:${field}:${v}`;
+					if (nodes.has(id)) links.push({ source: p.key, target: id, kind: "member", sim: 1 });
+				}
+			}
+			if (planned) {
+				const prof = normalizeProfile(state.config.planned_paper);
+				for (const v of prof[field] ?? []) {
+					const id = `value:${field}:${v}`;
+					if (nodes.has(id)) links.push({ source: PLANNED_KEY, target: id, kind: "member", sim: 1 });
+				}
+			}
+		}
+		if (state.citations && (this.mode === "cite" || (this.mode === "sim" && this.citeLayer))) {
+			for (const e of state.citations.edges) {
+				if (nodes.has(e.from) && nodes.has(e.to)) links.push({ source: e.from, target: e.to, kind: "cite", sim: 1 });
+			}
+		}
+		this.degree = new Map();
+		for (const l of links) {
+			if (l.kind === "cite") continue;
+			for (const id of [endId(l.source), endId(l.target)]) this.degree.set(id, (this.degree.get(id) ?? 0) + 1);
+		}
+		this.nodes = nodes;
+		this.links = links;
+
+		const linkForce = this.graph.d3Force("link");
+		if (linkForce) {
+			linkForce
+				.distance((l: GLink) => (l.kind === "sim" ? 25 + 50 * (1 - l.sim) : l.kind === "member" ? 40 : 60))
+				.strength((l: GLink) => (l.kind === "sim" ? 0.2 + l.sim : l.kind === "member" ? 0.15 : this.mode === "cite" ? 0.2 : 0));
+		}
+		this.graph.graphData({ nodes: [...nodes.values()], links });
+		this.ctx.clusters = this.mode === "sim" ? this.clusterInfo(papers) : null;
+		this.renderLegend();
+		this.ctx.refreshDetail();
+		if (this.mode === "cite" && !state.citations) {
+			this.legendEl.addClass("is-open");
+		}
+	}
+
+	private clusterInfo(papers: Paper[]) {
+		const byKey = this.clusterOf;
+		const members = new Map<number, Paper[]>();
+		for (const p of papers) {
+			const c = byKey.get(p.key);
+			if (c === undefined) continue;
+			const arr = members.get(c) ?? [];
+			arr.push(p);
+			members.set(c, arr);
+		}
+		const cache = new Map<number, ReturnType<typeof clusterProfile>>();
+		return {
+			byKey,
+			size: (c: number) => members.get(c)?.length ?? 0,
+			profile: (c: number) => {
+				let p = cache.get(c);
+				if (!p) {
+					p = clusterProfile(members.get(c) ?? [], papers, CLUSTER_FIELDS, 8);
+					cache.set(c, p);
+				}
+				return p;
+			},
+		};
+	}
+
+	/* ---------- drawing ---------- */
+
+	private pal(): Palette {
+		if (!this.palette) this.palette = readPalette(this.el);
+		return this.palette;
+	}
+
+	private radius(n: GNode): number {
+		if (n.kind === "planned") return 9;
+		if (n.kind === "value") return 4 + 1.6 * Math.sqrt(n.count ?? 1);
+		if (this.size === "citations") return 3 + 1.8 * Math.sqrt(this.ctx.data().citations?.inCorpusCitations[n.id] ?? 0);
+		if (this.size === "degree") return 2.5 + 0.9 * Math.sqrt(this.degree.get(n.id) ?? 0) * 1.5;
+		return 4;
+	}
+
+	private colorOf(n: GNode): string {
+		const pal = this.pal();
+		const p = n.paper;
+		if (!p) return pal.planned;
+		if (!p.included) return pal.excluded;
+		if (this.colorBy === "cluster") {
+			const c = this.clusterOf.get(p.key);
+			return c === undefined ? pal.faint : pal.cluster[c % pal.cluster.length];
+		}
+		return pal.topic[p.topicCode] ?? pal.faint;
+	}
+
+	private visibleState(n: GNode): number {
+		if (n.kind === "planned") return 1;
+		if (n.kind === "value") return 1;
+		return this.inFilter.has(n.id) ? 1 : 0.13;
+	}
+
+	private drawNode(n: GNode, c: CanvasRenderingContext2D, scale: number) {
+		const pal = this.pal();
+		const x = n.x ?? 0;
+		const y = n.y ?? 0;
+		const r = this.radius(n);
+		const selected = this.ctx.store.selected === n.id;
+		const hovered = this.hover === n;
+		c.globalAlpha = this.visibleState(n);
+		if (n.kind === "value") {
+			c.fillStyle = pal.valueFill;
+			c.strokeStyle = pal.text;
+			c.lineWidth = 1 / scale;
+			c.beginPath();
+			c.arc(x, y, r, 0, 2 * Math.PI);
+			c.fill();
+			c.stroke();
+		} else if (n.kind === "planned") {
+			c.fillStyle = pal.planned;
+			drawShape(c, "star", x, y, r);
+			c.strokeStyle = pal.text;
+			c.lineWidth = 1.5 / scale;
+			c.stroke();
+		} else {
+			c.fillStyle = this.colorOf(n);
+			drawShape(c, shapeOf(n.paper?.values.D13_research_type ?? []), x, y, r);
+			if (this.highlight && n.paper?.values.group.includes(this.highlight)) {
+				c.strokeStyle = pal.outline;
+				c.lineWidth = 2.2 / scale;
+				drawShape(c, shapeOf(n.paper.values.D13_research_type), x, y, r + 2.2 / scale, true);
+			}
+			if (this.showBridges && this.mode === "sim" && this.bridges.has(n.id)) {
+				c.fillStyle = pal.bridge;
+				drawShape(c, "diamond", x + r * 0.9, y - r * 0.9, Math.max(1.6, r * 0.45));
+			}
+		}
+		if (selected || hovered) {
+			c.strokeStyle = pal.text;
+			c.lineWidth = 1.5 / scale;
+			c.beginPath();
+			c.arc(x, y, r + 3 / scale + 1, 0, 2 * Math.PI);
+			c.stroke();
+		}
+		const labelAlways = n.kind !== "paper" || selected || hovered;
+		if (labelAlways || scale >= this.ctx.plugin.settings.labelZoom) {
+			const fs = Math.max(10 / scale, n.kind === "paper" ? 2.5 : 3.5);
+			c.font = `${n.kind === "paper" ? "" : "600 "}${fs}px ${pal.font}`;
+			c.textAlign = "center";
+			c.textBaseline = "top";
+			c.fillStyle = pal.text;
+			const text = n.kind === "paper" ? `${n.label} · ${n.id}` : n.kind === "value" ? `${n.label} (${n.count})` : n.label;
+			c.fillText(text, x, y + r + 1.5);
+		}
+		c.globalAlpha = 1;
+	}
+
+	private drawLink(l: GLink, c: CanvasRenderingContext2D, scale: number) {
+		const s = l.source as GNode;
+		const t = l.target as GNode;
+		if (s.x === undefined || t.x === undefined || s.y === undefined || t.y === undefined) return;
+		const pal = this.pal();
+		const vis = Math.min(this.visibleState(s), this.visibleState(t));
+		c.save();
+		if (l.kind === "cite") {
+			c.globalAlpha = vis < 1 ? 0.12 : 0.85;
+			c.strokeStyle = pal.cite;
+			c.lineWidth = 1.2 / scale;
+			c.setLineDash([3 / scale, 2 / scale]);
+		} else if (l.kind === "member") {
+			c.globalAlpha = vis < 1 ? 0.06 : 0.35;
+			c.strokeStyle = pal.edge;
+			c.lineWidth = 0.6 / scale;
+		} else {
+			c.globalAlpha = (vis < 1 ? 0.08 : 0.2) + (vis < 1 ? 0 : 0.6 * l.sim);
+			c.strokeStyle = s.kind === "planned" || t.kind === "planned" ? pal.planned : pal.edge;
+			c.lineWidth = (0.3 + 2.2 * l.sim * l.sim) / Math.sqrt(scale);
+		}
+		c.beginPath();
+		c.moveTo(s.x, s.y);
+		c.lineTo(t.x, t.y);
+		c.stroke();
+		if (l.kind === "cite") {
+			const dx = t.x - s.x;
+			const dy = t.y - s.y;
+			const len = Math.hypot(dx, dy) || 1;
+			const r = this.radius(t) + 1;
+			const ax = t.x - (dx / len) * r;
+			const ay = t.y - (dy / len) * r;
+			const a = 4 / Math.sqrt(scale) + 1;
+			c.setLineDash([]);
+			c.fillStyle = pal.cite;
+			c.beginPath();
+			c.moveTo(ax, ay);
+			c.lineTo(ax - (dx / len) * a - (dy / len) * a * 0.5, ay - (dy / len) * a + (dx / len) * a * 0.5);
+			c.lineTo(ax - (dx / len) * a + (dy / len) * a * 0.5, ay - (dy / len) * a - (dx / len) * a * 0.5);
+			c.closePath();
+			c.fill();
+		}
+		c.restore();
+	}
+
+	/* ---------- legend ---------- */
+
+	private renderLegend() {
+		const el = this.legendEl;
+		el.empty();
+		el.toggleClass("is-open", this.legendOpen);
+		if (!this.legendOpen) return;
+		const state = this.ctx.data();
+		const pal = this.pal();
+		const sw = (parent: HTMLElement, text: string, cls: string, topic?: string) => {
+			const row = parent.createDiv({ cls: "tf-legend-row" });
+			const s = row.createSpan({ cls: `tf-swatch ${cls}` });
+			if (topic) s.dataset.topic = topic;
+			row.createSpan({ text });
+			return s;
+		};
+		if (this.mode === "cite" && !state.citations) {
+			const box = el.createDiv({ cls: "tf-legend-note" });
+			box.createEl("strong", { text: "Keine Zitatdaten." });
+			box.createDiv({
+				text: `Erzeugen mit: python3 scripts/build_citations.py (siehe README). Erwartet: ${state.citationsPath}`,
+			});
+		}
+		if (this.colorBy === "topic") {
+			const sec = el.createDiv({ cls: "tf-legend-sec" });
+			sec.createDiv({ cls: "tf-legend-title", text: "Farbe = Thema" });
+			for (const t of state.corpus.order.topic ?? []) {
+				const code = /^([A-Z]\d+)/.exec(t)?.[1] ?? "";
+				sw(sec, t, "tf-topic-swatch", code);
+			}
+		} else {
+			const sec = el.createDiv({ cls: "tf-legend-sec" });
+			sec.createDiv({ cls: "tf-legend-title", text: "Farbe = Cluster" });
+			const info = this.ctx.clusters;
+			if (info) {
+				const ids = [...new Set(info.byKey.values())].sort((a, b) => a - b).slice(0, 12);
+				for (const c of ids) {
+					const top = info.profile(c).slice(0, 2).map((f) => this.ctx.label(f.field, f.value)).join(", ");
+					const s = sw(sec, `C${c + 1} (${info.size(c)}) ${top}`, "tf-cluster-swatch");
+					s.dataset.cluster = String(c % pal.cluster.length);
+				}
+			}
+		}
+		const shapes = el.createDiv({ cls: "tf-legend-sec" });
+		shapes.createDiv({ cls: "tf-legend-title", text: "Form = D13 Forschungstyp" });
+		for (const [shape, text] of Object.entries(SHAPE_LABELS)) sw(shapes, text, `tf-shape tf-shape-${shape}`);
+		const other = el.createDiv({ cls: "tf-legend-sec" });
+		if (this.highlight) sw(other, `Umriss: ${state.config.groups[this.highlight]?.label ?? this.highlight}`, "tf-swatch-outline");
+		if (this.mode === "sim") {
+			sw(other, "Kante: Ähnlichkeit (Stärke = Dicke)", "tf-swatch-edge");
+			if (this.showBridges) sw(other, `Brücke (≥ ${Math.round(this.ctx.plugin.settings.bridgeThreshold * 100)} % fremde Themen unter den Nachbarn, ${this.bridges.size})`, "tf-swatch-bridge");
+		}
+		if (this.links.some((l) => l.kind === "cite")) sw(other, "Kante: Zitat (gestrichelt, Pfeil zum zitierten Paper)", "tf-swatch-cite");
+		if (this.mode === "bipartite") sw(other, `Merkmalsknoten ${fieldLabel(this.dim)} (Größe = Anzahl)`, "tf-swatch-value");
+		if (this.showPlanned && this.mode !== "cite") sw(other, state.config.planned_paper.label, "tf-swatch-planned");
+		other.createDiv({ cls: "tf-muted tf-small", text: "Klick: Detail · Doppelklick/Strg-Klick: Notiz öffnen" });
+	}
+}
