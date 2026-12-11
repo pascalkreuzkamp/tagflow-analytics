@@ -1089,3 +1089,111 @@
 	color: var(--text-muted);
 	font-size: var(--font-ui-smallest);
 }
+
+/* ---------- reading status ---------- */
+.tagflow-research {
+	--tf-read-done: var(--color-green);
+	--tf-read-active: var(--color-yellow);
+	--tf-read-open: var(--background-modifier-border-hover);
+	--tf-read-skip: var(--color-red);
+}
+
+.tagflow-research .tf-read-icon {
+	flex: 0 0 1.2em;
+	text-align: center;
+	font-size: var(--font-ui-smallest);
+}
+
+.tagflow-research .tf-progress {
+	display: flex;
+	height: 14px;
+	border-radius: var(--radius-s);
+	overflow: hidden;
+	background: var(--background-secondary);
+	cursor: pointer;
+}
+
+.tagflow-research .tf-progress-small {
+	height: 9px;
+	min-width: 160px;
+}
+
+.tagflow-research .tf-progress-seg.is-done { background: var(--tf-read-done); }
+.tagflow-research .tf-progress-seg.is-active { background: var(--tf-read-active); }
+.tagflow-research .tf-progress-seg.is-open { background: var(--tf-read-open); }
+.tagflow-research .tf-progress-seg.is-skip { background: var(--tf-read-skip); }
+
+.tagflow-research .tf-progress-legend {
+	display: flex;
+	gap: var(--size-4-3);
+	font-size: var(--font-ui-smaller);
+	margin-top: var(--size-4-1);
+}
+
+.tagflow-research .tf-progress-item {
+	display: inline-flex;
+	align-items: center;
+	gap: 2px;
+	cursor: pointer;
+}
+
+.tagflow-research .tf-read-topics {
+	border-collapse: collapse;
+	font-size: var(--font-ui-smaller);
+}
+
+.tagflow-research .tf-read-topics tr {
+	cursor: pointer;
+}
+
+.tagflow-research .tf-read-topics tr:hover {
+	background: var(--background-modifier-hover);
+}
+
+.tagflow-research .tf-read-topics th {
+	text-align: left;
+	font-weight: var(--font-normal);
+	padding: 2px var(--size-4-2) 2px 0;
+	white-space: nowrap;
+}
+
+.tagflow-research .tf-read-topic-bar {
+	width: 100%;
+	min-width: 160px;
+	padding: 0 var(--size-4-2);
+}
+
+.tagflow-research .tf-read-cols {
+	display: grid;
+	grid-template-columns: minmax(0, 2fr) minmax(220px, 1fr);
+	gap: var(--size-4-4);
+}
+
+.tagflow-research .tf-suggest {
+	padding-left: var(--size-4-6);
+	margin: var(--size-4-1) 0;
+}
+
+.tagflow-research .tf-suggest li {
+	margin-bottom: var(--size-4-1);
+}
+
+.tagflow-research .tf-score {
+	flex: 0 0 50px;
+	height: 5px;
+	border-radius: 3px;
+	background: var(--background-secondary-alt);
+	overflow: hidden;
+	align-self: center;
+}
+
+.tagflow-research .tf-score-fill {
+	height: 100%;
+	background: var(--interactive-accent);
+}
+
+.tagflow-research .tf-reasons {
+	font-size: var(--font-ui-smallest);
+	color: var(--text-muted);
+	padding-left: calc(2.4em + var(--size-4-2));
+}

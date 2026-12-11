@@ -111,6 +111,10 @@ export class DetailPanel {
 		if (p.note?.creators.length) meta.createDiv({ text: p.note.creators.join("; ") });
 		meta.createDiv({ text: [yearLabel(p), p.venue, p.reviewStatus].filter(Boolean).join(" · ") });
 		meta.createDiv({ text: `Thema: ${p.topic || "–"} · Achsen: ${p.raw.axes.join(", ") || "–"}` });
+		meta.createDiv({
+			cls: "tf-read-status",
+			text: `Lesestatus: ${p.readStatus ? valueLabel(state, "reading", p.readStatus) : "kein Status"}${p.readStatusDate ? " (seit " + p.readStatusDate.slice(0, 10) + ")" : ""}`,
+		});
 		if (!p.included) meta.createDiv({ cls: "tf-chip tf-chip-warn", text: `ausgeschlossen${p.exclusionCriterion ? ": " + p.exclusionCriterion : ""}` });
 		if (!p.note) meta.createDiv({ cls: "tf-chip tf-chip-warn", text: "ohne Notiz" });
 		if (!p.extracted) meta.createDiv({ cls: "tf-chip tf-chip-warn", text: "nicht extrahiert" });

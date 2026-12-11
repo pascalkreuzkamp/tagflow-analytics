@@ -16,6 +16,7 @@ export interface FieldDef {
 
 export const FIELDS: FieldDef[] = [
 	{ id: "topic", short: "Thema", label: "Thema", facet: true, matrix: true },
+	{ id: "reading", short: "Lesestatus", label: "Lesestatus", facet: true, matrix: true },
 	{ id: "axes", short: "Achsen", label: "Achsen", facet: true, matrix: true },
 	{ id: "group", short: "Gruppen", label: "Gruppen", facet: true, matrix: true },
 	{ id: "D1_model_class", short: "D1", label: "Modellklasse", facet: true, matrix: true },
@@ -102,6 +103,8 @@ const ALIASES: Record<string, string> = {
 	year: "year",
 	inclusion: "inclusion",
 	tags: "tags",
+	reading: "reading",
+	read_status: "reading",
 };
 
 /** Resolve a field name or alias (case-insensitive for aliases) to its canonical id, or null. */

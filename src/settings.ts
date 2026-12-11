@@ -24,6 +24,12 @@ export interface TagFlowSettings {
 	/** Optional facet for cleaned Zotero tags from allowed namespaces. */
 	tagFacet: boolean;
 	tagNamespaces: string[];
+	/** Extra-field name used by Reading List+ (also read as frontmatter key in snake case). */
+	readStatusField: string;
+	/** Statuses that count as read / in progress / not to be read. All others count as open. */
+	readDone: string[];
+	readActive: string[];
+	readSkip: string[];
 }
 
 const REVIEW_DIR =
@@ -43,6 +49,10 @@ export const DEFAULT_SETTINGS: TagFlowSettings = {
 	neighborsK: 15,
 	tagFacet: false,
 	tagNamespaces: ["label", "axis", "topic", "doubt"],
+	readStatusField: "Read_Status",
+	readDone: ["Read"],
+	readActive: ["Reading", "Skimmed", "To Summarize"],
+	readSkip: ["Not Reading"],
 };
 
 /** Keep only known keys (old 1.x data.json contains obsolete fields) and validate ranges. */
@@ -62,6 +72,12 @@ export function sanitizeSettings(raw: unknown): TagFlowSettings {
 	str("notesFolder");
 	str("configPath");
 	str("citationsPath");
+	str("readStatusField");
+	if (!out.readStatusField) out.readStatusField = DEFAULT_SETTINGS.readStatusField;
+	for (const k of ["readDone", "readActive", "readSkip"] as const) {
+		const v = src[k];
+		out[k] = Array.isArray(v) ? v.filter((x): x is string => typeof x === "string" && x.trim() !== "").map((x) => x.trim()) : [...DEFAULT_SETTINGS[k]];
+	}
 	if (typeof src.showExcluded === "boolean") out.showExcluded = src.showExcluded;
 	if (typeof src.tagFacet === "boolean") out.tagFacet = src.tagFacet;
 	num("thinThreshold", 0, 50);

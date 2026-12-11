@@ -4,12 +4,13 @@ import type TagFlowPlugin from "../../main";
 import type { SimilarityMatrix, WeightedField } from "../analysis/similarity";
 import type { ClusterFeature } from "../analysis/similarity";
 import { D9_LABELS, DERIVED_LABELS, FIELD_BY_ID, fieldLabel } from "../data/fields";
+import { READING_ICONS, ReadingConfig, statusLabel } from "../analysis/reading";
 import type { Store } from "../data/store";
 import type { FacetState, Paper } from "../types";
 
 export const VIEW_TYPE_RESEARCH = "tagflow-research-view";
 
-export type TabId = "gaps" | "matrix" | "graph" | "neighbors" | "time";
+export type TabId = "gaps" | "matrix" | "graph" | "neighbors" | "reading" | "time";
 
 export interface SimModel {
 	matrix: SimilarityMatrix;
@@ -47,12 +48,17 @@ export interface ViewContext {
 export function valueLabel(state: DataState | null, field: string, value: string): string {
 	if (field === "group") return state?.config.groups[value]?.label ?? value;
 	if (field === "D9_measurement_levels") return D9_LABELS[value] ?? value;
+	if (field === "reading") return statusLabel(value);
 	const d = DERIVED_LABELS[field]?.[value];
 	if (d) return d;
 	return value;
 }
 
 export { fieldLabel, FIELD_BY_ID };
+
+export function readingConfig(s: { readDone: string[]; readActive: string[]; readSkip: string[] }): ReadingConfig {
+	return { done: s.readDone, active: s.readActive, skip: s.readSkip };
+}
 
 export function yearLabel(p: Paper): string {
 	if (p.month) return p.month;
@@ -141,6 +147,8 @@ export function paperLine(ctx: ViewContext, parent: HTMLElement, p: Paper, extra
 	if (!p.included) row.addClass("is-excluded");
 	if (ctx.store.selected === p.key) row.addClass("is-selected");
 	topicChip(row, p);
+	const st = row.createSpan({ cls: "tf-read-icon", text: p.readStatus ? READING_ICONS[p.readStatus] ?? "•" : "" });
+	if (p.readStatus) st.setAttr("title", `${p.readStatus}${p.readStatusDate ? " · " + p.readStatusDate.slice(0, 10) : ""}`);
 	const name = row.createSpan({ cls: "tf-paper-name", text: p.shortName });
 	name.setAttr("title", p.title);
 	row.createSpan({ cls: "tf-paper-key", text: p.key });

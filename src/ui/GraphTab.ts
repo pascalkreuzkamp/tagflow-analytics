@@ -6,7 +6,8 @@ import { clusterProfile, findBridges, knnEdges, labelPropagation, normalizeProfi
 import { FIELDS, FIELD_BY_ID, OTHER, isInformative } from "../data/fields";
 import { PLANNED_KEY, orderedValues } from "../data/store";
 import type { Paper } from "../types";
-import { ViewContext, checkbox, fieldLabel, labelled, select, slider } from "./common";
+import { ViewContext, checkbox, fieldLabel, labelled, readingConfig, select, slider } from "./common";
+import { STATE_LABELS, readingState } from "../analysis/reading";
 import type { Tab, UpdateReason } from "./ResearchView";
 import { Palette, drawShape, readPalette, shapeOf, SHAPE_LABELS } from "./graphDraw";
 
@@ -59,7 +60,7 @@ export class GraphTab implements Tab {
 	private mode: Mode = "sim";
 	private dim = "D4_efficiency_method";
 	private citeLayer = false;
-	private colorBy: "topic" | "cluster" = "topic";
+	private colorBy: "topic" | "cluster" | "reading" = "topic";
 	private highlight = "";
 	private outside: "dim" | "remove" = "dim";
 	private size: "uniform" | "citations" | "degree" = "uniform";
@@ -214,10 +215,11 @@ export class GraphTab implements Tab {
 			[
 				{ value: "topic", label: "Thema" },
 				{ value: "cluster", label: "Cluster (Label Propagation)" },
+				{ value: "reading", label: "Lesestatus" },
 			],
 			this.colorBy,
 			(v) => {
-				this.colorBy = v as "topic" | "cluster";
+				this.colorBy = v as "topic" | "cluster" | "reading";
 				this.renderLegend();
 				this.ctx.refreshDetail();
 				this.repaint();
@@ -521,6 +523,7 @@ export class GraphTab implements Tab {
 		const p = n.paper;
 		if (!p) return pal.planned;
 		if (!p.included) return pal.excluded;
+		if (this.colorBy === "reading") return pal.reading[readingState(p, readingConfig(this.ctx.plugin.settings))];
 		if (this.colorBy === "cluster") {
 			const c = this.clusterOf.get(p.key);
 			return c === undefined ? pal.faint : pal.cluster[c % pal.cluster.length];
@@ -966,6 +969,15 @@ export class GraphTab implements Tab {
 			for (const t of state.corpus.order.topic ?? []) {
 				const code = /^([A-Z]\d+)/.exec(t)?.[1] ?? "";
 				sw(sec, t, "tf-topic-swatch", code);
+			}
+		} else if (this.colorBy === "reading") {
+			const sec = el.createDiv({ cls: "tf-legend-sec" });
+			sec.createDiv({ cls: "tf-legend-title", text: "Farbe = Lesestatus" });
+			const cfg = readingConfig(this.ctx.plugin.settings);
+			const papers = state.corpus.papers;
+			for (const s of ["done", "active", "open", "skip"] as const) {
+				const n = papers.filter((p) => readingState(p, cfg) === s).length;
+				sw(sec, `${STATE_LABELS[s]} (${n})`, `tf-progress-seg is-${s}`);
 			}
 		} else {
 			const sec = el.createDiv({ cls: "tf-legend-sec" });

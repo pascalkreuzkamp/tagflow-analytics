@@ -1,4 +1,5 @@
 import type { Corpus, NoteMeta, Paper } from "../types";
+import { NO_STATUS, READING_STATUSES, readStatusFromFrontmatter } from "../analysis/reading";
 import {
 	D14_KEYS,
 	D6_KEYS,
@@ -202,6 +203,7 @@ export function buildCorpus(json: unknown, notes: NoteMeta[], opts: LoadOptions)
 		raw.source = values.source = source ? [source] : [];
 		raw.inclusion = values.inclusion = [included ? "included" : "excluded"];
 		raw.tags = values.tags = tagValues(note, opts.tagNamespaces ?? []);
+		raw.reading = values.reading = [note?.readStatus ?? NO_STATUS];
 
 		const date = note ? parseNoteDate(note.date, note.year) : { year: null, month: null };
 		raw.year = values.year = date.year ? [String(date.year)] : [];
@@ -240,6 +242,8 @@ export function buildCorpus(json: unknown, notes: NoteMeta[], opts: LoadOptions)
 			year: date.year,
 			month: date.month,
 			searchText: [key, title, keyFinding, ...Object.values(evidence)].join("\n").toLowerCase(),
+			readStatus: note?.readStatus ?? null,
+			readStatusDate: note?.readStatusDate ?? null,
 		};
 		papers.push(paper);
 		byKey.set(key, paper);
@@ -253,6 +257,8 @@ export function buildCorpus(json: unknown, notes: NoteMeta[], opts: LoadOptions)
 	order.year = [...new Set(papers.map((p) => p.year).filter((y): y is number => y !== null))].sort().map(String);
 	order.source = [...new Set(papers.map((p) => p.source).filter(Boolean))].sort();
 	order.tags = [...new Set(papers.flatMap((p) => p.values.tags))].sort();
+	const seenStatus = new Set(papers.map((p) => p.values.reading[0]));
+	order.reading = [...READING_STATUSES, ...[...seenStatus].filter((s) => !READING_STATUSES.includes(s) && s !== NO_STATUS).sort(), NO_STATUS];
 
 	return {
 		papers,
@@ -265,7 +271,7 @@ export function buildCorpus(json: unknown, notes: NoteMeta[], opts: LoadOptions)
 }
 
 /** Read note metadata from a frontmatter object (as given by Obsidian's metadataCache). */
-export function noteMetaFromFrontmatter(path: string, fm: Record<string, unknown> | undefined): NoteMeta | null {
+export function noteMetaFromFrontmatter(path: string, fm: Record<string, unknown> | undefined, readStatusField = "Read_Status"): NoteMeta | null {
 	if (!fm) return null;
 	const zoteroKey = asStr(fm["zotero-key"]);
 	if (!zoteroKey) return null;
@@ -282,5 +288,9 @@ export function noteMetaFromFrontmatter(path: string, fm: Record<string, unknown
 		url: asStr(fm.url),
 		publication: asStr(fm.publication),
 		tags: toList(fm.tags),
+		...(() => {
+			const r = readStatusFromFrontmatter(fm, readStatusField);
+			return { readStatus: r.status, readStatusDate: r.date };
+		})(),
 	};
 }

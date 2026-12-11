@@ -12,6 +12,9 @@ export interface NoteMeta {
 	publication: string;
 	/** Raw frontmatter tags, e.g. "#topic/E1". */
 	tags: string[];
+	/** Reading status (Reading List+), from frontmatter `read_status` or the Zotero Extra field. */
+	readStatus: string | null;
+	readStatusDate: string | null;
 }
 
 /** One paper of the corpus, normalised from extraction_all.json and joined with its note. */
@@ -50,6 +53,9 @@ export interface Paper {
 	month: string | null;
 	/** Lower-case haystack for the full-text search (title, key finding, evidence quotes, key). */
 	searchText: string;
+	/** Reading status from the note (null = none). */
+	readStatus: string | null;
+	readStatusDate: string | null;
 }
 
 export interface Corpus {

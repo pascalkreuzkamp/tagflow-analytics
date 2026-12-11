@@ -12,6 +12,7 @@ import { GraphTab } from "./GraphTab";
 import { MatrixTab } from "./MatrixTab";
 import { NeighborsTab } from "./NeighborsTab";
 import { TimelineTab } from "./TimelineTab";
+import { ReadingTab } from "./ReadingTab";
 
 export { VIEW_TYPE_RESEARCH };
 
@@ -28,6 +29,7 @@ const TABS: { id: TabId; label: string }[] = [
 	{ id: "matrix", label: "Matrix" },
 	{ id: "graph", label: "Zusammenhänge" },
 	{ id: "neighbors", label: "Nachbarn" },
+	{ id: "reading", label: "Lesen" },
 	{ id: "time", label: "Zeit" },
 ];
 
@@ -243,6 +245,7 @@ export class ResearchView extends ItemView implements ViewContext {
 				id === "matrix" ? new MatrixTab(this) :
 				id === "graph" ? new GraphTab(this) :
 				id === "neighbors" ? new NeighborsTab(this) :
+				id === "reading" ? new ReadingTab(this) :
 				new TimelineTab(this);
 			tab.mount(el);
 			t = { tab, el };

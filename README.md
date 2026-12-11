@@ -19,6 +19,7 @@ Befehl **TagFlow Research öffnen** (oder Symbol in der Seitenleiste). Links die
 | Matrix | Zeilen × Spalten aus allen Dimensionen und Gruppen, globaler Filter als dritte Bedingung. Leere Zellen schraffiert, dünne Zellen orange umrandet. Absolut oder Anteil an Zeile/Spalte, Summen, Sortierung, Export als Markdown (Zwischenablage) und CSV. Presets bilden die Tabellen 3.2 und 3.3 des Mapping Review nach. |
 | Zusammenhänge | Graph der Paper: Ähnlichkeit (gewichtete Jaccard-Ähnlichkeit, k stärkste Kanten), Merkmalsnetz (Paper ↔ Werte einer Dimension), Zitate. Farbe = Thema oder Cluster, Form = D13, Umriss = gewählte Gruppe, Brücken markiert. **Bubbles**: benannte Hüllen um Paper mit demselben Wert einer Dimension (z. B. D4-Methode, Thema, Gruppe, Cluster, Zotero-Tags), mit Mindestgröße und Höchstzahl. |
 | Nachbarn | Die k nächsten Arbeiten zum geplanten Paper oder zu einem beliebigen Paper, Vergleichstabelle ✓ / ◐ / ✗ und „Was kein Nachbar abdeckt“ (Paare und Tripel ohne gemeinsames Paper). |
+| Lesen | Lesefortschritt aus dem Zotero-Plugin Reading List+ (gelesen / in Arbeit / offen / nicht lesen), gesamt und je Thema; „In Arbeit“, „Zuletzt gelesen“ und eine Rangliste **Als Nächstes lesen** (Ähnlichkeit zum Bezug, Rolle in den Lückenkarten, Zitate im Korpus), als Markdown-Checkliste kopierbar. Der Lesestatus ist außerdem Facette, Matrix-Dimension und Graph-Farbe. |
 | Zeit | Gestapelte Balken je Monat, aufgeteilt nach einer Dimension; Tabelle der Werte, die gerade voll laufen. |
 
 Klick auf ein Paper öffnet das Detail, Strg/Cmd-Klick (im Graphen auch Doppelklick) die Notiz.
@@ -35,6 +36,21 @@ Klick auf ein Paper öffnet das Detail, Strg/Cmd-Klick (im Graphen auch Doppelkl
 Alle Pfade sind unter **Einstellungen → TagFlow Research** änderbar. Das Plugin schreibt nie in die Extraktion, die ZotFlow-Notizen oder Zotero. Es schreibt nur die Konfiguration und, auf Knopfdruck, CSV-Exporte neben die Konfiguration. Änderungen an den Dateien werden erkannt und neu geladen.
 
 Normalisierung: Alle Felder werden zu Listen. Werte `other: …` werden in Facetten und Matrix zu `other` zusammengefasst (im Detail vollständig). D9 wird auf die Ebenen-Codes A, B, C, D, D2, E abgebildet. Aus D6 und D14 entstehen die Facetten „Stärke berichtet“ und „Statistik berichtet“ (Wert nicht leer und nicht `none` / `not reported` / `not applicable`). Die Achsen kommen aus `extraction.axes`.
+
+## Lesestatus (Reading List+)
+
+Reading List+ speichert den Status im Zotero-Feld **Extra** als `Read_Status: <Status>` und `Read_Status_Date: <Datum>`. Das Plugin liest ihn aus dem Frontmatter der ZotFlow-Notiz, und zwar aus einem dieser Schlüssel:
+
+- `read_status` / `read_status_date` (oder `Read_Status`, `readStatus`), oder
+- `extra` (der ganze Extra-Text, die Zeilen werden darin gesucht).
+
+Damit ZotFlow das Feld schreibt, braucht die Notizvorlage im Frontmatter eine zusätzliche Zeile, z. B.
+
+```liquid
+extra: {{ item.extra | json }}
+```
+
+Nach dem nächsten ZotFlow-Sync erscheint der Status. Welche Status als gelesen, in Arbeit oder nicht lesen gelten, steht in **Einstellungen → TagFlow Research → Lesestatus**; alle übrigen (New, To Read, Queued, kein Status) gelten als offen. Das Plugin schreibt den Status nie zurück.
 
 ## Konfiguration (`tagflow-config.json`)
 

@@ -106,6 +106,30 @@ export class TagFlowSettingTab extends PluginSettingTab {
 				})
 			);
 
+		new Setting(containerEl).setName("Lesestatus (Reading List+)").setHeading();
+		const list = (name: string, desc: string, key: "readDone" | "readActive" | "readSkip") =>
+			new Setting(containerEl)
+				.setName(name)
+				.setDesc(desc)
+				.addText((t) =>
+					t.setValue(s[key].join(", ")).onChange(async (v) => {
+						s[key] = v.split(",").map((x) => x.trim()).filter(Boolean);
+						await this.plugin.saveSettings();
+					})
+				);
+		new Setting(containerEl)
+			.setName("Feld im Extra-Feld")
+			.setDesc("Name des Felds im Zotero-Feld Extra (Reading List+: Read_Status). Gelesen wird es aus dem Frontmatter, entweder als read_status oder aus extra.")
+			.addText((t) =>
+				t.setValue(s.readStatusField).onChange(async (v) => {
+					s.readStatusField = v.trim() || DEFAULT_SETTINGS.readStatusField;
+					await this.plugin.saveSettings();
+				})
+			);
+		list("Gilt als gelesen", "Status, durch Komma getrennt.", "readDone");
+		list("Gilt als in Arbeit", "Status, durch Komma getrennt.", "readActive");
+		list("Nicht lesen", "Status, die aus der Leseempfehlung fallen.", "readSkip");
+
 		new Setting(containerEl).setName("Zotero-Tags").setHeading();
 		new Setting(containerEl)
 			.setName("Tag-Facette")

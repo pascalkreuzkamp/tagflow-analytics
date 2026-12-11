@@ -147,7 +147,7 @@ export class DataService {
 		for (const f of this.app.vault.getMarkdownFiles()) {
 			if (prefix && !f.path.startsWith(prefix)) continue;
 			const fm = this.app.metadataCache.getFileCache(f)?.frontmatter as Record<string, unknown> | undefined;
-			const meta = noteMetaFromFrontmatter(f.path, fm);
+			const meta = noteMetaFromFrontmatter(f.path, fm, this.settings.readStatusField);
 			if (meta) out.push(meta);
 		}
 		return out;

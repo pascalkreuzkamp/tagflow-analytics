@@ -176,6 +176,14 @@ describe("UI smoke test (jsdom)", () => {
 		expect(text()).toContain("nächste Arbeiten zu WM-Quant");
 	});
 
+	it("Lesen: Fortschritt und Vorschläge", () => {
+		click(root().querySelector('.tf-tab[data-tab="reading"]'));
+		expect(text()).toContain("gelesen");
+		expect(text()).toContain("Als Nächstes lesen");
+		expect(root().querySelectorAll(".tf-suggest li").length).toBe(25);
+		expect(root().querySelectorAll(".tf-read-topics tr").length).toBeGreaterThan(3);
+	});
+
 	it("Zeit", () => {
 		click(root().querySelector('.tf-tab[data-tab="time"]'));
 		expect(root().querySelectorAll(".tf-chart rect").length).toBeGreaterThan(10);

@@ -85,6 +85,7 @@ export interface Palette {
 	/** Interface font family for canvas text. */
 	font: string;
 	background: string;
+	reading: Record<"done" | "active" | "open" | "skip", string>;
 }
 
 const TOPICS = ["E1", "E2", "E3", "R1", "R2", "R3", "R4", "R5", "V1", "V2", "V3"];
@@ -110,5 +111,11 @@ export function readPalette(el: HTMLElement): Palette {
 		valueFill: v("--tf-value-fill", "--background-secondary"),
 		font: cs.getPropertyValue("--font-interface").trim() || "sans-serif",
 		background: v("--background-primary", "--background-primary"),
+		reading: {
+			done: v("--tf-read-done", "--color-green"),
+			active: v("--tf-read-active", "--color-yellow"),
+			open: v("--tf-read-open", "--text-faint"),
+			skip: v("--tf-read-skip", "--color-red"),
+		},
 	};
 }
