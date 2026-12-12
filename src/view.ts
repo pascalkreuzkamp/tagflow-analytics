@@ -1,4 +1,4 @@
-import { ItemView, WorkspaceLeaf, Setting } from 'obsidian';
+import { ItemView, WorkspaceLeaf, Setting, setIcon } from 'obsidian';
 import ForceGraph from 'force-graph';
 
 export const VIEW_TYPE_TAG_GRAPH = 'tagflow-graph-view';
@@ -101,7 +101,7 @@ export class TagGraphView extends ItemView {
         // 2. Prepare data
         this.refreshData();
 
-        // 3. Init graph (NO d3Force('link', null) — keep default forces!)
+        // 3. Init graph. Keep the default forces, the link force is tuned below.
         this.initGraph(graphLayer);
 
         // 4. Responsive resize
@@ -148,10 +148,10 @@ export class TagGraphView extends ItemView {
                 if (node.type === 'file' && node.meta) {
                     const m = node.meta;
                     let tip = `${node.name}`;
-                    if (m.beitragstyp) tip += `\nTyp: ${m.beitragstyp}`;
-                    if (m.relevanz) tip += `\nRelevanz: ${m.relevanz}/10`;
-                    if (m.positionierung) tip += `\nPositionierung: ${m.positionierung}`;
-                    if (m.forschungsgebiete?.length) tip += `\nGebiete: ${m.forschungsgebiete.join(', ')}`;
+                    if (m.beitragstyp) tip += `\nType: ${m.beitragstyp}`;
+                    if (m.relevanz) tip += `\nRelevance: ${m.relevanz}/10`;
+                    if (m.positionierung) tip += `\nPositioning: ${m.positionierung}`;
+                    if (m.forschungsgebiete?.length) tip += `\nDomains: ${m.forschungsgebiete.join(', ')}`;
                     return tip;
                 }
                 return node.name;
@@ -311,9 +311,7 @@ export class TagGraphView extends ItemView {
         this.graphInstance.d3ReheatSimulation();
     }
 
-    // ═══════════════════════════════════════════════════════════════
-    // SETTINGS OVERLAY
-    // ═══════════════════════════════════════════════════════════════
+    // Settings overlay
 
     createSettingsOverlay(container: HTMLElement) {
         const overlay = container.createDiv({ cls: 'tagflow-settings-overlay' });
@@ -346,8 +344,9 @@ export class TagGraphView extends ItemView {
         header.style.marginBottom = '10px';
         header.createEl('h3', { text: 'TagFlow Controls' }).style.margin = '0';
 
-        const refreshBtn = header.createEl('button', { text: '↻' });
-        refreshBtn.title = 'Graph aktualisieren';
+        const refreshBtn = header.createEl('button');
+        setIcon(refreshBtn, 'refresh-cw');
+        refreshBtn.title = 'Refresh graph';
         refreshBtn.style.cursor = 'pointer';
         refreshBtn.onclick = () => {
             this.refreshData();
@@ -355,12 +354,12 @@ export class TagGraphView extends ItemView {
             this.graphInstance?.d3ReheatSimulation();
         };
 
-        // ── FILTER ──
+        // Filter section
         this.createSection(overlay, 'Filter', (content: HTMLElement) => {
             // Search
             const searchDiv = content.createDiv();
             searchDiv.style.marginBottom = '8px';
-            const searchInput = searchDiv.createEl('input', { type: 'text', placeholder: 'Datei suchen...' });
+            const searchInput = searchDiv.createEl('input', { type: 'text', placeholder: 'Search files...' });
             Object.assign(searchInput.style, {
                 width: '100%', padding: '6px', borderRadius: '4px',
                 border: '1px solid #555', background: '#2a2a2a', color: '#ccc'
@@ -375,7 +374,7 @@ export class TagGraphView extends ItemView {
             });
 
             // Primary Tags only toggle
-            this.createToggle(content, 'Nur Primary Tags', this.showOnlyPrimaryTags, (val: boolean) => {
+            this.createToggle(content, 'Primary tags only', this.showOnlyPrimaryTags, (val: boolean) => {
                 this.showOnlyPrimaryTags = val;
                 this.refreshData();
                 this.updateGraph();
@@ -385,8 +384,8 @@ export class TagGraphView extends ItemView {
             // Folder Filter
             const folderDiv = content.createDiv();
             folderDiv.style.marginTop = '8px';
-            folderDiv.createEl('label', { text: 'Ordner' }).style.fontSize = '11px';
-            const folderInput = folderDiv.createEl('input', { type: 'text', placeholder: 'z.B. Promotion/Paper Collection' });
+            folderDiv.createEl('label', { text: 'Folder' }).style.fontSize = '11px';
+            const folderInput = folderDiv.createEl('input', { type: 'text', placeholder: 'e.g. Research/Paper Collection' });
             folderInput.value = this.plugin.settings.folderFilter || '';
             Object.assign(folderInput.style, {
                 width: '100%', padding: '4px', marginTop: '4px',
@@ -403,7 +402,7 @@ export class TagGraphView extends ItemView {
             };
 
             // Orphan Tags
-            this.createToggle(content, 'Verwaiste Tags', this.showOrphanTags, (val: boolean) => {
+            this.createToggle(content, 'Orphan tags', this.showOrphanTags, (val: boolean) => {
                 this.showOrphanTags = val;
                 this.refreshData();
                 this.updateGraph();
@@ -411,7 +410,7 @@ export class TagGraphView extends ItemView {
             });
 
             // Authors
-            this.createToggle(content, 'Autoren', this.plugin.settings.showAuthors, async (val: boolean) => {
+            this.createToggle(content, 'Authors', this.plugin.settings.showAuthors, async (val: boolean) => {
                 this.plugin.settings.showAuthors = val;
                 await this.plugin.saveSettings();
                 this.refreshData();
@@ -422,65 +421,65 @@ export class TagGraphView extends ItemView {
             // Dynamic Category Checkboxes
             const catLabel = content.createDiv();
             catLabel.style.marginTop = '8px';
-            catLabel.createEl('label', { text: 'Kategorien' }).style.fontSize = '11px';
+            catLabel.createEl('label', { text: 'Categories' }).style.fontSize = '11px';
             const catContainer = content.createDiv();
             catContainer.style.marginTop = '4px';
             this.rebuildCategoryCheckboxes(catContainer);
         });
 
-        // ── DARSTELLUNG ──
-        this.createSection(overlay, 'Darstellung', (content: HTMLElement) => {
-            this.createSliderSetting(content, 'Knotengröße', 0.5, 5, 0.1, this.plugin.settings.nodeSize || 1, async (val: number) => {
+        // Display section
+        this.createSection(overlay, 'Display', (content: HTMLElement) => {
+            this.createSliderSetting(content, 'Node size', 0.5, 5, 0.1, this.plugin.settings.nodeSize || 1, async (val: number) => {
                 this.plugin.settings.nodeSize = val;
                 await this.plugin.saveSettings();
                 this.refreshData();
                 this.updateGraph();
             });
 
-            this.createSliderSetting(content, 'Linkstärke', 0.5, 5, 0.1, 1, (val: number) => {
+            this.createSliderSetting(content, 'Link width', 0.5, 5, 0.1, 1, (val: number) => {
                 this.graphInstance?.linkWidth(val);
             });
 
-            this.createSliderSetting(content, 'Text ab Zoom', 0, 2, 0.1, 1, (_val: number) => {
+            this.createSliderSetting(content, 'Text from zoom', 0, 2, 0.1, 1, (_val: number) => {
                 // Reserved for text fade threshold
             });
 
-            this.createToggle(content, 'Pfeile', false, (val: boolean) => {
+            this.createToggle(content, 'Arrows', false, (val: boolean) => {
                 this.graphInstance?.linkDirectionalArrowLength(val ? 6 : 0);
             });
         });
 
-        // ── KRÄFTE ──
-        this.createSection(overlay, 'Kräfte', (content: HTMLElement) => {
-            this.createSliderSetting(content, 'Zentrum', 0, 1, 0.05, 0.3, (val: number) => {
+        // Forces section
+        this.createSection(overlay, 'Forces', (content: HTMLElement) => {
+            this.createSliderSetting(content, 'Center', 0, 1, 0.05, 0.3, (val: number) => {
                 const center = this.graphInstance?.d3Force('center');
                 if (center && center.strength) center.strength(val);
                 this.graphInstance?.d3ReheatSimulation();
             });
 
-            this.createSliderSetting(content, 'Abstoßung', -500, 0, 10, -100, (val: number) => {
+            this.createSliderSetting(content, 'Repulsion', -500, 0, 10, -100, (val: number) => {
                 this.graphInstance?.d3Force('charge')?.strength(val);
                 this.graphInstance?.d3ReheatSimulation();
             });
 
-            this.createSliderSetting(content, 'Link-Stärke', 0, 2, 0.1, 1, (val: number) => {
+            this.createSliderSetting(content, 'Link strength', 0, 2, 0.1, 1, (val: number) => {
                 this.graphInstance?.d3Force('link')?.strength(val);
                 this.graphInstance?.d3ReheatSimulation();
             });
 
-            this.createSliderSetting(content, 'Link-Distanz', 10, 200, 5, 50, (val: number) => {
+            this.createSliderSetting(content, 'Link distance', 10, 200, 5, 50, (val: number) => {
                 this.graphInstance?.d3Force('link')?.distance(val);
                 this.graphInstance?.d3ReheatSimulation();
             });
         });
 
-        // ── LEGENDE ──
-        this.createSection(overlay, 'Legende (Formen)', (content: HTMLElement) => {
+        // Legend section
+        this.createSection(overlay, 'Legend (shapes)', (content: HTMLElement) => {
             const shapes: string[][] = [
-                ['●', 'Empirisch'],
+                ['●', 'Empirical'],
                 ['◇', 'Survey'],
                 ['□', 'Benchmark'],
-                ['△', 'Theoretisch'],
+                ['△', 'Theoretical'],
                 ['⬡', 'Tool / Framework']
             ];
             shapes.forEach(([icon, label]: string[]) => {
@@ -497,9 +496,7 @@ export class TagGraphView extends ItemView {
         });
     }
 
-    // ═══════════════════════════════════════════════════════════════
-    // UI HELPERS
-    // ═══════════════════════════════════════════════════════════════
+    // UI helpers
 
     createSection(parent: HTMLElement, title: string, populate: (content: HTMLElement) => void) {
         const details = parent.createEl('details');
@@ -586,13 +583,11 @@ export class TagGraphView extends ItemView {
         });
 
         if (sortedGroups.length === 0) {
-            container.createEl('span', { text: 'Keine Kategorien gefunden' }).style.fontSize = '11px';
+            container.createEl('span', { text: 'No categories found' }).style.fontSize = '11px';
         }
     }
 
-    // ═══════════════════════════════════════════════════════════════
-    // DATA
-    // ═══════════════════════════════════════════════════════════════
+    // Data
 
     refreshData() {
         const allFiles = this.app.vault.getMarkdownFiles();
@@ -616,7 +611,7 @@ export class TagGraphView extends ItemView {
         const colorBy: string = this.plugin.settings.colorBy || 'domain';
         const nodeSize: number = this.plugin.settings.nodeSize || 1;
 
-        // ── Pre-collect ALL primary_tags globally ──
+        // Collect primary_tags across all files first
         const globalPrimaryTags = new Set<string>();
         files.forEach((file: any) => {
             const cache = this.app.metadataCache.getFileCache(file);
@@ -745,7 +740,7 @@ export class TagGraphView extends ItemView {
                     const isPrimary = globalPrimaryTags.has(normalizedBase) || globalPrimaryTags.has(tagName.toLowerCase());
                     const isWorkflowTag = allowedPrefixes.some((p: string) => tagName.startsWith(p));
 
-                    // Skip secondary tags if "Nur Primary Tags" is active
+                    // Skip secondary tags if "Primary tags only" is active
                     if (this.showOnlyPrimaryTags && !isPrimary) return;
 
                     const tagId = `tag_${tagName}`;

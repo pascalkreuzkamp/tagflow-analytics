@@ -108,14 +108,14 @@ class TagFlowSettingTab extends PluginSettingTab {
 		const { containerEl } = this;
 		containerEl.empty();
 
-		containerEl.createEl('h2', { text: 'TagFlow Analytics — Einstellungen' });
+		containerEl.createEl('h2', { text: 'TagFlow Analytics settings' });
 
-		// ── Datenquellen ──
-		containerEl.createEl('h3', { text: 'Datenquellen' });
+		// Data sources
+		containerEl.createEl('h3', { text: 'Data sources' });
 
 		new Setting(containerEl)
-			.setName('Ordner-Filter')
-			.setDesc('Nur Dateien aus diesem Ordner anzeigen (leer = gesamter Vault). Z.B. "Promotion/Paper Collection".')
+			.setName('Folder filter')
+			.setDesc('Only include files from this folder. Leave empty for the whole vault. Example: "Research/Paper Collection".')
 			.addText(text => text
 				.setPlaceholder('Paper Collection')
 				.setValue(this.plugin.settings.folderFilter)
@@ -125,8 +125,8 @@ class TagFlowSettingTab extends PluginSettingTab {
 				}));
 
 		new Setting(containerEl)
-			.setName('Erlaubte Tag-Prefixes')
-			.setDesc('Kommagetrennte Liste der Tag-Prefixes, die im Graph angezeigt werden. Z.B. "DOM/, CON/, MET/".')
+			.setName('Allowed tag prefixes')
+			.setDesc('Comma separated list of tag prefixes shown in the graph, for example "DOM/, CON/, MET/".')
 			.addTextArea(text => text
 				.setPlaceholder('DOM/, CON/, MET/, HW/, ARC/, FRA/, TOL/')
 				.setValue(this.plugin.settings.allowedTagPrefixes.join(', '))
@@ -138,12 +138,12 @@ class TagFlowSettingTab extends PluginSettingTab {
 					await this.plugin.saveSettings();
 				}));
 
-		// ── Darstellung ──
-		containerEl.createEl('h3', { text: 'Darstellung' });
+		// Display
+		containerEl.createEl('h3', { text: 'Display' });
 
 		new Setting(containerEl)
-			.setName('Knotengröße')
-			.setDesc('Multiplikator für die Knotengröße.')
+			.setName('Node size')
+			.setDesc('Multiplier for the node radius.')
 			.addSlider(slider => slider
 				.setLimits(0.5, 3, 0.1)
 				.setValue(this.plugin.settings.nodeSize)
@@ -154,8 +154,8 @@ class TagFlowSettingTab extends PluginSettingTab {
 				}));
 
 		new Setting(containerEl)
-			.setName('Autoren anzeigen')
-			.setDesc('Autoren-Knoten im Graph ein-/ausblenden.')
+			.setName('Show authors')
+			.setDesc('Show or hide author nodes.')
 			.addToggle(toggle => toggle
 				.setValue(this.plugin.settings.showAuthors)
 				.onChange(async (value) => {
@@ -164,8 +164,8 @@ class TagFlowSettingTab extends PluginSettingTab {
 				}));
 
 		new Setting(containerEl)
-			.setName('Größe nach Relevanz')
-			.setDesc('Knotengröße basierend auf dem Relevanz-Score (1-10) skalieren.')
+			.setName('Size by relevance')
+			.setDesc('Scale paper nodes by their relevance score (1 to 10).')
 			.addToggle(toggle => toggle
 				.setValue(this.plugin.settings.sizeByRelevance)
 				.onChange(async (value) => {
@@ -174,8 +174,8 @@ class TagFlowSettingTab extends PluginSettingTab {
 				}));
 
 		new Setting(containerEl)
-			.setName('Minimale Relevanz')
-			.setDesc('Papers unter diesem Score werden ausgeblendet.')
+			.setName('Minimum relevance')
+			.setDesc('Papers below this score are hidden.')
 			.addSlider(slider => slider
 				.setLimits(1, 10, 1)
 				.setValue(this.plugin.settings.minRelevance)
@@ -186,24 +186,24 @@ class TagFlowSettingTab extends PluginSettingTab {
 				}));
 
 		new Setting(containerEl)
-			.setName('Farbe nach')
-			.setDesc('Bestimmt die Farbgruppierung der Knoten.')
+			.setName('Color by')
+			.setDesc('How nodes are grouped into colors.')
 			.addDropdown(dropdown => dropdown
-				.addOption('domain', 'Forschungsgebiet')
-				.addOption('prefix', 'Tag-Prefix')
-				.addOption('type', 'Beitragstyp')
+				.addOption('domain', 'Research domain')
+				.addOption('prefix', 'Tag prefix')
+				.addOption('type', 'Contribution type')
 				.setValue(this.plugin.settings.colorBy)
 				.onChange(async (value: string) => {
 					this.plugin.settings.colorBy = value as 'domain' | 'prefix' | 'type';
 					await this.plugin.saveSettings();
 				}));
 
-		// ── Filter ──
+		// Filters
 		containerEl.createEl('h3', { text: 'Filter' });
 
 		new Setting(containerEl)
-			.setName('Ausgeblendete Kategorien')
-			.setDesc('Kommagetrennte Liste der Kategorien/Gruppen, die ausgeblendet werden.')
+			.setName('Hidden categories')
+			.setDesc('Comma separated list of categories or groups to hide.')
 			.addTextArea(text => text
 				.setPlaceholder('HW, TOL')
 				.setValue(this.plugin.settings.hiddenCategories.join(', '))
@@ -213,8 +213,8 @@ class TagFlowSettingTab extends PluginSettingTab {
 				}));
 
 		new Setting(containerEl)
-			.setName('Ausgeblendete Beitragstypen')
-			.setDesc('Kommagetrennt (empirisch, theoretisch, survey, benchmark, tool, framework).')
+			.setName('Hidden contribution types')
+			.setDesc('Comma separated (empirical, theoretical, survey, benchmark, tool, framework).')
 			.addTextArea(text => text
 				.setPlaceholder('survey, benchmark')
 				.setValue(this.plugin.settings.hiddenContribTypes.join(', '))

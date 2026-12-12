@@ -1,103 +1,63 @@
 # TagFlow Analytics
 
-An [Obsidian](https://obsidian.md) plugin that renders an interactive, force-directed **tag graph** for your vault — specifically designed for managing and exploring academic paper collections.
-
-![Obsidian Plugin](https://img.shields.io/badge/Obsidian-Plugin-7C3AED)
-![Version](https://img.shields.io/badge/version-1.0.0-blue)
-
----
+An [Obsidian](https://obsidian.md) plugin that draws an interactive, force-directed graph of the tags in your vault. I wrote it to explore my collection of research paper notes, so it understands paper metadata such as authors, relevance and contribution type.
 
 ## Features
 
-### Interactive Force Graph
-- Force-directed layout powered by [force-graph](https://github.com/vasturiano/force-graph) (D3-based)
-- Fully interactive: **pan, zoom, drag** nodes in real time
-- Click on any node to open the corresponding file in Obsidian
-- Hover preview: hovering over a paper node shows Obsidian's native page preview
+**Interactive graph.** The layout uses [force-graph](https://github.com/vasturiano/force-graph). You can pan, zoom and drag nodes. Clicking a node opens the note, and hovering over a paper shows the Obsidian page preview.
 
-### Tag & Taxonomy Visualization
-- Visualizes **nested/hierarchical tags** (e.g. `DOM/Machine_Learning`, `CON/Transformer`)
-- Configurable tag prefixes to filter which tags appear in the graph
-- **Primary Tags** (from frontmatter `primary_tags`) get a golden ring border and stronger link forces
-- Toggle to show **only primary tags** and hide secondary ones
-- Orphan tags (not connected to any file) can be toggled on/off
+**Nested tags.** Hierarchical tags like `DOM/Machine_Learning` or `CON/Transformer` become nodes. A list of allowed prefixes decides which tags appear. Tags listed under `primary_tags` in the frontmatter get a golden ring and pull their papers closer. Secondary and orphan tags can be hidden.
 
-### Paper Metadata Integration
-Reads YAML frontmatter from your paper notes:
+**Paper metadata.** The plugin reads these frontmatter fields:
 
-| Field | Description |
-|-------|-------------|
-| `tags` | Inline and frontmatter tags |
-| `primary_tags` | Tags marked as primary (highlighted in the graph) |
-| `authors` / `author` | Author nodes linked to papers |
-| `relevanz` / `relevance` | Relevance score (1–10) for sizing & filtering |
-| `beitragstyp` / `contribution_type` | Determines the node shape |
-| `forschungsgebiete` / `research_domains` | Used for domain-based color grouping |
-| `positionierung` / `positioning` | Shown in the tooltip |
+| Field | Used for |
+| --- | --- |
+| `tags` | Tag nodes (inline tags work too) |
+| `primary_tags` | Highlighted tags with stronger links |
+| `authors` or `author` | Author nodes linked to their papers |
+| `relevance` | Node size and the minimum relevance filter (1 to 10) |
+| `contribution_type` | Node shape |
+| `research_domains` | Color grouping by domain |
+| `positioning` | Shown in the tooltip |
 
-### Contribution Type Shapes
-Paper nodes use distinct shapes based on their contribution type:
+German field names (`relevanz`, `beitragstyp`, `forschungsgebiete`, `positionierung`) and values (`empirisch`, `theoretisch`) are accepted as well, because my own notes use them.
 
-| Shape | Type |
-|-------|------|
-| ● Circle | Empirical |
-| △ Triangle | Theoretical |
-| ◇ Diamond | Survey |
-| □ Square | Benchmark |
-| ⬡ Hexagon | Tool / Framework |
+**Shapes by contribution type.** Empirical papers are circles, theoretical ones triangles, surveys diamonds, benchmarks squares and tools or frameworks hexagons.
 
-### In-Graph Settings Overlay
-A fully interactive overlay panel with collapsible sections, directly inside the graph view:
+**Control panel.** An overlay in the top right corner of the graph has sections for filters (search, tags, authors, orphans, folder, categories), display (node size, link width, arrows) and forces (center, repulsion, link strength and distance), plus a legend.
 
-- **Filter**: Search files, toggle tags/authors/orphans, folder filter, category checkboxes
-- **Display**: Node size, link width, text zoom threshold, directional arrows
-- **Forces**: Center force, repulsion, link strength, link distance
-- **Legend**: Shape–type mapping reference
+**Link forces by type.** Links are not all equal. Domain tags pull hardest, then primary tags, then wikilinks and authors, and other entity tags only loosely:
 
-### Differential Link Forces
-Links have type-dependent strength and distance:
+| Link type | Strength | Distance |
+| --- | --- | --- |
+| Domain tag (`DOM/`) | 1.0 | 30 |
+| Primary tag | 0.7 | 60 |
+| Wikilink | 0.5 | 80 |
+| Author | 0.5 | 80 |
+| Other tag | 0.2 | 120 |
 
-| Link Type | Strength | Distance |
-|-----------|----------|----------|
-| Domain (`DOM/`) | Strong (1.0) | Close (30) |
-| Primary Tag | Medium (0.7) | Medium (60) |
-| Wikilink | Medium (0.5) | Medium (80) |
-| Author | Medium (0.5) | Medium (80) |
-| Entity Tag | Weak (0.2) | Far (120) |
-
-### Color Grouping
-Color nodes by one of three strategies:
-- **Domain** — based on `forschungsgebiete` or `DOM/` tags
-- **Prefix** — based on the first segment of the tag path
-- **Type** — based on contribution type
-
----
+**Colors.** Nodes can be colored by research domain, by the first segment of the tag, or by contribution type.
 
 ## Installation
 
-### Manual
-1. Download `main.js`, `styles.css`, and `manifest.json` from the latest release
-2. Create a folder `tagflow-analytics` in your vault's `.obsidian/plugins/` directory
-3. Copy the files into that folder
-4. Restart Obsidian and enable the plugin under *Settings → Community Plugins*
+The plugin is not in the community plugin list. To install it manually:
 
-### From Source
+1. Copy `main.js`, `styles.css` and `manifest.json` into `<vault>/.obsidian/plugins/tagflow-analytics/`.
+2. Restart Obsidian and enable the plugin under Settings, Community plugins.
+
+To build from source:
+
 ```bash
-cd tagflow-analytics
 npm install
 npm run build
 ```
-Copy the built files (`main.js`, `styles.css`, `manifest.json`) into your vault's `.obsidian/plugins/tagflow-analytics/` directory.
 
----
+`npm run dev` rebuilds on every change.
 
 ## Usage
 
-1. Open the graph via the **ribbon icon** (git-merge icon) or the command palette: `Open TagFlow Analytics Graph`
-2. Use the **settings overlay** (top-right corner) to adjust filters, display, and forces
-3. **Click** on a node to open the file — **hover** over paper nodes to preview them
+Open the graph with the ribbon icon or the command "Open TagFlow Analytics Graph". A paper note might look like this:
 
-### Example Frontmatter
 ```yaml
 ---
 type: paper
@@ -107,54 +67,31 @@ tags:
   - MET/Benchmark
 primary_tags:
   - Transformer
-  - Benchmark
 authors:
   - Jane Doe
   - John Smith
-relevanz: 8
-beitragstyp: empirisch
-forschungsgebiete:
+relevance: 8
+contribution_type: empirical
+research_domains:
   - Natural Language Processing
-positionierung: "Extends prior work on attention mechanisms"
+positioning: "Extends prior work on attention mechanisms"
 ---
 ```
 
----
+## Settings
 
-## Plugin Settings
-
-Configurable under *Settings → TagFlow Analytics*:
-
-| Setting | Description | Default |
-|---------|-------------|---------|
-| Folder Filter | Only scan files in this folder | `Paper Collection` |
-| Allowed Tag Prefixes | Comma-separated list of tag prefixes | `DOM/, CON/, MET/, HW/, ARC/, FRA/, TOL/` |
-| Node Size | Multiplier for node radius | `1.0` |
-| Show Authors | Toggle author nodes | `true` |
-| Size by Relevance | Scale paper nodes by their relevance score | `true` |
-| Min Relevance | Hide papers below this score | `1` |
-| Color By | Color grouping strategy | `domain` |
-| Hidden Categories | Comma-separated list of hidden groups | — |
-| Hidden Contrib Types | Comma-separated list of hidden contribution types | — |
-
----
-
-## Development
-
-```bash
-npm install        # Install dependencies
-npm run dev        # Start compilation in watch mode
-npm run build      # Build for production
-```
-
----
+| Setting | Default | Description |
+| --- | --- | --- |
+| Folder filter | `Paper Collection` | Only scan files in this folder |
+| Allowed tag prefixes | `DOM/, CON/, MET/, HW/, ARC/, FRA/, TOL/` | Tags with other prefixes are ignored |
+| Node size | `1.0` | Multiplier for the node radius |
+| Show authors | on | Show author nodes |
+| Size by relevance | on | Scale papers by relevance |
+| Minimum relevance | `1` | Hide papers below this score |
+| Color by | domain | Domain, tag prefix or contribution type |
+| Hidden categories | empty | Groups to hide |
+| Hidden contribution types | empty | Contribution types to hide |
 
 ## License
 
-[MIT](LICENSE)
-
----
-
-## Acknowledgments
-
-Built on the [Obsidian Sample Plugin](https://github.com/obsidianmd/obsidian-sample-plugin) template and powered by [force-graph](https://github.com/vasturiano/force-graph).
+MIT, see [LICENSE](LICENSE). The project started from the [Obsidian sample plugin](https://github.com/obsidianmd/obsidian-sample-plugin).
