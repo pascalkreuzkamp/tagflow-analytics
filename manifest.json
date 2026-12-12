@@ -1,0 +1,10 @@
+{
+	"id": "obsidian-tagflow-analytics",
+	"name": "TagFlow Analytics",
+	"version": "1.0.0",
+	"minAppVersion": "0.15.0",
+	"description": "Interactive tag graph with nested tags, paper metadata and filters.",
+	"author": "Pascal Kreuzkamp",
+	"authorUrl": "https://github.com/pascalkreuzkamp",
+	"isDesktopOnly": false
+}
