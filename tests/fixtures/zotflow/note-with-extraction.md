@@ -32,6 +32,7 @@ LeWM, DINO-WM und PLDM mit CEM auf Push-T.
 <!-- ZF_NOTE_END_MCFMS88H -->
 
 <!-- ZF_NOTE_BEG_TFX12345 -->
+<!-- ZF_NOTE_META data-schema-version="9" -->
 **TagFlow · LWM - Mapping Review**
 
 ```yaml

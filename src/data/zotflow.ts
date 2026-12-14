@@ -55,10 +55,15 @@ function lineAt(md: string, index: number): number {
 	return n;
 }
 
+/** Drop ZotFlow's meta comment (<!-- ZF_NOTE_META … -->) at the start of a region. */
+function stripMeta(text: string): string {
+	return text.replace(/^\s*<!-- ZF_NOTE_META[^\n]*-->\n?/, "");
+}
+
 function titleOf(text: string): string {
 	for (const l of text.split("\n")) {
 		const t = l.trim();
-		if (!t) continue;
+		if (!t || /^<!--.*-->$/.test(t)) continue;
 		const m = /^(?:#+\s*)?(?:\*\*|__)?(.*?)(?:\*\*|__)?$/.exec(t);
 		return (m ? m[1] : t).trim();
 	}
@@ -77,7 +82,8 @@ function linkOf(head: string): { link: string; page: string } {
 export function parseSourceNoteBody(md: string): SourceNoteBody {
 	const regions: NoteRegion[] = [];
 	for (const m of md.matchAll(REGION_RE)) {
-		regions.push({ key: m[1], text: m[2], title: titleOf(m[2]), line: lineAt(md, m.index ?? 0) });
+		const text = stripMeta(m[2]);
+		regions.push({ key: m[1], text, title: titleOf(text), line: lineAt(md, m.index ?? 0) });
 	}
 	const annotations: Annotation[] = [];
 	const lines = md.split("\n");
@@ -151,8 +157,9 @@ export function yamlBlockOf(text: string): string | null {
 /** The TagFlow extraction block of a project inside the note regions, or null. */
 export function findExtraction(body: SourceNoteBody, project: string, yaml: Yaml): ExtractionNote | null {
 	const wanted = (NOTE_TITLE_PREFIX + project).toLowerCase();
-	for (const r of body.regions) {
-		if (r.title.toLowerCase() !== wanted) continue;
+	const all = body.regions.filter((r) => r.title.toLowerCase() === wanted);
+	const dupNote = all.length > 1 ? [`${all.length} Extraktionsnotizen (${all.map((r) => r.key).join(", ")}), verwendet wird ${all[0].key}`] : [];
+	for (const r of all) {
 		const block = yamlBlockOf(r.text);
 		if (block === null) return { record: null, noteKey: r.key, line: r.line, errors: ["Extraktionsnotiz ohne YAML-Block"] };
 		let raw: unknown;
@@ -162,7 +169,7 @@ export function findExtraction(body: SourceNoteBody, project: string, yaml: Yaml
 			return { record: null, noteKey: r.key, line: r.line, errors: [`YAML: ${e instanceof Error ? e.message : String(e)}`] };
 		}
 		const { record, errors } = parseExtractionBlock(raw);
-		return { record, noteKey: r.key, line: r.line, errors };
+		return { record, noteKey: r.key, line: r.line, errors: [...dupNote, ...errors] };
 	}
 	return null;
 }

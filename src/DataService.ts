@@ -7,10 +7,10 @@ import { applySchema } from "./data/fields";
 import { buildProjectCorpus, noteMetaFromFrontmatter } from "./data/loader";
 import { Project, Yaml, parseProjectNote, renderProjectNote } from "./data/project";
 import type { ProjectSchema } from "./data/schema";
-import { ParsedNote, assembleEntries, findExtraction, parseSourceNoteBody } from "./data/zotflow";
+import { ParsedNote, assembleEntries, findExtraction, membership, parseSourceNoteBody } from "./data/zotflow";
 import { applyGroups } from "./data/query";
 import { resolveCitationsPath, resolveConfigPath } from "./settings";
-import type { Corpus, TagflowConfig } from "./types";
+import type { Corpus, NoteMeta, TagflowConfig } from "./types";
 
 export interface DataState {
 	corpus: Corpus;
@@ -114,7 +114,10 @@ export class DataService {
 			return null;
 		}
 
-		const parsedNotes = await this.readNotes(project?.name ?? "");
+		const legacyKeys = new Set(json ? legacyEntries(json, "").map((e) => e.key) : []);
+		const parsedNotes = await this.readNotes(project?.name ?? "", (m) =>
+			legacyKeys.has(m.zoteroKey) || !project?.collection || !m.collections || membership(m.collections, project.collection) !== null
+		);
 		const legacy = json ? legacyEntries(json, project?.name ?? "", project?.schema.version ?? 1) : [];
 		const assembled = assembleEntries(parsedNotes, legacy, {
 			collection: project?.collection ?? "",
@@ -177,7 +180,7 @@ export class DataService {
 	}
 
 	/** ZotFlow notes of the notes folder with parsed bodies (read only). */
-	private async readNotes(project: string): Promise<ParsedNote[]> {
+	private async readNotes(project: string, wanted: (m: NoteMeta) => boolean): Promise<ParsedNote[]> {
 		const folder = normalizePath(this.settings.notesFolder);
 		const prefix = folder === "/" || folder === "" ? "" : folder + "/";
 		const out: ParsedNote[] = [];
@@ -185,7 +188,7 @@ export class DataService {
 			if (prefix && !f.path.startsWith(prefix)) continue;
 			const fm = this.app.metadataCache.getFileCache(f)?.frontmatter as Record<string, unknown> | undefined;
 			const meta = noteMetaFromFrontmatter(f.path, fm, this.settings.readStatusField);
-			if (!meta) continue;
+			if (!meta || !wanted(meta)) continue;
 			const text = await this.app.vault.cachedRead(f);
 			const body = parseSourceNoteBody(text);
 			out.push({ meta, body, extraction: project ? findExtraction(body, project, this.yaml) : null });
