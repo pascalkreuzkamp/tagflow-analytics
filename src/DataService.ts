@@ -126,7 +126,10 @@ export class DataService {
 
 		const legacyKeys = new Set(json ? legacyEntries(json, "").map((e) => e.key) : []);
 		const parsedNotes = await this.readNotes(project?.name ?? "", (m) =>
-			legacyKeys.has(m.zoteroKey) || !project?.collection || !m.collections || membership(m.collections, project.collection) !== null
+			legacyKeys.has(m.zoteroKey) ||
+				!project?.collection ||
+				!m.collections ||
+				[project.collection, ...(project.context ?? []).map((c) => c.collection)].some((c) => membership(m.collections ?? [], c) !== null)
 		);
 		for (const n of parsedNotes) {
 			const want = this.pendingEdits.get(n.meta.zoteroKey);
@@ -138,6 +141,7 @@ export class DataService {
 		const assembled = assembleEntries(parsedNotes, legacy, {
 			collection: project?.collection ?? "",
 			subcollectionTopic: (project?.subcollectionsAs ?? "topic") === "topic",
+			context: this.settings.showExcluded ? project?.context ?? [] : [],
 		});
 		problems.push(...assembled.problems);
 		const entries = assembled.entries;

@@ -25,6 +25,8 @@ export interface NoteMeta {
 export interface Paper {
 	key: string;
 	included: boolean;
+	/** Label of the context collection (reviews, foundations …) for papers outside the corpus, else null. */
+	context: string | null;
 	exclusionCriterion: string | null;
 	/** False when the JSON has no extraction block for this key. */
 	extracted: boolean;

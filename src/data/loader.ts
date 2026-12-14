@@ -16,6 +16,8 @@ export interface SourceEntry {
 	note: NoteMeta | null;
 	record: ExtractionRecord | null;
 	topic: string;
+	/** Label of the context collection for papers outside the corpus (reviews, foundations …). */
+	context?: string;
 }
 
 type Obj = Record<string, unknown>;
@@ -132,7 +134,7 @@ export function buildProjectCorpus(entries: SourceEntry[], schema: ProjectSchema
 		allowed[f.id] = new Set(f.values);
 		order[f.id] = f.codes.length ? f.codes.map((c) => c.code) : f.type === "object" ? f.keys.map((k) => k.key) : [...f.values];
 	}
-	order.inclusion = ["included", "excluded"];
+	order.inclusion = ["included", "excluded", ...new Set(entries.map((e) => e.context ?? "").filter(Boolean))];
 	const roleId = (r: Parameters<typeof fieldRole>[1]) => fieldRole(schema, r)?.id;
 	const titleId = roleId("title");
 	const venueId = roleId("venue");
@@ -152,7 +154,7 @@ export function buildProjectCorpus(entries: SourceEntry[], schema: ProjectSchema
 			continue;
 		}
 		const rec = e.record;
-		const included = rec ? rec.included : true;
+		const included = e.context ? false : rec ? rec.included : true;
 		if (!included && !opts.includeExcluded) continue;
 		if (byKey.has(key)) {
 			warnings.push(`duplicate key ${key} skipped`);
@@ -194,7 +196,7 @@ export function buildProjectCorpus(entries: SourceEntry[], schema: ProjectSchema
 			values[f.id] = fv;
 		}
 		raw.topic = values.topic = topic ? [topic] : [];
-		raw.inclusion = values.inclusion = [included ? "included" : "excluded"];
+		raw.inclusion = values.inclusion = [e.context ?? (included ? "included" : "excluded")];
 		raw.tags = values.tags = tagValues(note, opts.tagNamespaces ?? []);
 		raw.reading = values.reading = [note?.readStatus ?? NO_STATUS];
 		raw.favorite = values.favorite = [];
@@ -215,6 +217,7 @@ export function buildProjectCorpus(entries: SourceEntry[], schema: ProjectSchema
 		const paper: Paper = {
 			key,
 			included,
+			context: e.context ?? null,
 			exclusionCriterion: rec?.exclusionCriterion ?? null,
 			extracted,
 			title,

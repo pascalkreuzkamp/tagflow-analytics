@@ -1,7 +1,7 @@
 import { ItemView, TFile, ViewStateResult, WorkspaceLeaf } from "obsidian";
 import type TagFlowPlugin from "../../main";
 import type { FacetState } from "../types";
-import { TabId, VIEW_TYPE_RESEARCH } from "./common";
+import { TabId, VIEW_TYPE_RESEARCH, checkbox } from "./common";
 import { GapsTab } from "./GapsTab";
 import { GraphTab } from "./GraphTab";
 import { MatrixTab } from "./MatrixTab";
@@ -205,11 +205,16 @@ export class ResearchView extends ItemView {
 			const link = bar.createEl("a", { cls: "tf-link", text: "Project note" });
 			link.addEventListener("click", () => void this.app.workspace.openLinkText(this.plugin.settings.projectPath, "", false));
 		}
+		checkbox(bar, s.project?.context?.length ? "Excluded and context papers" : "Excluded papers", this.plugin.settings.showExcluded, (v) => {
+			this.plugin.settings.showExcluded = v;
+			void this.plugin.saveSettings();
+		});
 		const info = bar.createDiv({ cls: "tf-banner-info" });
 		const incl = c.papers.filter((p) => p.included).length;
+		const ctxN = c.papers.filter((p) => p.context).length;
 		const fromNotes = c.papers.filter((p) => s.notes.get(p.key)?.extraction?.record).length;
 		info.setText(
-			`${incl} included papers${c.papers.length > incl ? ` + ${c.papers.length - incl} excluded` : ""} · ` +
+			`${incl} included papers${c.papers.length - incl - ctxN ? ` + ${c.papers.length - incl - ctxN} excluded` : ""}${ctxN ? ` + ${ctxN} context` : ""} · ` +
 				`${fromNotes} with extraction note · ${c.withoutNote.length} without ZotFlow note · ` +
 				(s.citations ? `${s.citations.edges.length} citation edges` : "no citation data")
 		);

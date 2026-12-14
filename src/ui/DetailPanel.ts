@@ -118,9 +118,10 @@ export class DetailPanel {
 			text: `Reading status: ${p.readStatus ? valueLabel(state, "reading", p.readStatus) : "no status"}${p.readStatusDate ? " (since " + p.readStatusDate.slice(0, 10) + ")" : ""}`,
 		});
 		const flags = card.createDiv({ cls: "tf-chips" });
-		if (!p.included) flags.createSpan({ cls: "tf-chip tf-chip-warn", text: `excluded${p.exclusionCriterion ? ": " + p.exclusionCriterion : ""}` });
+		if (p.context) flags.createSpan({ cls: "tf-chip", text: `context: ${p.context}` });
+		else if (!p.included) flags.createSpan({ cls: "tf-chip tf-chip-warn", text: `excluded${p.exclusionCriterion ? ": " + p.exclusionCriterion : ""}` });
 		if (!p.note) flags.createSpan({ cls: "tf-chip tf-chip-warn", text: "no ZotFlow note" });
-		if (!p.extracted) flags.createSpan({ cls: "tf-chip tf-chip-warn", text: "not extracted" });
+		if (!p.extracted && !p.context) flags.createSpan({ cls: "tf-chip tf-chip-warn", text: "not extracted" });
 		if (state.pending.has(p.key)) flags.createSpan({ cls: "tf-chip tf-chip-warn", text: "saved to Zotero, not yet synced" });
 		for (const g of p.values.group) flags.createSpan({ cls: "tf-chip", text: valueLabel(state, "group", g) });
 

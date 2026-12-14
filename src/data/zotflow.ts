@@ -221,6 +221,8 @@ export interface AssembleOptions {
 	collection: string;
 	/** Use the direct subcollection as topic. */
 	subcollectionTopic: boolean;
+	/** Context collections (label → path); their papers come without extraction. */
+	context?: { label: string; collection: string }[];
 }
 
 /**
@@ -239,7 +241,14 @@ export function assembleEntries(notes: ParsedNote[], legacy: LegacyEntry[], opts
 		if (seen.has(key)) continue;
 		const leg = legacyByKey.get(key);
 		const sub = n.meta.collections && opts.collection ? membership(n.meta.collections, opts.collection) : undefined;
-		if (sub === null) continue;
+		if (sub === null) {
+			const ctx = (opts.context ?? []).find((c) => n.meta.collections && membership(n.meta.collections, c.collection) !== null);
+			if (ctx) {
+				entries.push({ key, note: n.meta, record: null, topic: "", context: ctx.label });
+				seen.add(key);
+			}
+			continue;
+		}
 		const record = n.extraction?.record ?? leg?.record ?? null;
 		if (sub === undefined && !n.extraction?.record && !leg) continue;
 		if (n.extraction?.errors.length) problems.push(...n.extraction.errors.map((e) => `${key}: ${e}`));

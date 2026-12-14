@@ -60,8 +60,8 @@ export class TagFlowSettingTab extends PluginSettingTab {
 				})
 			);
 		new Setting(containerEl)
-			.setName("Show excluded papers")
-			.setDesc("Also loads papers excluded after extraction, as a separate grey group.")
+			.setName("Show excluded and context papers")
+			.setDesc("Also loads papers excluded after extraction and the context collections of the project (frontmatter context), shown grey and outside all analyses.")
 			.addToggle((t) =>
 				t.setValue(s.showExcluded).onChange(async (v) => {
 					s.showExcluded = v;

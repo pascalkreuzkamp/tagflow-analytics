@@ -31,6 +31,8 @@ export interface Project {
 	collection: string;
 	/** Field id the direct subcollections become (default "topic"), or "" for none. */
 	subcollectionsAs: string;
+	/** Further collections shown as context (reviews, foundations …), label → collection path. */
+	context?: { label: string; collection: string }[];
 	/** Research question and scope, for the prompts. */
 	description: string;
 	schema: ProjectSchema;
@@ -131,6 +133,7 @@ export function parseProjectNote(md: string, yaml: Yaml, fallbackName = ""): { p
 			library: str(fm.library) || "user",
 			collection: str(fm.collection),
 			subcollectionsAs: fm["subcollections-as"] === undefined ? "topic" : str(fm["subcollections-as"]),
+			context: parseContext(fm.context, errors),
 			description: str(fm.description),
 			schema,
 			criteria,
@@ -138,6 +141,18 @@ export function parseProjectNote(md: string, yaml: Yaml, fallbackName = ""): { p
 		},
 		errors,
 	};
+}
+
+/** `context:` in the frontmatter, a map label → collection path. */
+function parseContext(v: unknown, errors: string[]): { label: string; collection: string }[] {
+	if (v === undefined || v === null) return [];
+	if (typeof v !== "object" || Array.isArray(v)) {
+		errors.push("context must be a map label → collection path");
+		return [];
+	}
+	return Object.entries(v as Obj)
+		.map(([label, c]) => ({ label: label.trim(), collection: str(c).replace(/^\/+|\/+$/g, "") }))
+		.filter((c) => c.label && c.collection);
 }
 
 /** parseConfigObject needs the schema applied to the field registry first; callers do that. */
@@ -172,6 +187,7 @@ function frontmatterOf(p: Project): Obj {
 		library: p.library,
 		collection: p.collection,
 		"subcollections-as": p.subcollectionsAs,
+		...(p.context?.length ? { context: Object.fromEntries(p.context.map((c) => [c.label, c.collection])) } : {}),
 		"schema-version": p.schema.version,
 		...(p.description ? { description: p.description } : {}),
 	};

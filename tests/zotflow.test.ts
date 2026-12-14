@@ -81,6 +81,24 @@ describe("Papers aus Notizen zusammensetzen", () => {
 		const { entries } = assembleEntries([{ meta, body: { regions: [], annotations: [], attachments: [] }, extraction: null }], [], { collection: "06_Lesesammlung/03 Korpus nach Thema", subcollectionTopic: true });
 		expect(entries).toEqual([]);
 	});
+
+	it("context collections: papers without extraction, outside the analyses", () => {
+		const meta = { ...fixtureNotes()[0], zoteroKey: "CTX00001", collections: ["My Library/04_Context/Foundation/"] };
+		const opts = {
+			collection: "06_Lesesammlung/03 Korpus nach Thema",
+			subcollectionTopic: true,
+			context: [{ label: "Foundations", collection: "04_Context/Foundation" }],
+		};
+		const { entries } = assembleEntries([{ meta, body: { regions: [], annotations: [], attachments: [] }, extraction: null }], [], opts);
+		expect(entries).toEqual([expect.objectContaining({ key: "CTX00001", context: "Foundations", record: null, topic: "" })]);
+		const hidden = buildProjectCorpus(entries, LWM_SCHEMA, { includeExcluded: false });
+		expect(hidden.papers).toHaveLength(0);
+		const c = buildProjectCorpus(entries, LWM_SCHEMA, { includeExcluded: true });
+		const p = c.byKey.get("CTX00001")!;
+		expect(p.included).toBe(false);
+		expect(p.context).toBe("Foundations");
+		expect(p.values.inclusion).toEqual(["Foundations"]);
+	});
 });
 
 import { yamlBlockOf } from "../src/data/zotflow";
