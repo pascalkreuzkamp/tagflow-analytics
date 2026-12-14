@@ -25,3 +25,11 @@ describe("citations.json", () => {
 		expect(parseCitations("{}", new Set()).errors).toHaveLength(1);
 	});
 });
+
+describe("resolveCitationsPath", () => {
+	it("defaults to the project folder", async () => {
+		const { resolveCitationsPath, DEFAULT_SETTINGS } = await import("../src/settings");
+		expect(resolveCitationsPath({ ...DEFAULT_SETTINGS, projectPath: "Projekte/P/P.md", extractionPath: "" })).toBe("Projekte/P/citations.json");
+		expect(resolveCitationsPath({ ...DEFAULT_SETTINGS, projectPath: "Projekte/P/P.md", citationsPath: "x.json" })).toBe("x.json");
+	});
+});

@@ -117,6 +117,6 @@ export function resolveConfigPath(s: TagFlowSettings): string {
 
 export function resolveCitationsPath(s: TagFlowSettings): string {
 	if (s.citationsPath) return s.citationsPath;
-	const d = dirOf(s.extractionPath);
+	const d = dirOf(s.projectPath) || dirOf(s.extractionPath);
 	return d ? `${d}/citations.json` : "citations.json";
 }
