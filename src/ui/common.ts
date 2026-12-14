@@ -66,6 +66,12 @@ export function yearLabel(p: Paper): string {
 	return p.year ? String(p.year) : "o. J.";
 }
 
+/** Sets the colour index of a topic (position in the corpus topic order) on an element. */
+export function setTopicIdx(el: Element, topics: string[], value: string): void {
+	const i = topics.indexOf(value);
+	if (i >= 0) (el as HTMLElement | SVGElement).dataset.topicIdx = String(i % 12);
+}
+
 /** Topic code chip coloured by topic. */
 export function topicChip(parent: HTMLElement, p: Paper): HTMLElement {
 	const code = p.topicCode || "–";

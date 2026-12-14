@@ -6,7 +6,7 @@ import { clusterProfile, findBridges, knnEdges, labelPropagation, normalizeProfi
 import { FIELDS, FIELD_BY_ID, OTHER, clusterFields, isInformative } from "../data/fields";
 import { PLANNED_KEY, orderedValues } from "../data/store";
 import type { Paper } from "../types";
-import { ViewContext, checkbox, fieldLabel, labelled, readingConfig, select, slider } from "./common";
+import { ViewContext, checkbox, fieldLabel, labelled, readingConfig, select, setTopicIdx, slider } from "./common";
 import { STATE_LABELS, readingState } from "../analysis/reading";
 import { topicCode } from "../data/loader";
 import type { Tab, UpdateReason } from "./ResearchView";
@@ -996,7 +996,7 @@ export class GraphTab implements Tab {
 		const sw = (parent: HTMLElement, text: string, cls: string, topic?: string) => {
 			const row = parent.createDiv({ cls: "tf-legend-row" });
 			const s = row.createSpan({ cls: `tf-swatch ${cls}` });
-			if (topic) s.dataset.topic = topic;
+			if (topic) setTopicIdx(s, state.corpus.order.topic ?? [], topic);
 			row.createSpan({ text });
 			return s;
 		};
@@ -1010,10 +1010,7 @@ export class GraphTab implements Tab {
 		if (this.colorBy === "topic") {
 			const sec = el.createDiv({ cls: "tf-legend-sec" });
 			sec.createDiv({ cls: "tf-legend-title", text: "Farbe = Thema" });
-			for (const t of state.corpus.order.topic ?? []) {
-				const code = /^([A-Z]\d+)/.exec(t)?.[1] ?? "";
-				sw(sec, t, "tf-topic-swatch", code);
-			}
+			for (const t of state.corpus.order.topic ?? []) sw(sec, t, "tf-topic-swatch", t);
 		} else if (this.colorBy === "reading") {
 			const sec = el.createDiv({ cls: "tf-legend-sec" });
 			sec.createDiv({ cls: "tf-legend-title", text: "Farbe = Lesestatus" });

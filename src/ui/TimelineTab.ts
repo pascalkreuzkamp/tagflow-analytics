@@ -2,7 +2,7 @@ import { setTooltip } from "obsidian";
 import { bucketLabel, timeline } from "../analysis/timeline";
 import { FIELDS } from "../data/fields";
 import { orderedValues } from "../data/store";
-import { ViewContext, checkbox, fieldLabel, labelled, select } from "./common";
+import { ViewContext, checkbox, fieldLabel, labelled, select, setTopicIdx } from "./common";
 import type { Tab, UpdateReason } from "./ResearchView";
 
 const SVG = "http://www.w3.org/2000/svg";
@@ -95,7 +95,7 @@ export class TimelineTab implements Tab {
 	}
 
 	private seriesClass(i: number, value: string): { cls: string; topic?: string } {
-		if (this.field === "topic") return { cls: "tf-bar-topic", topic: /^([A-Z]\d+)/.exec(value)?.[1] };
+		if (this.field === "topic") return { cls: "tf-bar-topic", topic: value };
 		return { cls: `tf-bar-cat tf-cat-${i % 12}` };
 	}
 
@@ -133,7 +133,7 @@ export class TimelineTab implements Tab {
 				if (!n) return;
 				const { cls, topic } = this.seriesClass(si, s);
 				const r = el("rect", { x, y: y(acc + n), width: bw, height: Math.max(0.5, y(acc) - y(acc + n)), class: cls });
-				if (topic) r.setAttribute("data-topic", topic);
+				if (topic) setTopicIdx(r, ctx.data().corpus.order.topic ?? [], topic);
 				setTooltip(r as unknown as HTMLElement, `${bucketLabel(b)} · ${ctx.label(this.field, s)}: ${n}`);
 				r.addEventListener("click", () => {
 					const keys = ctx
@@ -155,7 +155,7 @@ export class TimelineTab implements Tab {
 			const row = legend.createDiv({ cls: "tf-legend-row" });
 			const { cls, topic } = this.seriesClass(si, s);
 			const sw = row.createSpan({ cls: `tf-swatch ${cls.replace("tf-bar", "tf-swatch-bar")}` });
-			if (topic) sw.dataset.topic = topic;
+			if (topic) setTopicIdx(sw, ctx.data().corpus.order.topic ?? [], topic);
 			row.createSpan({ text: ctx.label(this.field, s) });
 		});
 	}

@@ -236,6 +236,12 @@ describe("UI smoke test (jsdom)", () => {
 		click(root().querySelector('.tf-tab[data-tab="time"]'));
 		expect(root().querySelectorAll(".tf-chart rect").length).toBeGreaterThan(10);
 		expect(text()).toContain("Dynamik");
+		// bars and legend are coloured by topic index
+		const bars = [...root().querySelectorAll(".tf-chart rect.tf-bar-topic")];
+		expect(bars.length).toBeGreaterThan(10);
+		expect(bars.every((r) => r.getAttribute("data-topic-idx") !== null)).toBe(true);
+		expect(new Set(bars.map((r) => r.getAttribute("data-topic-idx"))).size).toBe(11);
+		expect(root().querySelectorAll(".tf-chart-legend [data-topic-idx]").length).toBe(11);
 	});
 
 	it("schreibt nie in die Extraktion", () => {
