@@ -181,19 +181,50 @@ export class DataService {
 
 	/** ZotFlow notes of the notes folder with parsed bodies (read only). */
 	private async readNotes(project: string, wanted: (m: NoteMeta) => boolean): Promise<ParsedNote[]> {
+		await this.metadataReady();
 		const folder = normalizePath(this.settings.notesFolder);
 		const prefix = folder === "/" || folder === "" ? "" : folder + "/";
 		const out: ParsedNote[] = [];
 		for (const f of this.app.vault.getMarkdownFiles()) {
 			if (prefix && !f.path.startsWith(prefix)) continue;
-			const fm = this.app.metadataCache.getFileCache(f)?.frontmatter as Record<string, unknown> | undefined;
+			let fm = this.app.metadataCache.getFileCache(f)?.frontmatter as Record<string, unknown> | undefined;
+			let text: string | null = null;
+			if (!fm) {
+				// Not indexed yet: read the frontmatter ourselves.
+				text = await this.app.vault.cachedRead(f);
+				fm = this.frontmatterOf(text);
+			}
 			const meta = noteMetaFromFrontmatter(f.path, fm, this.settings.readStatusField);
 			if (!meta || !wanted(meta)) continue;
-			const text = await this.app.vault.cachedRead(f);
+			text = text ?? (await this.app.vault.cachedRead(f));
 			const body = parseSourceNoteBody(text);
 			out.push({ meta, body, extraction: project ? findExtraction(body, project, this.yaml) : null });
 		}
 		return out;
+	}
+
+	private frontmatterOf(text: string): Record<string, unknown> | undefined {
+		const m = /^---\n([\s\S]*?)\n---/.exec(text);
+		if (!m) return undefined;
+		try {
+			const v = this.yaml.parse(m[1]);
+			return v && typeof v === "object" ? (v as Record<string, unknown>) : undefined;
+		} catch {
+			return undefined;
+		}
+	}
+
+	/** Wait (at most 20 s) until Obsidian has indexed the vault after startup. */
+	private metadataReady(): Promise<void> {
+		const mc = this.app.metadataCache as unknown as { resolved?: boolean; on(name: "resolved", cb: () => void): unknown; offref(ref: unknown): void };
+		if (mc.resolved !== false) return Promise.resolve();
+		return new Promise((resolve) => {
+			const ref = mc.on("resolved", () => {
+				mc.offref(ref);
+				resolve();
+			});
+			window.setTimeout(resolve, 20000);
+		});
 	}
 
 	private isNote(path: string): boolean {
