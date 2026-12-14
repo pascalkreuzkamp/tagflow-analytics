@@ -49,7 +49,7 @@ describe("Projektnotiz", () => {
 	});
 
 	it("context collections survive render and parse", () => {
-		const p = { ...lwmProject(), context: [{ label: "Reviews", collection: "04_Context/Surveys" }, { label: "Foundations", collection: "04_Context/Foundation" }] };
+		const p = { ...lwmProject(), context: [{ label: "Reviews", collection: "04_Context/Surveys" }, { label: "Foundations", collection: "04_Context/Foundation" }, { label: "Foundations", collection: "06_Lesesammlung/01 Foundations" }] };
 		const back = parseProjectNote(renderProjectNote(p, testYaml), testYaml);
 		expect(back.project.context).toEqual(p.context);
 		applySchema(LWM_SCHEMA);

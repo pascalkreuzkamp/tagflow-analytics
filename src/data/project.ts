@@ -146,7 +146,7 @@ export function parseProjectNote(md: string, yaml: Yaml, fallbackName = ""): { p
 	};
 }
 
-/** `context:` in the frontmatter, a map label → collection path. */
+/** `context:` in the frontmatter, a map label → collection path or list of paths. */
 function parseContext(v: unknown, errors: string[]): { label: string; collection: string }[] {
 	if (v === undefined || v === null) return [];
 	if (typeof v !== "object" || Array.isArray(v)) {
@@ -154,8 +154,15 @@ function parseContext(v: unknown, errors: string[]): { label: string; collection
 		return [];
 	}
 	return Object.entries(v as Obj)
-		.map(([label, c]) => ({ label: label.trim(), collection: str(c).replace(/^\/+|\/+$/g, "") }))
+		.flatMap(([label, c]) => (Array.isArray(c) ? c : [c]).map((x) => ({ label: label.trim(), collection: str(x).replace(/^\/+|\/+$/g, "") })))
 		.filter((c) => c.label && c.collection);
+}
+
+/** Context entries back to the frontmatter map; a label with several collections gets a list. */
+function renderContext(context: { label: string; collection: string }[]): Record<string, string | string[]> {
+	const out: Record<string, string[]> = {};
+	for (const c of context) (out[c.label] ??= []).push(c.collection);
+	return Object.fromEntries(Object.entries(out).map(([l, cs]) => [l, cs.length === 1 ? cs[0] : cs]));
 }
 
 /** parseConfigObject needs the schema applied to the field registry first; callers do that. */
@@ -190,7 +197,7 @@ function frontmatterOf(p: Project): Obj {
 		library: p.library,
 		collection: p.collection,
 		"subcollections-as": p.subcollectionsAs,
-		...(p.context?.length ? { context: Object.fromEntries(p.context.map((c) => [c.label, c.collection])) } : {}),
+		...(p.context?.length ? { context: renderContext(p.context) } : {}),
 		...(p.inbox ? { inbox: p.inbox } : {}),
 		"schema-version": p.schema.version,
 		...(p.description ? { description: p.description } : {}),
