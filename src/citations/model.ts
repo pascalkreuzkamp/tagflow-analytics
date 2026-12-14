@@ -180,7 +180,7 @@ const works = (v: unknown) => (Array.isArray(v) ? v.map(parseWork).filter((w): w
 
 export interface ParsedCitationFile {
 	store: CitationStore | null;
-	/** Edges of the old format from scripts/build_citations.py. */
+	/** Edges of the old format (written by the former Python script, before 3.0). */
 	legacyEdges: CitationEdge[] | null;
 	generated: string;
 	errors: string[];

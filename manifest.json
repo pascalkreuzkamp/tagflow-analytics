@@ -1,9 +1,9 @@
 {
-	"id": "obsidian-tagflow-analytics",
+	"id": "tagflow-analytics",
 	"name": "TagFlow Research",
-	"version": "2.0.0",
+	"version": "3.0.0",
 	"minAppVersion": "1.4.0",
-	"description": "Explore the extraction data of a systematic mapping review: faceted filters, gap heatmaps, research-gap cockpit, similarity graph and nearest neighbours of a planned paper.",
+	"description": "Systematic literature reviews on top of Zotero and ZotFlow: project schema, research-gap cards, heatmaps, similarity and citation graphs, snowballing, embeddable views.",
 	"author": "Pascal Leuthner",
 	"authorUrl": "https://github.com/97GP",
 	"isDesktopOnly": false

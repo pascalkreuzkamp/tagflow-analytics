@@ -1,122 +1,157 @@
 # TagFlow Research
 
-Obsidian-Plugin zur Auswertung eines systematischen Mapping Reviews. Es liest die Extraktionsdaten (`extraction_all.json`) und die Papernotizen und beantwortet drei Fragen:
+An Obsidian plugin for systematic literature and mapping reviews. Papers come from Zotero through the ZotFlow plugin, the review's coding scheme lives in a project note, and TagFlow answers three questions about the corpus:
 
-1. **Wo sind die Forschungslücken?** Heatmaps beliebiger Merkmalskombinationen und ein Cockpit der Lücken RG1–RG6.
-2. **Wie hängen die Arbeiten zusammen?** Ähnlichkeitsgraph, Merkmalsnetz, Zitate, Cluster und Brücken.
-3. **Wo liegt die eigene geplante Arbeit?** Nächste Nachbarn, Vergleichstabelle und die Kombinationen, die keine Arbeit abdeckt.
+1. **Where are the research gaps?** Heatmaps of any two dimensions and one card per research gap, with live status (open, thin, covered).
+2. **How do the papers relate?** Similarity graph, feature network, citation graph, clusters and bridges, and snowballing candidates from the reference lists.
+3. **Where does my own planned paper sit?** Nearest neighbours, a comparison table, and the combinations no paper covers.
 
-Version 2.0 ersetzt den Tag-Graphen aus 1.x vollständig. Die Plugin-ID `obsidian-tagflow-analytics` und die Befehls-ID `open-tagflow-graph` bleiben gleich.
+TagFlow reads only what ZotFlow writes into the vault. It never edits paper notes. Changes to extraction data go to Zotero (opt-in) and come back through ZotFlow.
 
-## Ansicht
+## Setup
 
-Befehl **TagFlow Research öffnen** (oder Symbol in der Seitenleiste). Links die Filter, in der Mitte die Reiter, rechts Paperliste und Detail. Filter und Auswahl gelten in allen Reitern.
+1. Install and set up ZotFlow so that every paper of the review has a note in one folder. In the note template, add these two frontmatter lines:
 
-| Bereich | Inhalt |
+   ```liquid
+   extra: {{ item.extra | json }}
+   collections: {{ item.itemPaths | json }}
+   ```
+
+2. Create a project note, for example `Projekte/My Review/My Review.md` (see [Project note](#project-note)).
+3. In **Settings → TagFlow Research**, set **Project note** and **Paper notes folder**.
+4. Run **Open TagFlow Research** from the command palette, or select the ribbon icon.
+
+## The research view
+
+The filter panel opens on the left, the analysis tabs in the middle and the paper view on the right. The filter and the selection apply in every tab.
+
+| Area | What it does |
 | --- | --- |
-| Filter | Eine Facette je Dimension mit Live-Zählern (Werte mit 0 bleiben grau sichtbar). Klick schaltet **neutral → muss → darf nicht**, Rechtsklick direkt auf „darf nicht“. Innerhalb einer Facette ODER (bei **Gruppen** UND, umschaltbar), zwischen Facetten UND. Volltextsuche über Titel, Kernaussage und Belegzitate. Presets speichern. |
-| Lücken | Eine Karte je Lücke aus der Konfiguration: Status offen / dünn / besetzt, Treffer, angrenzend besetzte Arbeiten, Paperlisten, **In Matrix zeigen**. |
-| Matrix | Zeilen × Spalten aus allen Dimensionen und Gruppen, globaler Filter als dritte Bedingung. Leere Zellen schraffiert, dünne Zellen orange umrandet. Absolut oder Anteil an Zeile/Spalte, Summen, Sortierung, Export als Markdown (Zwischenablage) und CSV. Presets bilden die Tabellen 3.2 und 3.3 des Mapping Review nach. |
-| Zusammenhänge | Graph der Paper: Ähnlichkeit (gewichtete Jaccard-Ähnlichkeit, k stärkste Kanten), Merkmalsnetz (Paper ↔ Werte einer Dimension), Zitate. Farbe = Thema oder Cluster, Form = D13, Umriss = gewählte Gruppe, Brücken markiert. **Bubbles**: benannte Hüllen um Paper mit demselben Wert einer Dimension (z. B. D4-Methode, Thema, Gruppe, Cluster, Zotero-Tags), mit Mindestgröße und Höchstzahl. |
-| Nachbarn | Die k nächsten Arbeiten zum geplanten Paper oder zu einem beliebigen Paper, Vergleichstabelle ✓ / ◐ / ✗ und „Was kein Nachbar abdeckt“ (Paare und Tripel ohne gemeinsames Paper). |
-| Lesen | Lesefortschritt aus dem Zotero-Plugin Reading List+ (gelesen / in Arbeit / offen / nicht lesen), gesamt und je Thema; „In Arbeit“, „Zuletzt gelesen“ und eine Rangliste **Als Nächstes lesen** (Ähnlichkeit zum Bezug, Rolle in den Lückenkarten, Zitate im Korpus), als Markdown-Checkliste kopierbar. Der Lesestatus ist außerdem Facette, Matrix-Dimension und Graph-Farbe. |
-| Zeit | Gestapelte Balken je Monat, aufgeteilt nach einer Dimension; Tabelle der Werte, die gerade voll laufen. |
+| Filter | One facet per dimension with live counts. Selecting a value cycles **neutral → must → must not**; right-click sets **must not** directly. Values of one facet combine with OR (groups with AND, switchable); facets combine with AND. Full-text search over title, key finding and evidence quotes. Saved filter presets. |
+| Gaps | One card per gap from the project note: status, hits, adjacent covered papers, paper lists, **Show in matrix**, **Copy code block**. |
+| Matrix | Rows × columns from any dimension or group, under the global filter. Empty cells are hatched, thin cells outlined. Absolute values or row and column shares, totals, sorting. **Copy Markdown**, **Save CSV**, **Copy code block**. |
+| Graph | Similarity graph (weighted Jaccard, k strongest edges), feature network (papers ↔ values of a dimension) or citation graph. Colour by topic, cluster or reading status; named bubbles around papers that share a value. **Save image** writes a PNG to the export folder. |
+| Neighbors | The k nearest papers to the planned paper or to any paper, comparison table ✓ / ◐ / ✗, and the value pairs and triples no neighbour covers. |
+| Citations | Fetch reference lists and citing works, see snowballing candidates (cited by the corpus, or citing it), add a candidate to Zotero or ignore it. |
+| Reading | Reading progress from Reading List+ overall and per topic, and a **Read next** ranking. |
+| Timeline | Stacked bars per month or year, split by a dimension, and the values that are filling up right now. |
+| Schema | Edit fields, values, aliases and the planned paper; check every extraction against the schema; copy prompts. |
 
-Klick auf ein Paper öffnet das Detail, Strg/Cmd-Klick (im Graphen auch Doppelklick) die Notiz.
+The paper view shows the title card, metadata, the extracted data (editable), the Zotero annotations, the screening note and the citations of the selected paper. It also follows the ZotFlow note you open.
 
-## Daten
+Select a paper to show it in the paper view. Ctrl/Cmd-select (in the graph also double-click) opens its note.
 
-| Quelle | Standardpfad im Vault | Zugriff |
-| --- | --- | --- |
-| Extraktion | `Promotion/Projects/World Model Compression/Research/Systematic Literature Review/extraction_all.json` | nur lesen |
-| Papernotizen (ZotFlow) | `Source/Mapping Review - LWM` | nur lesen (Frontmatter über den Metadaten-Cache) |
-| Konfiguration | `tagflow-config.json` neben der Extraktion | lesen und schreiben, wird beim ersten Start angelegt |
-| Zitate | `citations.json` neben der Extraktion | nur lesen, optional |
+## Project note
 
-Alle Pfade sind unter **Einstellungen → TagFlow Research** änderbar. Das Plugin schreibt nie in die Extraktion, die ZotFlow-Notizen oder Zotero. Es schreibt nur die Konfiguration und, auf Knopfdruck, CSV-Exporte neben die Konfiguration. Änderungen an den Dateien werden erkannt und neu geladen.
+A Markdown note with frontmatter and fenced YAML blocks. Text outside the blocks is yours: the schema editor rewrites only the blocks.
 
-Normalisierung: Alle Felder werden zu Listen. Werte `other: …` werden in Facetten und Matrix zu `other` zusammengefasst (im Detail vollständig). D9 wird auf die Ebenen-Codes A, B, C, D, D2, E abgebildet. Aus D6 und D14 entstehen die Facetten „Stärke berichtet“ und „Statistik berichtet“ (Wert nicht leer und nicht `none` / `not reported` / `not applicable`). Die Achsen kommen aus `extraction.axes`.
-
-## Lesestatus (Reading List+)
-
-Reading List+ speichert den Status im Zotero-Feld **Extra** als `Read_Status: <Status>` und `Read_Status_Date: <Datum>`. Das Plugin liest ihn aus dem Frontmatter der ZotFlow-Notiz, und zwar aus einem dieser Schlüssel:
-
-- `read_status` / `read_status_date` (oder `Read_Status`, `readStatus`), oder
-- `extra` (der ganze Extra-Text, die Zeilen werden darin gesucht).
-
-Damit ZotFlow das Feld schreibt, braucht die Notizvorlage im Frontmatter eine zusätzliche Zeile, z. B.
-
-```liquid
-extra: {{ item.extra | json }}
+```yaml
+---
+tagflow-project: true
+name: My Review
+library: user:1234567            # or group:7654321
+collection: My Review/Corpus     # papers of the corpus
+subcollections-as: topic         # subcollections become the topic dimension
+inbox: My Review/Snowballing     # where "Add paper" puts new papers
+context:                         # shown greyed out, outside all analyses
+  Reviews: My Review/Surveys
+  Foundations:
+    - My Review/Foundations
+    - Reading list/Foundations
+schema-version: 1
+---
 ```
 
-Nach dem nächsten ZotFlow-Sync erscheint der Status. Welche Status als gelesen, in Arbeit oder nicht lesen gelten, steht in **Einstellungen → TagFlow Research → Lesestatus**; alle übrigen (New, To Read, Queued, kein Status) gelten als offen. Das Plugin schreibt den Status nie zurück.
+Blocks, each as ` ```yaml tagflow-<name> `:
 
-## Konfiguration (`tagflow-config.json`)
+| Block | Content |
+| --- | --- |
+| `tagflow-fields` | Per field: `short`, `label`, `type` (`single`, `multi`, `text`, `number`, `object`), `values`, `null`, `keys`, `codes`, `aliases` (old value → new value), `prompt`, `evidence`, `facet`, `matrix`, `role`, `since`. |
+| `tagflow-criteria` | Inclusion and exclusion criteria for the screening prompt. |
+| `tagflow-groups` | Named conditions, e.g. `weight_compression: {field: D4, in: [PTQ, QAT, pruning]}`. |
+| `tagflow-gaps` | Research gaps: `id`, `title`, `question`, `query`, `context_query`, `thresholds`, `papers`, `matrix`. |
+| `tagflow-planned` | Profile of the planned paper. |
+| `tagflow-presets` | Filter presets. |
+| `tagflow-matrix` | Matrix presets: `id`, `label`, `rows`, `cols`, optional `filter`. |
+| `tagflow-weights` | Weights of the similarity per field. |
 
-```json
-{
-  "groups": {
-    "weight_compression": { "label": "Gewichtskompression", "field": "D4", "in": ["PTQ", "QAT", "pruning"] },
-    "shift_tested": { "label": "Verschiebung getestet", "field": "D7", "exists": true }
-  },
-  "gaps": [
-    {
-      "id": "RG2",
-      "title": "RG2 Kompression × visuelle Verschiebung",
-      "question": "…",
-      "query": { "all": [{ "group": "weight_compression" }, { "group": "visual_shift" }, { "group": "x1" }] },
-      "context_query": { "all": [{ "group": "compression" }, { "group": "x1" }] },
-      "context_label": "andere Kompression × Shift (X1)",
-      "thresholds": { "open": 0, "thin": 2 },
-      "note": "…",
-      "papers": [],
-      "matrix": { "preset": "d4_x_d7" }
-    }
-  ],
-  "planned_paper": { "label": "Geplantes Paper 1", "topic": "E1 Kompression und Hardware", "values": { "D4": ["PTQ"] } },
-  "presets": { "…": { "label": "…", "filter": { "facets": {}, "modes": {}, "search": "" } } },
-  "matrix_presets": [{ "id": "d4_x_d7", "label": "D4 × D7", "rows": { "field": "D4" }, "cols": { "field": "D7" } }],
-  "similarity": { "weights": { "D1": 1, "D2": 1, "D3": 1, "D4": 2, "D5": 1, "D7": 1, "D9": 1, "D12": 0.5, "topic": 1 } }
-}
+**Query language** (groups, gaps, code blocks): `all` / `any` / `none`, nested freely. A condition is `{field, in | eq | not_in | exists}` or `{group}`. `exists: true` means at least one value other than `none`, `not reported` or `not applicable`. Fields can be written as id or short code (`D8a`, `topic`).
+
+### Extraction data
+
+Each paper's extraction is a child note in Zotero titled **TagFlow · \<project\>** with one YAML block (`project`, `schema_version`, `included`, `values`, `text`, `evidence`). ZotFlow brings it into the paper note; TagFlow reads it from there. To create these notes:
+- **Edit** in the paper view, or
+- paste an LLM answer to the extraction prompt, or
+- run **Push extractions to Zotero** for a batch, with a dry run first.
+
+## Embedding views in notes
+
+A `tagflow` code block shows a live view of the active project in any note and updates when the data changes:
+
+````markdown
+```tagflow
+view: matrix              # matrix | gaps | papers | timeline
+preset: topic_x_features  # or rows: topic / cols: D4
+filter:
+  topic: [E1, "!R2"]      # value, code or label; "!" excludes
 ```
+````
 
-Abfragesprache: `all` / `any` / `none` beliebig verschachtelt; Bedingungen `{ "field", "in" | "eq" | "not_in" | "exists" }` oder `{ "group" }`. Mehrere Operatoren in einer Bedingung gelten gemeinsam. `exists: true` heißt: mindestens ein Wert außer `none`, `not reported`, `not applicable`. Kurzformen: `D1`–`D16`, `D8a`, `D8b`, `D12` (Kategorien), `X1`, `X2`, `topic` (Code wie `E1` oder voller Name), `axes`, `review_status`, `source`, `year`. Bei `D9` gelten Codes (`A`, `D2`) und volle Werte. Lücken mit `"query": null` erscheinen als manuelle Karte mit der Liste aus `papers`.
+| Key | Meaning |
+| --- | --- |
+| `view` | `matrix`, `gaps`, `papers` (table with links to the notes), `timeline` (chart with table) |
+| `filter`, `where`, `group`, `search` | Which papers. `where` takes the query language. |
+| `gap` | Gaps view: only these gaps. Papers view: the hits of these gaps. |
+| `base` | `included` (default) or `all` (also excluded and context papers, if loaded) |
+| `preset`, `rows`, `cols`, `mode`, `sort`, `hide-empty` | Matrix |
+| `columns`, `sort`, `limit` | Papers: columns such as `year`, `topic`, `authors`, `venue`, any field |
+| `list` | Gaps: list the papers under the table |
+| `by`, `grain`, `from`, `max-series` | Timeline |
+| `project`, `caption` | Show the block only for this project; a title line |
 
-Ungültige Einträge werden beim Laden gemeldet (Hinweise oben in der Ansicht) und übersprungen; die Datei selbst wird dabei nicht verändert.
+You don't have to write blocks by hand: **Copy code block** in the Gaps, Matrix and Timeline tabs copies one with the current settings and global filter.
 
-## Zitationskanten (`scripts/build_citations.py`)
+**Static export:** **Export project overview to Markdown** (command, or **Export** in the project bar) writes `Overview.md` (gaps with hits, every matrix preset, timeline), `Papers.md` and `Timeline by topic.svg` to `Export/` next to the project note. Each export overwrites these files.
 
-Das Plugin bleibt offline. Die Zitatdaten erzeugt ein Python-Skript (nur Standardbibliothek, Python ≥ 3.9):
+## Commands
 
-```bash
-# Stichprobe von 10 Arbeiten, Trefferquote prüfen
-python3 scripts/build_citations.py --vault "/Pfad/zum/Obsidian Vault" --sample 10 --out /tmp/citations-sample.json
+| Command | |
+| --- | --- |
+| Open TagFlow Research | Opens the research view and both side panels. |
+| Reload data | Reads notes, project note and citations again (normally automatic). |
+| Add paper to Zotero by DOI | DOI, arXiv id or Semantic Scholar link → new item in the project's `inbox` collection. |
+| Push extractions to Zotero | Batch import of extraction blocks, with dry run. |
+| Export project overview to Markdown | Static export, see above. |
 
-# vollständiger Lauf, schreibt citations.json neben extraction_all.json
-python3 scripts/build_citations.py --vault "/Pfad/zum/Obsidian Vault"
-```
+## Reading status (Reading List+)
 
-Das Skript löst jede eingeschlossene Arbeit über die Semantic Scholar Graph API auf (DOI, arXiv-ID, sonst Titel) und nutzt OpenAlex (`referenced_works`) als Rückfall. Es behält nur Kanten zwischen zwei Arbeiten des Korpus (Abgleich über Semantic-Scholar-ID, DOI, arXiv-ID, notfalls normalisierten Titel). Antworten werden in `~/.cache/tagflow-citations` gecacht, Wiederholungen sind schnell.
+Reading List+ stores the status in the Zotero **Extra** field as `Read_Status: <status>`. TagFlow reads it from the `extra` frontmatter key (or `read_status`). Which statuses count as read, in progress or skipped is set in **Settings → TagFlow Research → Reading status**. TagFlow never writes the status back.
 
-- `S2_API_KEY`: optionaler Semantic-Scholar-Schlüssel. Ohne Schlüssel wartet das Skript gut 3 s zwischen Anfragen; ein voller Lauf dauert dann etwa 15–30 Minuten.
-- `OPENALEX_MAILTO`: optionale Kontaktadresse für den „polite pool“ von OpenAlex.
+## Privacy and network access
 
-Gesendet werden nur DOIs, arXiv-IDs und Titel der Arbeiten an api.semanticscholar.org und api.openalex.org. Ausgabe: `{ "generated", "edges": [{ "from", "to", "via" }], "unresolved", "in_corpus_citations", "hit_rate", … }`. Im Graphen: Modus **Zitate** oder **Zitate als Ebene**, Knotengröße **Zitate im Korpus**.
+- **Offline by default.** Without **Allow network access** (**Settings → TagFlow Research → Zotero and network**), TagFlow makes no network requests. There is no telemetry.
+- **With network access**, TagFlow connects only when you start an action:
 
-## Entwicklung
+  | Service | When | What is sent |
+  | --- | --- | --- |
+  | Zotero Web API (`api.zotero.org`) | Saving an extraction, **Push extractions**, **Add paper** | Your API key, the extraction note contents, Zotero keys, the new item's metadata and collection names |
+  | Semantic Scholar (`api.semanticscholar.org`) | **Fetch** in the Citations tab, **Add paper** | DOIs, arXiv ids and titles of the papers |
+  | OpenAlex (`api.openalex.org`) | **Fetch**, for papers without a reference list on Semantic Scholar | DOIs, titles and OpenAlex ids |
+
+- **Keys:** the Zotero, Semantic Scholar and OpenAlex API keys are stored unencrypted in `.obsidian/plugins/tagflow-analytics/data.json` in your vault. Don't sync or share that file if others must not see the keys.
+- **Writes in the vault:** the project note (schema editor, presets), `citations.json` in the project folder, and files in the project's `Export/` folder. TagFlow never writes to ZotFlow notes or the legacy extraction file. It writes to Zotero only through the actions above; before an edit it checks the version so changes made in Zotero meanwhile are not overwritten.
+- After a Zotero write, TagFlow asks ZotFlow to sync, if ZotFlow is installed.
+
+## Development
 
 ```bash
 npm install
-npm run dev      # esbuild im Watch-Modus
-npm run build    # Typprüfung und Produktions-Build nach main.js
-npm test         # vitest: Zahlen des Mapping Review, Analysen, DOM-Smoke-Test
+npm run dev      # esbuild in watch mode
+npm run build    # type check and production build to main.js
+npm test         # vitest: numbers of the mapping review, analyses, DOM tests
+npx eslint src main.ts
 ```
 
-Aufbau: `src/data` (Loader, Abfragesprache, Konfiguration, Filterzustand) und `src/analysis` (Matrix, Lücken, Ähnlichkeit, Kookkurrenz, Zeit) sind reine Funktionen ohne Obsidian-Import. `src/DataService.ts` verbindet sie mit dem Vault, `src/ui` enthält die Ansicht. Die Tests in `tests/` prüfen unter anderem jede Zelle der Tabellen 3.2 und 3.3 gegen `tests/fixtures`.
+`src/data`, `src/analysis`, `src/citations` and `src/report` are pure functions without Obsidian imports. `src/DataService.ts` connects them with the vault and the network, and `src/ui` holds the views. The tests check every cell of tables 3.2 and 3.3 of the LWM mapping review against `tests/fixtures`.
 
-Manuelle Installation: `main.js`, `manifest.json` und `styles.css` nach `<Vault>/.obsidian/plugins/obsidian-tagflow-analytics/` kopieren (bzw. in den vorhandenen Plugin-Ordner), Obsidian neu laden und das Plugin unter **Einstellungen → Community-Plugins** aktivieren.
-
-## Datenschutz
-
-Keine Netzwerkzugriffe aus dem Plugin, keine Telemetrie. Netzwerkzugriffe macht nur das separat und manuell gestartete Skript `build_citations.py`.
+Manual installation: copy `main.js`, `manifest.json` and `styles.css` to `<Vault>/.obsidian/plugins/tagflow-analytics/`, reload Obsidian and enable the plugin in **Settings → Community plugins**.
