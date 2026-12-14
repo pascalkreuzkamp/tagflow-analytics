@@ -313,7 +313,7 @@ export class DetailPanel {
 		const inc = cit.edges.filter((e) => e.to === p.key).map((e) => byKey.get(e.from)).filter((x): x is Paper => !!x);
 		const sec = this.root.createEl("details", { cls: "tf-section" });
 		sec.createEl("summary", { text: `Citations in corpus (cites ${out.length} · cited by ${inc.length})` });
-		for (const [title, list] of [["zitiert", out], ["cited by", inc]] as const) {
+		for (const [title, list] of [["cites", out], ["cited by", inc]] as const) {
 			if (!list.length) continue;
 			sec.createEl("h6", { text: title });
 			const box = sec.createDiv({ cls: "tf-paper-list" });

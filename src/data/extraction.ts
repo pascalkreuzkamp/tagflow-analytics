@@ -142,7 +142,7 @@ export function inferLegacySchema(json: unknown): ProjectSchema {
 		const short = (prefixes.get(pre) ?? 0) === 1 && pre !== id && /^[A-Z]\d*$/.test(pre) ? pre : id;
 		fields.push(makeField(id, { short, label: id, type, values, keys, facet: type !== "text" && (values.length > 0 || type === "object") }));
 	}
-	fields.push(makeField("source", { label: "Quelle", type: "single", role: "source", evidence: false }));
+	fields.push(makeField("source", { label: "Source", type: "single", role: "source", evidence: false }));
 	const role = (id: string, r: SchemaField["role"]) => {
 		const f = fields.find((x) => x.id === id);
 		if (f) f.role = r;

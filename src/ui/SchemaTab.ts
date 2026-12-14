@@ -134,7 +134,7 @@ export class SchemaTab implements Tab {
 			name.createSpan({ cls: "tf-muted", text: ` ${f.label}` });
 			if (f.prompt) name.setAttr("title", f.prompt);
 			tr.createEl("td", { text: TYPE_LABELS[f.type] + (f.role ? ` (${f.role})` : "") });
-			tr.createEl("td", { text: f.type === "object" ? `${f.keys.length} keys` : f.values.length ? String(f.values.length) : "frei" });
+			tr.createEl("td", { text: f.type === "object" ? `${f.keys.length} keys` : f.values.length ? String(f.values.length) : "free" });
 
 			const facet = tr.createEl("td").createEl("select", { cls: "dropdown" });
 			for (const v of ["true", "more", "false"]) facet.createEl("option", { value: v, text: FACET_LABELS[v] }).selected = String(f.facet) === v;

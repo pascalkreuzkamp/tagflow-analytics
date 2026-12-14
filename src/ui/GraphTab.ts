@@ -249,8 +249,8 @@ export class GraphTab implements Tab {
 		select(
 			labelled(bar, "Outside filter"),
 			[
-				{ value: "dim", label: "abblenden" },
-				{ value: "remove", label: "entfernen" },
+				{ value: "dim", label: "dim" },
+				{ value: "remove", label: "remove" },
 			],
 			this.outside,
 			(v) => {
@@ -261,7 +261,7 @@ export class GraphTab implements Tab {
 		select(
 			labelled(bar, "Size"),
 			[
-				{ value: "uniform", label: "einheitlich" },
+				{ value: "uniform", label: "uniform" },
 				{ value: "degree", label: "Degree" },
 				{ value: "citations", label: hasCites ? "Citations in corpus" : "Citations (no data)" },
 			],
