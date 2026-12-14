@@ -1341,3 +1341,14 @@
 	padding: var(--size-4-2) 0;
 	justify-content: flex-end;
 }
+
+/* Collapsed section with the less important facets */
+.tagflow-research .tf-facets-more {
+	margin-top: var(--size-4-3);
+	padding-top: var(--size-4-2);
+	border-top: 1px solid var(--background-modifier-border);
+}
+
+.tagflow-research .tf-more-head .tf-facet-title {
+	color: var(--text-muted);
+}

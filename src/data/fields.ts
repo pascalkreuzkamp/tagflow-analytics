@@ -4,15 +4,15 @@
  * the project schema. `applySchema` swaps the schema part; everything else
  * reads the registry through the functions below.
  */
-import { DEFAULT_NULLS, ProjectSchema, SchemaField, codeOf } from "./schema";
+import { DEFAULT_NULLS, FacetLevel, ProjectSchema, SchemaField, codeOf } from "./schema";
 
 export interface FieldDef {
 	id: string;
 	/** Short code shown in the UI and accepted in queries, e.g. "D8a". */
 	short: string;
 	label: string;
-	/** Shown as a facet in the filter panel. */
-	facet: boolean;
+	/** Facet in the filter panel: true, "more" (collapsed under "Weitere Felder") or false. */
+	facet: FacetLevel;
 	/** Selectable as matrix row/column and graph dimension. */
 	matrix: boolean;
 	/** Schema definition; undefined for built-in fields. */
@@ -24,8 +24,8 @@ const BUILTIN_HEAD: FieldDef[] = [
 	{ id: "reading", short: "Lesestatus", label: "Lesestatus", facet: true, matrix: true },
 ];
 const BUILTIN_TAIL: FieldDef[] = [
-	{ id: "group", short: "Gruppen", label: "Gruppen", facet: true, matrix: true },
-	{ id: "year", short: "Jahr", label: "Jahr", facet: true, matrix: true },
+	{ id: "group", short: "Gruppen", label: "Gruppen", facet: "more", matrix: true },
+	{ id: "year", short: "Jahr", label: "Jahr", facet: "more", matrix: true },
 	{ id: "inclusion", short: "Einschluss", label: "Einschluss", facet: true, matrix: false },
 	{ id: "tags", short: "Tags", label: "Zotero-Tags", facet: true, matrix: true },
 ];

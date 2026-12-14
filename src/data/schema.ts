@@ -9,6 +9,9 @@ export type FieldType = "single" | "multi" | "text" | "number" | "object";
 /** Special meaning of a field for the UI (one field per role). */
 export type FieldRole = "title" | "venue" | "key_finding" | "status" | "comment" | "source";
 
+/** true = facet in the filter, "more" = under "Weitere Felder" (collapsed), false = no facet. */
+export type FacetLevel = boolean | "more";
+
 export interface SchemaField {
 	/** Key in the extraction block, e.g. "D4_efficiency_method". */
 	id: string;
@@ -31,7 +34,7 @@ export interface SchemaField {
 	keys: { key: string; label: string }[];
 	/** Old value → current value, applied when reading notes. */
 	aliases: Record<string, string>;
-	facet: boolean;
+	facet: FacetLevel;
 	matrix: boolean;
 	/** Question for the extraction prompt. */
 	prompt: string;
@@ -146,7 +149,7 @@ export function parseSchema(raw: unknown, version = 1): { schema: ProjectSchema;
 				codes: labelled(d.codes, "code").map((c) => ({ code: c.code, label: c.label })),
 				keys: labelled(d.keys, "key").map((k) => ({ key: k.key, label: k.label })),
 				aliases,
-				facet: bool(d.facet),
+				facet: d.facet === "more" ? "more" : bool(d.facet),
 				matrix: bool(d.matrix),
 				prompt: str(d.prompt),
 				role: ROLES.includes(role) ? role : null,

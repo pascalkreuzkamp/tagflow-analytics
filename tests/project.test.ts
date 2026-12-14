@@ -62,3 +62,14 @@ describe("Projektnotiz", () => {
 		}
 	});
 });
+
+describe("facet level", () => {
+	it("reads and writes facet: more", () => {
+		const { schema } = parseSchema({ a: { type: "single", values: ["x"], facet: "more" }, b: { type: "multi", values: ["y"] }, c: { type: "single", facet: false } }, 1);
+		expect(schema.fields.map((f) => f.facet)).toEqual(["more", true, false]);
+		const o = schemaToObject(schema) as Record<string, Record<string, unknown>>;
+		expect(o.a.facet).toBe("more");
+		expect(o.b.facet).toBeUndefined();
+		expect(parseSchema(o, 1).schema.fields.map((f) => f.facet)).toEqual(["more", true, false]);
+	});
+});

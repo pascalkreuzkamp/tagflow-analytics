@@ -1,5 +1,5 @@
 import { Notice, setIcon } from "obsidian";
-import { FIELDS } from "../data/fields";
+import { FIELDS, FieldDef } from "../data/fields";
 import { cloneFilter, facetCounts, isFilterEmpty, modeOf, orderedValues } from "../data/store";
 import { ViewContext, button, fieldLabel, select } from "./common";
 import { ConfirmModal, PromptModal } from "./PromptModal";
@@ -9,7 +9,8 @@ const STATE_ICON: Record<string, string> = { "1": "plus", "-1": "minus" };
 
 /** Left column: count, reset, presets, search, scope chip and one facet per dimension. */
 export class FilterPanel {
-	private open = new Set<string>(["topic", "group"]);
+	private open = new Set<string>(["topic"]);
+	private moreOpen = false;
 	private facetsEl!: HTMLElement;
 	private headEl!: HTMLElement;
 	private searchEl!: HTMLInputElement;
@@ -88,66 +89,87 @@ export class FilterPanel {
 	}
 
 	private renderFacets() {
-		const state = this.ctx.data();
 		const { store } = this.ctx;
 		const s = this.ctx.plugin.settings;
-		const papers = state.corpus.papers;
 		const scrollTop = this.root.scrollTop;
 		this.facetsEl.empty();
+		const more: FieldDef[] = [];
 		for (const f of FIELDS) {
 			if (!f.facet) continue;
 			if (f.id === "tags" && !s.tagFacet) continue;
 			if (f.id === "inclusion" && !s.showExcluded) continue;
-			const values = orderedValues(papers, f.id, state.corpus.order[f.id]).filter(
-				// schema values that never occur stay visible (they are the interesting zeros),
-				// except for open-ended lists
-				(v) => f.id !== "tags" || papers.some((p) => p.values.tags.includes(v))
-			);
-			if (values.length === 0) continue;
-			const fs = store.filter.facets[f.id] ?? {};
-			const active = Object.keys(fs).length;
-			const box = this.facetsEl.createDiv({ cls: "tf-facet" });
-			const head = box.createDiv({ cls: "tf-facet-head" });
-			const isOpen = this.open.has(f.id) || active > 0;
-			const caret = head.createSpan({ cls: "tf-caret" });
-			setIcon(caret, isOpen ? "chevron-down" : "chevron-right");
-			head.createSpan({ cls: "tf-facet-title", text: fieldLabel(f.id) });
+			if (f.facet === "more") more.push(f);
+			else this.renderFacet(f, this.facetsEl);
+		}
+		if (more.length) {
+			const active = more.filter((f) => Object.keys(store.filter.facets[f.id] ?? {}).length > 0).length;
+			const isOpen = this.moreOpen || active > 0;
+			const sec = this.facetsEl.createDiv({ cls: "tf-facets-more" });
+			const head = sec.createDiv({ cls: "tf-facet-head tf-more-head" });
+			setIcon(head.createSpan({ cls: "tf-caret" }), isOpen ? "chevron-down" : "chevron-right");
+			head.createSpan({ cls: "tf-facet-title", text: `Weitere Felder (${more.length})` });
 			if (active) head.createSpan({ cls: "tf-chip tf-chip-accent", text: String(active) });
 			head.addEventListener("click", () => {
-				if (this.open.has(f.id)) this.open.delete(f.id);
-				else this.open.add(f.id);
+				this.moreOpen = !isOpen;
 				this.renderFacets();
 			});
-			if (!isOpen) continue;
-
-			const mode = modeOf(store.filter, f.id);
-			const tools = box.createDiv({ cls: "tf-facet-tools" });
-			const modeBtn = button(tools, mode === "all" ? "UND" : "ODER", () => store.setMode(f.id, mode === "all" ? "any" : "all"), "tf-mode");
-			modeBtn.setAttr("title", "Verknüpfung der „muss“-Werte innerhalb dieser Facette");
-			if (active) button(tools, "leeren", () => store.setFilter({ ...cloneFilter(store.filter), facets: { ...store.filter.facets, [f.id]: {} } }), "tf-link");
-
-			const counts = facetCounts(papers, store.filter, store.scope, f.id);
-			const list = box.createDiv({ cls: "tf-facet-values" });
-			for (const v of values) {
-				const c = counts.get(v) ?? 0;
-				const st = fs[v];
-				const row = list.createDiv({ cls: "tf-facet-value" });
-				if (c === 0) row.addClass("is-zero");
-				if (st !== undefined) row.addClass(STATE_CLS[String(st)]);
-				const sw = row.createSpan({ cls: "tf-tristate" });
-				if (st !== undefined) setIcon(sw, STATE_ICON[String(st)]);
-				const label = this.ctx.label(f.id, v);
-				row.createSpan({ cls: "tf-facet-label", text: label }).setAttr("title", v === label ? v : `${label}\n${v}`);
-				row.createSpan({ cls: "tf-facet-count", text: String(c) });
-				row.setAttr("aria-label", `${label}: neutral → muss → darf nicht`);
-				row.addEventListener("click", () => store.cycleFacet(f.id, v));
-				row.addEventListener("contextmenu", (ev) => {
-					ev.preventDefault();
-					store.setFacetValue(f.id, v, st === -1 ? null : -1);
-				});
-			}
+			if (isOpen) for (const f of more) this.renderFacet(f, sec);
 		}
 		this.root.scrollTop = scrollTop;
+	}
+
+	private renderFacet(f: FieldDef, parent: HTMLElement) {
+		const state = this.ctx.data();
+		const { store } = this.ctx;
+		const papers = state.corpus.papers;
+		const values = orderedValues(papers, f.id, state.corpus.order[f.id]).filter(
+			// schema values that never occur stay visible (they are the interesting zeros),
+			// except for open-ended lists
+			(v) => f.id !== "tags" || papers.some((p) => p.values.tags.includes(v))
+		);
+		if (values.length === 0) return;
+		const fs = store.filter.facets[f.id] ?? {};
+		const active = Object.keys(fs).length;
+		const box = parent.createDiv({ cls: "tf-facet" });
+		const head = box.createDiv({ cls: "tf-facet-head" });
+		const isOpen = this.open.has(f.id) || active > 0;
+		const caret = head.createSpan({ cls: "tf-caret" });
+		setIcon(caret, isOpen ? "chevron-down" : "chevron-right");
+		head.createSpan({ cls: "tf-facet-title", text: fieldLabel(f.id) });
+		if (active) head.createSpan({ cls: "tf-chip tf-chip-accent", text: String(active) });
+		head.addEventListener("click", () => {
+			if (this.open.has(f.id)) this.open.delete(f.id);
+			else this.open.add(f.id);
+			this.renderFacets();
+		});
+		if (!isOpen) return;
+
+		const mode = modeOf(store.filter, f.id);
+		const tools = box.createDiv({ cls: "tf-facet-tools" });
+		const modeBtn = button(tools, mode === "all" ? "UND" : "ODER", () => store.setMode(f.id, mode === "all" ? "any" : "all"), "tf-mode");
+		modeBtn.setAttr("title", "Verknüpfung der „muss“-Werte innerhalb dieser Facette");
+		if (active) button(tools, "leeren", () => store.setFilter({ ...cloneFilter(store.filter), facets: { ...store.filter.facets, [f.id]: {} } }), "tf-link");
+
+		const counts = facetCounts(papers, store.filter, store.scope, f.id);
+		const list = box.createDiv({ cls: "tf-facet-values" });
+		for (const v of values) {
+			const c = counts.get(v) ?? 0;
+			const st = fs[v];
+			const row = list.createDiv({ cls: "tf-facet-value" });
+			if (c === 0) row.addClass("is-zero");
+			if (st !== undefined) row.addClass(STATE_CLS[String(st)]);
+			const sw = row.createSpan({ cls: "tf-tristate" });
+			if (st !== undefined) setIcon(sw, STATE_ICON[String(st)]);
+			const label = this.ctx.label(f.id, v);
+			row.createSpan({ cls: "tf-facet-label", text: label }).setAttr("title", v === label ? v : `${label}\n${v}`);
+			row.createSpan({ cls: "tf-facet-count", text: String(c) });
+			row.setAttr("aria-label", `${label}: neutral → muss → darf nicht`);
+			row.addEventListener("click", () => store.cycleFacet(f.id, v));
+			row.addEventListener("contextmenu", (ev) => {
+				ev.preventDefault();
+				store.setFacetValue(f.id, v, st === -1 ? null : -1);
+			});
+		}
 	}
 
 	private savePreset() {

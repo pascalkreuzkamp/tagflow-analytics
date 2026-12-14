@@ -106,6 +106,11 @@ describe("UI smoke test (jsdom)", () => {
 	});
 
 	it("Facette: muss / darf nicht, Zähler", () => {
+		// groups sit in the collapsed "Weitere Felder" section
+		const groupsFacet = () => [...root().querySelectorAll(".tf-facet")].find((f) => f.textContent?.startsWith("Gruppen"));
+		expect(groupsFacet()).toBeUndefined();
+		click(root().querySelector(".tf-more-head"));
+		click(groupsFacet()?.querySelector(".tf-facet-head"));
 		const facet = [...root().querySelectorAll(".tf-facet")].find((f) => f.textContent?.startsWith("Gruppen")) as HTMLElement;
 		const value = [...facet.querySelectorAll(".tf-facet-value")].find((v) => v.textContent?.includes("Edge-Hardware")) as HTMLElement;
 		expect(value.querySelector(".tf-facet-count")?.textContent).toBe("10");
