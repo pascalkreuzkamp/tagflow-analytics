@@ -1,7 +1,7 @@
 import { Notice, setTooltip } from "obsidian";
 import { COVERAGE_SYMBOL, coverage, profileValues, uncoveredCombinations, ZeroCombination } from "../analysis/cooccurrence";
 import { normalizeProfile } from "../analysis/similarity";
-import { FIELD_BY_ID, OTHER, isInformative, resolveField } from "../data/fields";
+import { FIELD_BY_ID, OTHER, isInformative, profileFields, resolveField } from "../data/fields";
 import { PLANNED_KEY } from "../data/store";
 import { tableToMarkdown } from "../export";
 import type { Paper } from "../types";
@@ -10,7 +10,6 @@ import { PROFILE_FIELDS, ProfileModal } from "./ProfileModal";
 import type { Tab, UpdateReason } from "./ResearchView";
 
 /** Columns of the comparison table (short codes), in this order where the reference has values. */
-const TABLE_FIELDS = ["D1", "D2", "D3", "D4", "D5", "D7", "D8a", "D8b", "D9", "D11", "D12", "D16", "X1", "X2"];
 
 interface Neighbor {
 	paper: Paper;
@@ -55,7 +54,7 @@ export class NeighborsTab implements Tab {
 		const p = state.corpus.byKey.get(ref);
 		if (!p) return { label: ref, profile: {}, paper: null };
 		const profile: Record<string, string[]> = {};
-		for (const short of TABLE_FIELDS) {
+		for (const short of profileFields()) {
 			const id = resolveField(short) as string;
 			const vals = (p.values[id] ?? []).filter((v) => v !== OTHER && isInformative(v));
 			if (vals.length) profile[id] = vals;
@@ -113,7 +112,7 @@ export class NeighborsTab implements Tab {
 
 		const ref = this.referenceProfile();
 		const nb = this.neighbors();
-		const cols = TABLE_FIELDS.map((s) => resolveField(s) as string).filter((id) => (ref.profile[id] ?? []).length > 0);
+		const cols = profileFields().map((s) => resolveField(s) as string).filter((id) => (ref.profile[id] ?? []).length > 0);
 
 		const sec = this.el.createDiv({ cls: "tf-section" });
 		const h = sec.createDiv({ cls: "tf-section-head" });

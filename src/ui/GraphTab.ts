@@ -3,13 +3,14 @@ import { forceCollide, forceX, forceY } from "d3-force";
 import type { EventRef } from "obsidian";
 import { Bubble, bubbleGroups, convexHull } from "../analysis/hulls";
 import { clusterProfile, findBridges, knnEdges, labelPropagation, normalizeProfile, sharedValues } from "../analysis/similarity";
-import { FIELDS, FIELD_BY_ID, OTHER, isInformative } from "../data/fields";
+import { FIELDS, FIELD_BY_ID, OTHER, clusterFields, isInformative } from "../data/fields";
 import { PLANNED_KEY, orderedValues } from "../data/store";
 import type { Paper } from "../types";
 import { ViewContext, checkbox, fieldLabel, labelled, readingConfig, select, slider } from "./common";
 import { STATE_LABELS, readingState } from "../analysis/reading";
+import { topicCode } from "../data/loader";
 import type { Tab, UpdateReason } from "./ResearchView";
-import { Palette, drawShape, readPalette, shapeOf, SHAPE_LABELS } from "./graphDraw";
+import { Palette, SHAPES, Shape, drawShape, readPalette, shapeOf } from "./graphDraw";
 
 type Mode = "sim" | "bipartite" | "cite";
 
@@ -32,7 +33,6 @@ interface GLink {
 	sim: number;
 }
 
-const CLUSTER_FIELDS = ["topic", "D1_model_class", "D2_encoder", "D3_planner", "D4_efficiency_method", "D7_shift", "D9_measurement_levels", "D12_environment_categories", "D13_research_type"];
 
 function endId(e: string | GNode): string {
 	return typeof e === "string" ? e : e.id;
@@ -74,6 +74,8 @@ export class GraphTab implements Tab {
 	private legendOpen = true;
 	/** Layout grouping: free (similarity only) or pulled towards group centres. */
 	private arrange: "free" | "topic" | "axis" | "cluster" = "topic";
+	/** Field whose first five values give the node shape ("" = none). */
+	private shapeField: string | null = null;
 	/** Edges: all, or only those of the focused paper. */
 	private edgeMode: "all" | "focus" = "all";
 	private adj = new Map<string, Map<string, GLink>>();
@@ -184,11 +186,24 @@ export class GraphTab implements Tab {
 			}).disabled = !hasCites;
 		}
 		select(
+			labelled(bar, "Form"),
+			[
+				{ value: "", label: "keine" },
+				...FIELDS.filter((f) => f.schema && f.matrix && (f.schema.type === "single" || f.schema.type === "multi")).map((f) => ({ value: f.id, label: fieldLabel(f.id) })),
+			],
+			this.shapeFieldId() ?? "",
+			(v) => {
+				this.shapeField = v;
+				this.renderLegend();
+				this.repaint();
+			}
+		);
+		select(
 			labelled(bar, "Anordnung"),
 			[
 				{ value: "free", label: "frei (nur Ähnlichkeit)" },
 				{ value: "topic", label: "nach Thema" },
-				{ value: "axis", label: "nach Achse (E/R/V)" },
+				...(this.ctx.data().corpus.papers.some((p) => p.axisFamily) ? [{ value: "axis", label: "nach Themenfamilie" }] : []),
 				{ value: "cluster", label: "nach Cluster" },
 			],
 			this.arrange,
@@ -495,7 +510,7 @@ export class GraphTab implements Tab {
 			profile: (c: number) => {
 				let p = cache.get(c);
 				if (!p) {
-					p = clusterProfile(members.get(c) ?? [], papers, CLUSTER_FIELDS, 8);
+					p = clusterProfile(members.get(c) ?? [], papers, clusterFields(), 8);
 					cache.set(c, p);
 				}
 				return p;
@@ -528,7 +543,7 @@ export class GraphTab implements Tab {
 			const c = this.clusterOf.get(p.key);
 			return c === undefined ? pal.faint : pal.cluster[c % pal.cluster.length];
 		}
-		return pal.topic[p.topicCode] ?? pal.faint;
+		return p.topicIndex >= 0 ? pal.topic[p.topicIndex % pal.topic.length] : pal.faint;
 	}
 
 	/** The paper in focus: hovered node, else the selected paper. */
@@ -554,8 +569,37 @@ export class GraphTab implements Tab {
 
 	/* ---------- layout forces ---------- */
 
+	/** Field for node shapes: chosen, else a "research type"-like field with 2–5 values. */
+	private shapeFieldId(): string | null {
+		if (this.shapeField !== null) return this.shapeField || null;
+		const f = FIELDS.find((x) => x.schema && x.matrix && /type|typ/i.test(x.id) && x.schema.values.length >= 2 && x.schema.values.length <= 5);
+		return f?.id ?? null;
+	}
+
+	private shapeValues(field: string): string[] {
+		const order = this.ctx.data().corpus.order[field] ?? [];
+		return order.filter((v) => isInformative(v) && v !== OTHER).slice(0, SHAPES.length);
+	}
+
+	private shapeFor(p: Paper | null | undefined): Shape {
+		const f = this.shapeFieldId();
+		if (!f || !p) return "circle";
+		return shapeOf(p.values[f] ?? [], this.shapeValues(f));
+	}
+
+	/** Colour of a topic given by its code or full name. */
+	private topicColor(codeOrTopic: string, pal: Palette): string | null {
+		const topics = this.ctx.data().corpus.order.topic ?? [];
+		const i = topics.findIndex((t) => t === codeOrTopic || topicCode(t) === codeOrTopic);
+		return i >= 0 ? pal.topic[i % pal.topic.length] : null;
+	}
+
 	private groupOf(n: GNode): string | null {
-		if (n.kind === "planned") return this.arrange === "topic" ? "E1" : this.arrange === "axis" ? "E" : null;
+		if (n.kind === "planned") {
+			const t = this.ctx.data().config.planned_paper.topic;
+			const code = t ? topicCode(t) : "";
+			return this.arrange === "topic" ? code || null : this.arrange === "axis" ? (/^[A-Z]\d+$/.test(code) ? code[0] : null) : null;
+		}
 		const p = n.paper;
 		if (!p) return null;
 		if (this.arrange === "topic") return p.topicCode || null;
@@ -614,7 +658,7 @@ export class GraphTab implements Tab {
 		const state = this.ctx.data();
 		const name = (k: string) => {
 			if (this.arrange === "topic") return state.corpus.order.topic?.find((t) => t.startsWith(k + " ")) ?? k;
-			if (this.arrange === "axis") return { E: "E Effizienz", R: "R Robustheit", V: "V Evaluation" }[k] ?? k;
+			if (this.arrange === "axis") return k;
 			const info = this.ctx.clusters;
 			const c = Number(k.slice(1)) - 1;
 			const top = info?.profile(c).slice(0, 2).map((f) => this.ctx.label(f.field, f.value)).join(", ");
@@ -626,7 +670,7 @@ export class GraphTab implements Tab {
 		const fs = Math.max(12 / scale, 4);
 		c.font = `700 ${fs}px ${pal.font}`;
 		for (const [k, a] of acc) {
-			const color = this.arrange === "topic" ? pal.topic[k] ?? pal.text : this.arrange === "cluster" ? pal.cluster[(Number(k.slice(1)) - 1) % pal.cluster.length] : pal.text;
+			const color = this.arrange === "topic" ? this.topicColor(k, pal) ?? pal.text : this.arrange === "cluster" ? pal.cluster[(Number(k.slice(1)) - 1) % pal.cluster.length] : pal.text;
 			const text = `${name(k)} (${a.n})`;
 			c.globalAlpha = this.focusId() ? 0.25 : 0.9;
 			c.lineWidth = 3 / scale;
@@ -767,11 +811,11 @@ export class GraphTab implements Tab {
 			c.stroke();
 		} else {
 			c.fillStyle = this.colorOf(n);
-			drawShape(c, shapeOf(n.paper?.values.D13_research_type ?? []), x, y, r);
+			drawShape(c, this.shapeFor(n.paper), x, y, r);
 			if (this.highlight && n.paper?.values.group.includes(this.highlight)) {
 				c.strokeStyle = pal.outline;
 				c.lineWidth = 2.2 / scale;
-				drawShape(c, shapeOf(n.paper.values.D13_research_type), x, y, r + 2.2 / scale, true);
+				drawShape(c, this.shapeFor(n.paper), x, y, r + 2.2 / scale, true);
 			}
 			if (this.showBridges && this.mode === "sim" && this.bridges.has(n.id)) {
 				c.fillStyle = pal.bridge;
@@ -825,7 +869,7 @@ export class GraphTab implements Tab {
 
 	private bubbleColor(b: Bubble, i: number): string {
 		const pal = this.pal();
-		if (this.bubbleField === "topic") return pal.topic[/^([A-Z]\d+)/.exec(b.value)?.[1] ?? ""] ?? pal.faint;
+		if (this.bubbleField === "topic") return this.topicColor(b.value, pal) ?? pal.faint;
 		if (this.bubbleField === "cluster") return pal.cluster[Number(b.value) % pal.cluster.length];
 		return pal.cluster[i % pal.cluster.length];
 	}
@@ -993,8 +1037,12 @@ export class GraphTab implements Tab {
 			}
 		}
 		const shapes = el.createDiv({ cls: "tf-legend-sec" });
-		shapes.createDiv({ cls: "tf-legend-title", text: "Form = D13 Forschungstyp" });
-		for (const [shape, text] of Object.entries(SHAPE_LABELS)) sw(shapes, text, `tf-shape tf-shape-${shape}`);
+		const sf = this.shapeFieldId();
+		if (sf) {
+			shapes.createDiv({ cls: "tf-legend-title", text: `Form = ${fieldLabel(sf)}` });
+			this.shapeValues(sf).forEach((v, i) => sw(shapes, this.ctx.label(sf, v), `tf-shape tf-shape-${SHAPES[i]}`));
+			sw(shapes, "sonstiges / nicht extrahiert", "tf-shape tf-shape-hexagon");
+		}
 		const other = el.createDiv({ cls: "tf-legend-sec" });
 		if (this.highlight) sw(other, `Umriss: ${state.config.groups[this.highlight]?.label ?? this.highlight}`, "tf-swatch-outline");
 		if (this.mode === "sim") {

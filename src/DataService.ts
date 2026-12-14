@@ -1,8 +1,12 @@
-import { Notice, TAbstractFile, TFile, debounce, normalizePath } from "obsidian";
+import { Notice, TAbstractFile, TFile, debounce, normalizePath, parseYaml, stringifyYaml } from "obsidian";
 import type TagFlowPlugin from "../main";
 import { Citations, parseCitations } from "./data/citations";
 import { defaultConfig, parseConfig, serializeConfig } from "./data/config";
-import { buildCorpus, noteMetaFromFrontmatter } from "./data/loader";
+import { inferLegacySchema, legacyEntries } from "./data/extraction";
+import { applySchema } from "./data/fields";
+import { buildProjectCorpus, noteMetaFromFrontmatter } from "./data/loader";
+import { Project, Yaml, parseProjectNote, renderProjectNote } from "./data/project";
+import type { ProjectSchema } from "./data/schema";
 import { applyGroups } from "./data/query";
 import { resolveCitationsPath, resolveConfigPath } from "./settings";
 import type { Corpus, NoteMeta, TagflowConfig } from "./types";
@@ -11,6 +15,9 @@ export interface DataState {
 	corpus: Corpus;
 	config: TagflowConfig;
 	citations: Citations | null;
+	/** Project from the project note; null = legacy mode (schema inferred, config JSON). */
+	project: Project | null;
+	schema: ProjectSchema;
 	/** Messages about missing files, invalid config entries and the like. */
 	problems: string[];
 	configPath: string;
@@ -32,6 +39,8 @@ export class DataService {
 	private watching = false;
 	private reloadSoon = debounce(() => void this.reload(), 800, true);
 	private emptyListeners = new Set<(problems: string[]) => void>();
+	private lastProjectText: string | null = null;
+	readonly yaml: Yaml = { parse: (s) => parseYaml(s), stringify: (v) => stringifyYaml(v) };
 
 	constructor(private plugin: TagFlowPlugin) {}
 
@@ -81,15 +90,37 @@ export class DataService {
 			return null;
 		}
 
-		const corpus = buildCorpus(json, this.readNotes(), {
+		const projectPath = normalizePath(this.settings.projectPath);
+		let project: Project | null = null;
+		let schema: ProjectSchema;
+		let config: TagflowConfig | null = null;
+		let configPath = normalizePath(resolveConfigPath(this.settings));
+		if (this.settings.projectPath && (await adapter.exists(projectPath))) {
+			const text = await adapter.read(projectPath);
+			this.lastProjectText = text;
+			const base = projectPath.split("/").pop()?.replace(/\.md$/, "") ?? "";
+			const parsed = parseProjectNote(text, this.yaml, base);
+			project = parsed.project;
+			schema = project.schema;
+			config = project.config;
+			configPath = projectPath;
+			problems.push(...parsed.errors.map((e) => `Projekt: ${e}`));
+		} else {
+			schema = inferLegacySchema(json);
+			applySchema(schema);
+		}
+
+		const notes = new Map(this.readNotes().map((n) => [n.zoteroKey, n]));
+		const entries = legacyEntries(json, project?.name ?? "").map((e) => ({ key: e.key, note: notes.get(e.key) ?? null, record: e.record, topic: e.topic }));
+		const corpus = buildProjectCorpus(entries, schema, {
 			includeExcluded: this.settings.showExcluded,
 			tagNamespaces: this.settings.tagFacet ? this.settings.tagNamespaces : [],
-		});
+		}, String((json as { metadata?: { version?: unknown } })?.metadata?.version ?? ""));
 		problems.push(...corpus.warnings);
 
-		const configPath = normalizePath(resolveConfigPath(this.settings));
-		let config: TagflowConfig;
-		if (await adapter.exists(configPath)) {
+		if (config) {
+			// from the project note
+		} else if (await adapter.exists(configPath)) {
 			const text = await adapter.read(configPath);
 			this.lastConfigText = text;
 			const parsed = parseConfig(text);
@@ -97,12 +128,6 @@ export class DataService {
 			problems.push(...parsed.errors.map((e) => `Konfiguration: ${e}`));
 		} else {
 			config = defaultConfig();
-			try {
-				await this.writeConfigFile(configPath, config);
-				new Notice(`TagFlow: Konfiguration angelegt: ${configPath}`);
-			} catch (e) {
-				problems.push(`Konfiguration konnte nicht angelegt werden: ${e instanceof Error ? e.message : String(e)}`);
-			}
 		}
 		problems.push(...applyGroups(corpus, config.groups).map((e) => `Konfiguration: ${e}`));
 
@@ -114,7 +139,7 @@ export class DataService {
 			problems.push(...parsed.errors);
 		}
 
-		this.state = { corpus, config, citations, problems, configPath, citationsPath };
+		this.state = { corpus, config, citations, problems, configPath, citationsPath, project, schema };
 		console.info(
 			`TagFlow Research: ${corpus.papers.length} Paper geladen (${corpus.papers.filter((p) => p.included).length} eingeschlossen), ` +
 				`${corpus.withoutNote.length} ohne Notiz, Schema ${corpus.version || "?"}, ` +
@@ -161,6 +186,7 @@ export class DataService {
 	private watchedPaths(): string[] {
 		return [
 			normalizePath(this.settings.extractionPath),
+			normalizePath(this.settings.projectPath),
 			normalizePath(resolveConfigPath(this.settings)),
 			normalizePath(resolveCitationsPath(this.settings)),
 		];
@@ -173,10 +199,11 @@ export class DataService {
 			if (!this.state && !this.loading) return;
 			const paths = this.watchedPaths();
 			if (!paths.includes(f.path) && !(oldPath && paths.includes(oldPath))) return;
-			if (f.path === normalizePath(resolveConfigPath(this.settings)) && f instanceof TFile) {
+			const own = f.path === normalizePath(resolveConfigPath(this.settings)) || f.path === normalizePath(this.settings.projectPath);
+			if (own && f instanceof TFile) {
 				// ignore our own writes
 				void this.app.vault.adapter.read(f.path).then((t) => {
-					if (t !== this.lastConfigText) this.reloadSoon();
+					if (t !== this.lastConfigText && t !== this.lastProjectText) this.reloadSoon();
 				});
 				return;
 			}
@@ -214,7 +241,16 @@ export class DataService {
 	/** Save the configuration (presets, planned paper) and apply it. */
 	async saveConfig(config: TagflowConfig) {
 		if (!this.state) return;
-		await this.writeConfigFile(this.state.configPath, config);
+		if (this.state.project) {
+			const path = this.state.configPath;
+			this.assertWritable(path);
+			const project = { ...this.state.project, config };
+			const prev = (await this.app.vault.adapter.exists(path)) ? await this.app.vault.adapter.read(path) : undefined;
+			const text = renderProjectNote(project, this.yaml, prev, ["groups", "gaps", "planned", "presets", "matrix", "weights"]);
+			this.lastProjectText = text;
+			await this.app.vault.adapter.write(path, text);
+			this.state.project = project;
+		} else await this.writeConfigFile(this.state.configPath, config);
 		this.state.config = config;
 		const errors = applyGroups(this.state.corpus, config.groups);
 		this.state.problems = this.state.problems.filter((p) => !p.startsWith("Konfiguration")).concat(errors);

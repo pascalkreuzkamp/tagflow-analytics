@@ -17,7 +17,7 @@ export interface NoteMeta {
 	readStatusDate: string | null;
 }
 
-/** One paper of the corpus, normalised from extraction_all.json and joined with its note. */
+/** One paper of the corpus, normalised from its extraction block and joined with its note. */
 export interface Paper {
 	key: string;
 	included: boolean;
@@ -30,6 +30,8 @@ export interface Paper {
 	topic: string;
 	/** Topic code, e.g. "E1". Empty if no cluster. */
 	topicCode: string;
+	/** Position of the topic in the sorted topic list (colour slot), -1 = none. */
+	topicIndex: number;
 	/** Axis family of the topic: "E", "R", "V" or "". */
 	axisFamily: string;
 	venue: string;
@@ -41,12 +43,14 @@ export interface Paper {
 	values: Record<string, string[]>;
 	/** raw ∪ values per field id, for the query language. */
 	match: Record<string, Set<string>>;
-	strength: Record<string, string>;
-	statistics: Record<string, string>;
-	encoderSize: string;
+	/** Object fields (e.g. D6 strength): key → reported text. */
+	objects: Record<string, Record<string, string>>;
+	/** Text and number fields. */
+	text: Record<string, string>;
 	keyFinding: string;
 	evidence: Record<string, string>;
-	schemaGaps: string;
+	/** Field with role "comment" (e.g. schema gaps). */
+	comment: string;
 	note: NoteMeta | null;
 	year: number | null;
 	/** "YYYY-MM" if the note date has a month. */

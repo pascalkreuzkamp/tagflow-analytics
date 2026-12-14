@@ -1,4 +1,6 @@
 export interface TagFlowSettings {
+	/** Vault path of the project note (schema, gaps, presets). */
+	projectPath: string;
 	/** Vault path of extraction_all.json (main data source, read only). */
 	extractionPath: string;
 	/** Vault folder with the ZotFlow paper notes (read only). */
@@ -36,6 +38,7 @@ const REVIEW_DIR =
 	"Promotion/Projects/World Model Compression/Research/Systematic Literature Review";
 
 export const DEFAULT_SETTINGS: TagFlowSettings = {
+	projectPath: "Projekte/LWM - Mapping Review/LWM - Mapping Review.md",
 	extractionPath: `${REVIEW_DIR}/extraction_all.json`,
 	notesFolder: "Source/Mapping Review - LWM",
 	configPath: "",
@@ -68,6 +71,7 @@ export function sanitizeSettings(raw: unknown): TagFlowSettings {
 			(out as unknown as Record<string, unknown>)[k] = Math.min(max, Math.max(min, v));
 		}
 	};
+	str("projectPath");
 	str("extractionPath");
 	str("notesFolder");
 	str("configPath");

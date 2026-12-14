@@ -1,13 +1,13 @@
 // @vitest-environment jsdom
 import { beforeAll, describe, expect, it } from "vitest";
-import { installDomHelpers, notices } from "./mocks/obsidian";
+import { installDomHelpers } from "./mocks/obsidian";
 import { DataService } from "../src/DataService";
 import { DEFAULT_SETTINGS } from "../src/settings";
 import { ResearchView } from "../src/ui/ResearchView";
 import { readFixture } from "./helpers";
 
 const EXTRACTION = DEFAULT_SETTINGS.extractionPath;
-const CONFIG = EXTRACTION.replace("extraction_all.json", "tagflow-config.json");
+const PROJECT_NOTE = DEFAULT_SETTINGS.projectPath;
 
 function makeApp(files: Map<string, string>) {
 	const notes = JSON.parse(readFixture("notes.json")) as { path: string; frontmatter: Record<string, unknown> }[];
@@ -39,7 +39,10 @@ function makeApp(files: Map<string, string>) {
 }
 
 describe("UI smoke test (jsdom)", () => {
-	const files = new Map<string, string>([[EXTRACTION, readFixture("extraction_all.json")]]);
+	const files = new Map<string, string>([
+		[EXTRACTION, readFixture("extraction_all.json")],
+		[PROJECT_NOTE, readFixture("project-lwm.md")],
+	]);
 	const { app, writes } = makeApp(files);
 	const plugin = { app, settings: { ...DEFAULT_SETTINGS }, registerEvent: () => undefined } as unknown as ConstructorParameters<typeof DataService>[0];
 	(plugin as unknown as { data: DataService }).data = new DataService(plugin);
@@ -65,12 +68,12 @@ describe("UI smoke test (jsdom)", () => {
 		(el as HTMLElement).dispatchEvent(new MouseEvent("click", { bubbles: true }));
 	};
 
-	it("lädt Daten und legt die Konfiguration an", () => {
+	it("lädt Daten und Projektnotiz", () => {
 		expect(view.data().corpus.papers).toHaveLength(226);
-		expect(files.has(CONFIG)).toBe(true);
-		expect(writes).toEqual([CONFIG]);
+		expect(view.data().project?.name).toBe("LWM - Mapping Review");
+		expect(writes).toEqual([]);
 		expect(text()).toContain("226 von 226");
-		expect(view.data().problems.filter((p) => p.startsWith("Konfiguration"))).toEqual([]);
+		expect(view.data().problems.filter((p) => p.startsWith("Projekt") || p.startsWith("Konfiguration"))).toEqual([]);
 	});
 
 	it("Lücken-Karten zeigen RG2 = 0 und Kontext 6", () => {
@@ -193,6 +196,6 @@ describe("UI smoke test (jsdom)", () => {
 	it("schreibt nie in die Extraktion", () => {
 		expect(writes).not.toContain(EXTRACTION);
 		expect(errors).toEqual([]);
-		expect(notices.some((n) => n.includes("Konfiguration angelegt"))).toBe(true);
+		expect(writes.every((w) => w === PROJECT_NOTE || w.endsWith(".md") || w.endsWith(".csv"))).toBe(true);
 	});
 });

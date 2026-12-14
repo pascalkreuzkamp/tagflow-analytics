@@ -2,24 +2,12 @@
 
 export type Shape = "circle" | "square" | "diamond" | "triangle" | "hexagon" | "star";
 
-/** D13 research type → shape. First matching type in this order wins. */
-const SHAPE_BY_TYPE: [string, Shape][] = [
-	["method", "circle"],
-	["evaluation study", "square"],
-	["benchmark / platform", "diamond"],
-	["theory / formal analysis", "triangle"],
-];
+/** Shapes in the order they are given to the values of the shape field. */
+export const SHAPES: Shape[] = ["circle", "square", "diamond", "triangle", "star"];
 
-export const SHAPE_LABELS: Record<string, string> = {
-	circle: "method",
-	square: "evaluation study",
-	diamond: "benchmark / platform",
-	triangle: "theory / formal analysis",
-	hexagon: "nicht extrahiert / sonstiges",
-};
-
-export function shapeOf(types: string[]): Shape {
-	for (const [t, s] of SHAPE_BY_TYPE) if (types.includes(t)) return s;
+/** Shape of a paper: first of its values in the order of `values`; hexagon = none or other. */
+export function shapeOf(paperValues: string[], values: string[]): Shape {
+	for (let i = 0; i < Math.min(values.length, SHAPES.length); i++) if (paperValues.includes(values[i])) return SHAPES[i];
 	return "hexagon";
 }
 
@@ -71,7 +59,8 @@ export function drawShape(c: CanvasRenderingContext2D, shape: Shape, x: number, 
 }
 
 export interface Palette {
-	topic: Record<string, string>;
+	/** Colour per topic index (wraps around). */
+	topic: string[];
 	cluster: string[];
 	text: string;
 	faint: string;
@@ -88,13 +77,13 @@ export interface Palette {
 	reading: Record<"done" | "active" | "open" | "skip", string>;
 }
 
-const TOPICS = ["E1", "E2", "E3", "R1", "R2", "R3", "R4", "R5", "V1", "V2", "V3"];
 
 export function readPalette(el: HTMLElement): Palette {
 	const cs = getComputedStyle(el);
 	const v = (name: string, fallback: string) => cs.getPropertyValue(name).trim() || cs.getPropertyValue(fallback).trim() || "gray";
-	const topic: Record<string, string> = {};
-	for (const t of TOPICS) topic[t] = v(`--tf-topic-${t}`, "--text-accent");
+	const topic: string[] = [];
+	for (let i = 0; i < 11; i++) topic.push(v(`--tf-topic-${i}`, "--text-accent"));
+	topic.push(v("--tf-cat-11", "--text-accent"));
 	const cluster: string[] = [];
 	for (let i = 0; i < 12; i++) cluster.push(v(`--tf-cat-${i}`, "--text-accent"));
 	return {

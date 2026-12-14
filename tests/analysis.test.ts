@@ -7,14 +7,14 @@ import {
 	paperItem, profileItem, resolveWeights,
 } from "../src/analysis/similarity";
 import { timeline } from "../src/analysis/timeline";
-import { DEFAULT_MATRIX_PRESETS, defaultConfig } from "../src/data/config";
+import { DEFAULT_MATRIX_PRESETS, lwmConfig } from "./fixtures/lwm-config";
 import { resolveField } from "../src/data/fields";
 import { orderedValues } from "../src/data/store";
 import { matrixToMarkdown } from "../src/export";
 import { loadCorpus, parseMarkdownTable, readFixture } from "./helpers";
 
 const corpus = loadCorpus();
-const config = defaultConfig();
+const config = lwmConfig();
 
 function presetMatrix(id: string) {
 	const p = DEFAULT_MATRIX_PRESETS.find((x) => x.id === id);

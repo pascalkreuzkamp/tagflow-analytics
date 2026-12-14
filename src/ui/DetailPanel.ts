@@ -1,30 +1,9 @@
-import { EXTRACTION_VALUE_FIELDS, FIELD_BY_ID, fieldLabel } from "../data/fields";
+import { FIELD_BY_ID, activeSchema, fieldLabel } from "../data/fields";
 import { PLANNED_KEY } from "../data/store";
 import type { Paper } from "../types";
 import { ViewContext, button, paperLine, select, topicChip, valueLabel, yearLabel } from "./common";
 
 type SortKey = "year" | "topic" | "title" | "similarity";
-
-const DETAIL_FIELDS = [
-	"D1_model_class",
-	"D2_encoder",
-	"D3_planner",
-	"D4_efficiency_method",
-	"D5_module",
-	"D7_shift",
-	"D8_efficiency_hardware",
-	"D8_success_setting",
-	"D9_measurement_levels",
-	"D10_metrics",
-	"D11_calibration_data",
-	"D12_environments",
-	"D12_environment_categories",
-	"D13_research_type",
-	"D15_code",
-	"D16_task_drives_compression",
-	"X_efficiency_x_robustness",
-	"X_compression_vs_success_proxy",
-];
 
 /** Right column: paper list of the current filter, or the detail of the selected paper. */
 export class DetailPanel {
@@ -110,7 +89,7 @@ export class DetailPanel {
 		meta.createDiv({ text: `${p.key}${p.note?.citationKey ? " · @" + p.note.citationKey : ""}` });
 		if (p.note?.creators.length) meta.createDiv({ text: p.note.creators.join("; ") });
 		meta.createDiv({ text: [yearLabel(p), p.venue, p.reviewStatus].filter(Boolean).join(" · ") });
-		meta.createDiv({ text: `Thema: ${p.topic || "–"} · Achsen: ${p.raw.axes.join(", ") || "–"}` });
+		meta.createDiv({ text: `Thema: ${p.topic || "–"}${p.raw.axes ? " · Achsen: " + (p.raw.axes.join(", ") || "–") : ""}` });
 		meta.createDiv({
 			cls: "tf-read-status",
 			text: `Lesestatus: ${p.readStatus ? valueLabel(state, "reading", p.readStatus) : "kein Status"}${p.readStatusDate ? " (seit " + p.readStatusDate.slice(0, 10) + ")" : ""}`,
@@ -158,23 +137,33 @@ export class DetailPanel {
 				d.createDiv({ text: ev });
 			}
 		};
-		for (const f of DETAIL_FIELDS) {
-			if (!(EXTRACTION_VALUE_FIELDS as readonly string[]).includes(f)) continue;
-			row(fieldLabel(f), (p.raw[f] ?? []).join(" · "), f);
+		const shown = new Set<string>();
+		const skipRoles = new Set(["title", "venue", "key_finding", "comment", "status"]);
+		for (const f of activeSchema().fields) {
+			if (f.role && skipRoles.has(f.role)) continue;
+			shown.add(f.id);
+			if (f.type === "object") {
+				const obj = p.objects[f.id] ?? {};
+				const keys = [...f.keys.map((k) => k.key), ...Object.keys(obj).filter((k) => !f.keys.some((x) => x.key === k))];
+				if (!keys.length) row(fieldLabel(f.id), "", f.id);
+				keys.forEach((k, i) => row(`${f.short} ${f.keys.find((x) => x.key === k)?.label ?? k}`, obj[k] ?? "", i === 0 ? f.id : undefined));
+			} else if (f.type === "text" || f.type === "number") {
+				row(fieldLabel(f.id), p.text[f.id] ?? "", f.id);
+			} else {
+				row(fieldLabel(f.id), (p.raw[f.id] ?? []).join(" · "), f.id);
+			}
 		}
-		row("D2b Encodergröße", p.encoderSize, "D2_encoder_size");
-		for (const [k, v] of Object.entries(p.strength)) row(`D6 ${k}`, v, k === "bits" ? "D6_strength" : undefined);
-		for (const [k, v] of Object.entries(p.statistics)) row(`D14 ${k}`, v, k === "episodes" ? "D14_statistics" : undefined);
 
-		const other = Object.entries(p.evidence).filter(([k]) => !DETAIL_FIELDS.includes(k) && !["D2_encoder_size", "D6_strength", "D14_statistics"].includes(k));
+		const other = Object.entries(p.evidence).filter(([k]) => !shown.has(k));
 		if (other.length) {
 			const d = this.root.createEl("details", { cls: "tf-evidence" });
 			d.createEl("summary", { text: `Weitere Belege (${other.length})` });
 			for (const [k, v] of other) d.createDiv({ text: `${k}: ${v}` });
 		}
-		if (p.schemaGaps) {
-			this.root.createEl("h5", { text: "Schemalücken" });
-			this.root.createDiv({ cls: "tf-small", text: p.schemaGaps });
+		if (p.comment) {
+			const f = activeSchema().fields.find((x) => x.role === "comment");
+			this.root.createEl("h5", { text: f?.label ?? "Kommentar" });
+			this.root.createDiv({ cls: "tf-small", text: p.comment });
 		}
 	}
 }

@@ -3,7 +3,7 @@ import type { DataState } from "../DataService";
 import type TagFlowPlugin from "../../main";
 import type { SimilarityMatrix, WeightedField } from "../analysis/similarity";
 import type { ClusterFeature } from "../analysis/similarity";
-import { D9_LABELS, DERIVED_LABELS, FIELD_BY_ID, fieldLabel } from "../data/fields";
+import { DERIVED_LABELS, FIELD_BY_ID, fieldLabel, schemaValueLabel } from "../data/fields";
 import { READING_ICONS, ReadingConfig, statusLabel } from "../analysis/reading";
 import type { Store } from "../data/store";
 import type { FacetState, Paper } from "../types";
@@ -47,7 +47,8 @@ export interface ViewContext {
 
 export function valueLabel(state: DataState | null, field: string, value: string): string {
 	if (field === "group") return state?.config.groups[value]?.label ?? value;
-	if (field === "D9_measurement_levels") return D9_LABELS[value] ?? value;
+	const s = schemaValueLabel(field, value);
+	if (s) return s;
 	if (field === "reading") return statusLabel(value);
 	const d = DERIVED_LABELS[field]?.[value];
 	if (d) return d;
@@ -70,6 +71,7 @@ export function topicChip(parent: HTMLElement, p: Paper): HTMLElement {
 	const code = p.topicCode || "–";
 	const el = parent.createSpan({ cls: "tf-chip tf-topic-chip", text: code });
 	el.dataset.topic = p.topicCode;
+	if (p.topicIndex >= 0) el.dataset.topicIdx = String(p.topicIndex % 12);
 	el.dataset.axis = p.axisFamily;
 	if (!p.included) el.addClass("is-excluded");
 	el.setAttr("title", p.topic || "kein Thema");

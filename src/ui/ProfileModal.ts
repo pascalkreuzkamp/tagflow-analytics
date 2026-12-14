@@ -1,12 +1,12 @@
 import { App, Modal, Notice, Setting } from "obsidian";
-import { FIELD_BY_ID, resolveField } from "../data/fields";
+import { FIELD_BY_ID, resolveField, profileFields } from "../data/fields";
 import { orderedValues } from "../data/store";
 import type { DataState } from "../DataService";
 import type { PlannedPaper } from "../types";
 import { valueLabel } from "./common";
 
 /** Dimensions of the planned-paper profile, stored under their short codes. */
-export const PROFILE_FIELDS = ["D1", "D2", "D3", "D4", "D5", "D7", "D8a", "D8b", "D9", "D11", "D12", "D13", "D15", "D16", "X1", "X2"];
+export const PROFILE_FIELDS = (): string[] => profileFields();
 
 /** Simple form: one multi-select (checkbox list) per dimension, plus name and topic. */
 export class ProfileModal extends Modal {
@@ -18,7 +18,7 @@ export class ProfileModal extends Modal {
 		const values: Record<string, string[]> = {};
 		for (const [f, v] of Object.entries(pp.values)) {
 			const id = resolveField(f);
-			const short = PROFILE_FIELDS.find((s) => resolveField(s) === id) ?? f;
+			const short = PROFILE_FIELDS().find((s) => resolveField(s) === id) ?? f;
 			values[short] = [...new Set([...(values[short] ?? []), ...v])];
 		}
 		this.draft = { label: pp.label, topic: pp.topic, values };
@@ -36,7 +36,7 @@ export class ProfileModal extends Modal {
 			d.setValue(this.draft.topic ?? "").onChange((v) => (this.draft.topic = v || undefined));
 		});
 		const grid = contentEl.createDiv({ cls: "tf-profile-grid" });
-		for (const short of PROFILE_FIELDS) {
+		for (const short of PROFILE_FIELDS()) {
 			const id = resolveField(short) as string;
 			const def = FIELD_BY_ID.get(id);
 			const box = grid.createEl("details", { cls: "tf-profile-field" });

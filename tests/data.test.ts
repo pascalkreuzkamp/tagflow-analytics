@@ -1,12 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { defaultConfig } from "../src/data/config";
-import { buildCorpus, facetValue, parseNoteDate, shortName, toList } from "../src/data/loader";
+import { facetValue, parseNoteDate, shortName, toList } from "../src/data/loader";
+import { schemaField } from "../src/data/fields";
+import type { SchemaField } from "../src/data/schema";
 import { QueryError, compileQuery, runQuery, validateQuery } from "../src/data/query";
 import type { Paper, Query } from "../src/types";
-import { fixtureJson, loadCorpus } from "./helpers";
+import { buildLwm, loadCorpus } from "./helpers";
+import { lwmConfig } from "./fixtures/lwm-config";
 
 const corpus = loadCorpus();
-const groups = defaultConfig().groups;
+const groups = lwmConfig().groups;
 const count = (q: Query) => runQuery(corpus.papers, q, groups).length;
 const keys = (q: Query) => runQuery(corpus.papers, q, groups).map((p) => p.key).sort();
 const valueCount = (field: string, v: string) => corpus.papers.filter((p) => p.values[field].includes(v)).length;
@@ -59,9 +61,9 @@ describe("Abschnitt 7: Zahlen des Mapping Review", () => {
 		expect(valueCount("D9_measurement_levels", "C")).toBe(4);
 		expect(valueCount("D8_efficiency_hardware", "Jetson / edge GPU")).toBe(9);
 		expect(valueCount("D8_efficiency_hardware", "other embedded")).toBe(3);
-		expect(valueCount("D14_reported", "episodes")).toBe(216);
-		expect(valueCount("D14_reported", "uncertainty")).toBe(170);
-		expect(valueCount("D14_reported", "seeds")).toBe(167);
+		expect(valueCount("D14_statistics", "episodes")).toBe(216);
+		expect(valueCount("D14_statistics", "uncertainty")).toBe(170);
+		expect(valueCount("D14_statistics", "seeds")).toBe(167);
 		expect(valueCount("D15_code", "yes")).toBe(73);
 		expect(valueCount("D16_task_drives_compression", "no")).toBe(29);
 		expect(count({ group: "visual_shift" })).toBe(59);
@@ -81,10 +83,10 @@ describe("Loader", () => {
 		expect(p.match.D1_model_class.has("other: hierarchical latent WM")).toBe(true);
 	});
 	it("trennt D und D2 bei D9", () => {
-		const allowed = new Set<string>();
-		expect(facetValue("D9_measurement_levels", "D2 planning objective (cost, candidate ranking)", allowed)).toBe("D2");
-		expect(facetValue("D9_measurement_levels", "D prediction (open-loop error)", allowed)).toBe("D");
-		expect(facetValue("D9_measurement_levels", "other: E system (open-loop task success)", allowed)).toBe("other");
+		const d9 = schemaField("D9_measurement_levels") as SchemaField;
+		expect(facetValue(d9, "D2 planning objective (cost, candidate ranking)")).toBe("D2");
+		expect(facetValue(d9, "D prediction (open-loop error)")).toBe("D");
+		expect(facetValue(d9, "other: E system (open-loop task success)")).toBe("other");
 	});
 	it("verknüpft alle Paper mit Notizen", () => {
 		expect(corpus.withoutNote).toEqual([]);
@@ -93,7 +95,7 @@ describe("Loader", () => {
 		expect(p.year).toBe(2026);
 	});
 	it("funktioniert ohne Notizen", () => {
-		const c = buildCorpus(fixtureJson(), [], { includeExcluded: false });
+		const c = buildLwm([], { includeExcluded: false });
 		expect(c.papers).toHaveLength(226);
 		expect(c.withoutNote).toHaveLength(226);
 		expect(c.byKey.get("ZD8V43VJ")?.title).toBe("What Must Quantization Preserve in Latent World Models?");

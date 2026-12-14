@@ -1,20 +1,21 @@
 import type { Corpus, NoteMeta, Paper } from "../types";
 import { NO_STATUS, READING_STATUSES, readStatusFromFrontmatter } from "../analysis/reading";
-import {
-	D14_KEYS,
-	D6_KEYS,
-	D9_CODES,
-	EXTRACTION_VALUE_FIELDS,
-	OTHER,
-	d9Code,
-	isInformative,
-	isOtherValue,
-} from "./fields";
+import { OTHER, isInformative, isOtherValue } from "./fields";
+import type { ExtractionRecord } from "./extraction";
+import { ProjectSchema, SchemaField, codeOf, fieldRole } from "./schema";
 
 export interface LoadOptions {
 	includeExcluded: boolean;
 	/** Allowed tag namespaces for the optional tag facet; empty = no tags. */
 	tagNamespaces?: string[];
+}
+
+/** One paper as delivered by the notes: Zotero key, note, extraction block and topic (subcollection). */
+export interface SourceEntry {
+	key: string;
+	note: NoteMeta | null;
+	record: ExtractionRecord | null;
+	topic: string;
 }
 
 type Obj = Record<string, unknown>;
@@ -40,10 +41,10 @@ export function toList(v: unknown): string[] {
 	return out;
 }
 
-/** Collapse a raw value to its facet value. */
-export function facetValue(field: string, value: string, allowed: Set<string> | undefined): string {
-	if (field === "D9_measurement_levels") return d9Code(value) ?? OTHER;
-	if (isOtherValue(value) && allowed) return OTHER;
+/** Collapse a raw value to its facet value (prefix code, "other: …" → other). */
+export function facetValue(field: SchemaField, value: string): string {
+	if (field.codes.length) return codeOf(field, value) ?? OTHER;
+	if (isOtherValue(value) && field.values.length) return OTHER;
 	return value;
 }
 
@@ -87,20 +88,16 @@ export function shortName(title: string): string {
 	return (sp > 20 ? cut.slice(0, sp) : cut).replace(/[\s,;:.-]+$/, "") + " …";
 }
 
-function topicCode(topic: string): string {
+/** Code of a topic: "E1" for "E1 Kompression …", else the topic itself. */
+export function topicCode(topic: string): string {
 	const m = /^([A-Z]\d+)\b/.exec(topic);
-	return m ? m[1] : "";
+	return m ? m[1] : topic;
 }
 
 function reportedKeys(obj: Obj, keys: string[]): string[] {
 	const out: string[] = [];
-	for (const k of keys) {
-		const v = asStr(obj[k]);
-		if (isInformative(v)) out.push(k);
-	}
-	for (const k of Object.keys(obj)) {
-		if (!keys.includes(k) && isInformative(asStr(obj[k]))) out.push(k);
-	}
+	for (const k of keys) if (isInformative(asStr(obj[k]))) out.push(k);
+	for (const k of Object.keys(obj)) if (!keys.includes(k) && isInformative(asStr(obj[k]))) out.push(k);
 	return out;
 }
 
@@ -124,83 +121,79 @@ function stringRecord(v: unknown): Record<string, string> {
 }
 
 /**
- * Build the corpus from the parsed extraction JSON and the note metadata.
+ * Build the corpus from the papers of a project and its schema.
  * Pure: never mutates the input.
  */
-export function buildCorpus(json: unknown, notes: NoteMeta[], opts: LoadOptions): Corpus {
-	const root = asObj(json);
-	const meta = asObj(root.metadata);
-	const schema = asObj(asObj(meta.schema).allowed_values);
-	const papersIn = Array.isArray(root.papers) ? root.papers : [];
+export function buildProjectCorpus(entries: SourceEntry[], schema: ProjectSchema, opts: LoadOptions, version = ""): Corpus {
 	const warnings: string[] = [];
-	if (!Array.isArray(root.papers)) warnings.push("extraction JSON has no papers array");
-
-	const allowed: Record<string, Set<string>> = {};
 	const order: Record<string, string[]> = {};
-	for (const [field, vals] of Object.entries(schema)) {
-		const list = toList(vals);
-		allowed[field] = new Set(list);
-		order[field] = field === "D9_measurement_levels" ? [...D9_CODES] : list;
+	const allowed: Record<string, Set<string>> = {};
+	for (const f of schema.fields) {
+		allowed[f.id] = new Set(f.values);
+		order[f.id] = f.codes.length ? f.codes.map((c) => c.code) : f.type === "object" ? f.keys.map((k) => k.key) : [...f.values];
 	}
-	order.D6_reported = [...D6_KEYS];
-	order.D14_reported = [...D14_KEYS];
 	order.inclusion = ["included", "excluded"];
-
-	const noteByKey = new Map<string, NoteMeta>();
-	for (const n of notes) {
-		if (n.zoteroKey && !noteByKey.has(n.zoteroKey)) noteByKey.set(n.zoteroKey, n);
-	}
+	const roleId = (r: Parameters<typeof fieldRole>[1]) => fieldRole(schema, r)?.id;
+	const titleId = roleId("title");
+	const venueId = roleId("venue");
+	const findingId = roleId("key_finding");
+	const statusId = roleId("status");
+	const commentId = roleId("comment");
+	const sourceId = roleId("source");
 
 	const papers: Paper[] = [];
 	const byKey = new Map<string, Paper>();
 	const seenOther = new Map<string, Set<string>>();
 
-	for (const item of papersIn) {
-		const p = asObj(item);
-		const key = asStr(p.key);
+	for (const e of entries) {
+		const key = e.key;
 		if (!key) {
 			warnings.push("paper without key skipped");
 			continue;
 		}
-		const included = p.included !== false;
+		const rec = e.record;
+		const included = rec ? rec.included : true;
 		if (!included && !opts.includeExcluded) continue;
 		if (byKey.has(key)) {
 			warnings.push(`duplicate key ${key} skipped`);
 			continue;
 		}
-		const manifest = asObj(p.manifest);
-		const ex = asObj(p.extraction);
-		const extracted = p.extraction !== null && p.extraction !== undefined && typeof p.extraction === "object";
-		const note = noteByKey.get(key) ?? null;
-		const title = asStr(ex.title) || asStr(manifest.title) || note?.title || key;
-		const topic = asStr(manifest.cluster);
+		const ex = rec?.values ?? {};
+		const extracted = !!rec && rec.schemaVersion !== null;
+		const note = e.note;
+		const topic = e.topic;
 
 		const raw: Record<string, string[]> = {};
 		const values: Record<string, string[]> = {};
-		for (const field of EXTRACTION_VALUE_FIELDS) {
-			const list = toList(ex[field]);
-			raw[field] = list;
+		const objects: Record<string, Record<string, string>> = {};
+		const text: Record<string, string> = {};
+		for (const f of schema.fields) {
+			if (f.type === "object") {
+				const o = asObj(ex[f.id]);
+				objects[f.id] = stringRecord(o);
+				raw[f.id] = values[f.id] = reportedKeys(o, f.keys.map((k) => k.key));
+				continue;
+			}
+			if (f.type === "text" || f.type === "number") {
+				const v = ex[f.id];
+				text[f.id] = Array.isArray(v) ? toList(v).join("; ") : asStr(v);
+				continue;
+			}
+			const list = toList(ex[f.id]).map((v) => f.aliases[v] ?? v);
+			raw[f.id] = [...new Set(list)];
 			const fv: string[] = [];
-			for (const v of list) {
-				const f = facetValue(field, v, allowed[field]);
-				if (!fv.includes(f)) fv.push(f);
-				if (allowed[field] && !allowed[field].has(v) && f !== OTHER && field !== "D9_measurement_levels") {
-					const s = seenOther.get(field) ?? new Set<string>();
+			for (const v of raw[f.id]) {
+				const x = facetValue(f, v);
+				if (!fv.includes(x)) fv.push(x);
+				if (allowed[f.id].size && !allowed[f.id].has(v) && x !== OTHER && !f.codes.length) {
+					const s = seenOther.get(f.id) ?? new Set<string>();
 					s.add(v);
-					seenOther.set(field, s);
+					seenOther.set(f.id, s);
 				}
 			}
-			values[field] = fv;
+			values[f.id] = fv;
 		}
-		const strength = stringRecord(ex.D6_strength);
-		const statistics = stringRecord(ex.D14_statistics);
-		raw.D6_reported = values.D6_reported = reportedKeys(asObj(ex.D6_strength), D6_KEYS);
-		raw.D14_reported = values.D14_reported = reportedKeys(asObj(ex.D14_statistics), D14_KEYS);
 		raw.topic = values.topic = topic ? [topic] : [];
-		const reviewStatus = asStr(ex.review_status);
-		raw.review_status = values.review_status = reviewStatus ? [reviewStatus] : [];
-		const source = asStr(manifest.source);
-		raw.source = values.source = source ? [source] : [];
 		raw.inclusion = values.inclusion = [included ? "included" : "excluded"];
 		raw.tags = values.tags = tagValues(note, opts.tagNamespaces ?? []);
 		raw.reading = values.reading = [note?.readStatus ?? NO_STATUS];
@@ -214,30 +207,32 @@ export function buildCorpus(json: unknown, notes: NoteMeta[], opts: LoadOptions)
 		const code = topicCode(topic);
 		if (code) match.topic.add(code);
 
-		const evidence = stringRecord(ex.evidence);
-		const keyFinding = asStr(ex.key_finding);
+		const one = (id: string | undefined) => (id ? text[id] || (raw[id] ?? [])[0] || "" : "");
+		const title = one(titleId) || note?.title || key;
+		const keyFinding = one(findingId);
+		const evidence = { ...(rec?.evidence ?? {}) };
 		const paper: Paper = {
 			key,
 			included,
-			exclusionCriterion: asStr(p.exclusion_criterion) || null,
+			exclusionCriterion: rec?.exclusionCriterion ?? null,
 			extracted,
 			title,
 			shortName: shortName(title),
 			topic,
 			topicCode: code,
-			axisFamily: code ? code[0] : "",
-			venue: asStr(ex.venue) || note?.publication || "",
-			reviewStatus,
-			source,
+			topicIndex: -1,
+			axisFamily: /^[A-Z]\d+$/.test(code) ? code[0] : "",
+			venue: one(venueId) || note?.publication || "",
+			reviewStatus: one(statusId),
+			source: one(sourceId),
+			comment: one(commentId),
 			raw,
 			values,
 			match,
-			strength,
-			statistics,
-			encoderSize: asStr(ex.D2_encoder_size),
+			objects,
+			text,
 			keyFinding,
 			evidence,
-			schemaGaps: asStr(ex.schema_gaps),
 			note,
 			year: date.year,
 			month: date.month,
@@ -254,8 +249,10 @@ export function buildCorpus(json: unknown, notes: NoteMeta[], opts: LoadOptions)
 	}
 
 	order.topic = [...new Set(papers.map((p) => p.topic).filter(Boolean))].sort();
+	const topicIdx = new Map(order.topic.map((t, i) => [t, i]));
+	for (const p of papers) p.topicIndex = topicIdx.get(p.topic) ?? -1;
 	order.year = [...new Set(papers.map((p) => p.year).filter((y): y is number => y !== null))].sort().map(String);
-	order.source = [...new Set(papers.map((p) => p.source).filter(Boolean))].sort();
+	if (sourceId && !order[sourceId]?.length) order[sourceId] = [...new Set(papers.map((p) => p.source).filter(Boolean))].sort();
 	order.tags = [...new Set(papers.flatMap((p) => p.values.tags))].sort();
 	const seenStatus = new Set(papers.map((p) => p.values.reading[0]));
 	order.reading = [...READING_STATUSES, ...[...seenStatus].filter((s) => !READING_STATUSES.includes(s) && s !== NO_STATUS).sort(), NO_STATUS];
@@ -264,7 +261,7 @@ export function buildCorpus(json: unknown, notes: NoteMeta[], opts: LoadOptions)
 		papers,
 		byKey,
 		order,
-		version: asStr(meta.version),
+		version,
 		withoutNote: papers.filter((p) => !p.note).map((p) => p.key),
 		warnings,
 	};

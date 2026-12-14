@@ -152,3 +152,11 @@ export class Setting {
 export type EventRef = unknown;
 export type ViewStateResult = unknown;
 export type App = unknown;
+
+import * as jsyaml from "js-yaml";
+export function parseYaml(s: string): unknown {
+	return jsyaml.load(s);
+}
+export function stringifyYaml(v: unknown): string {
+	return jsyaml.dump(v, { lineWidth: -1, noRefs: true });
+}

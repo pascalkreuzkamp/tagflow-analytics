@@ -1,4 +1,4 @@
-import { OTHER, d9Code, isInformative, resolveField } from "../data/fields";
+import { OTHER, categoricalFields, isInformative, resolveField, valueCode } from "../data/fields";
 import type { Paper, PlannedPaper } from "../types";
 
 /** Feature sets of one item (paper or planned profile) per canonical field id. */
@@ -16,6 +16,9 @@ export interface WeightedField {
 /** Resolve the weight map of the config (aliases allowed) to canonical fields. */
 export function resolveWeights(weights: Record<string, number>): WeightedField[] {
 	const out: WeightedField[] = [];
+	if (Object.keys(weights).length === 0) {
+		return ["topic", ...categoricalFields({ matrix: true })].map((field) => ({ field, weight: 1 }));
+	}
 	for (const [f, w] of Object.entries(weights)) {
 		const id = resolveField(f);
 		if (id && w > 0 && !out.some((x) => x.field === id)) out.push({ field: id, weight: w });
@@ -36,13 +39,13 @@ export function paperItem(p: Paper, fields: WeightedField[]): SimItem {
 	return { key: p.key, topicCode: p.topicCode, sets };
 }
 
-/** Normalise the planned profile: resolve aliases, D9 to codes, topic to its code. */
+/** Normalise the planned profile: resolve aliases, prefix codes, topic to its code. */
 export function normalizeProfile(planned: PlannedPaper): Record<string, string[]> {
 	const out: Record<string, string[]> = {};
 	for (const [f, vals] of Object.entries(planned.values)) {
 		const id = resolveField(f);
 		if (!id) continue;
-		const list = id === "D9_measurement_levels" ? vals.map((v) => d9Code(v + " ") ?? d9Code(v) ?? v) : vals;
+		const list = vals.map((v) => valueCode(id, v) ?? v);
 		out[id] = [...new Set([...(out[id] ?? []), ...list])];
 	}
 	if (planned.topic) out.topic = [planned.topic];
