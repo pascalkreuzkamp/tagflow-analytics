@@ -6,6 +6,7 @@ import { GapsTab } from "./GapsTab";
 import { GraphTab } from "./GraphTab";
 import { MatrixTab } from "./MatrixTab";
 import { NeighborsTab } from "./NeighborsTab";
+import { CitationsTab } from "./CitationsTab";
 import { TimelineTab } from "./TimelineTab";
 import { ReadingTab } from "./ReadingTab";
 import { SchemaTab } from "./SchemaTab";
@@ -27,6 +28,7 @@ const TABS: { id: TabId; label: string }[] = [
 	{ id: "matrix", label: "Matrix" },
 	{ id: "graph", label: "Graph" },
 	{ id: "neighbors", label: "Neighbors" },
+	{ id: "citations", label: "Citations" },
 	{ id: "reading", label: "Reading" },
 	{ id: "time", label: "Timeline" },
 	{ id: "schema", label: "Schema" },
@@ -166,6 +168,7 @@ export class ResearchView extends ItemView {
 				id === "matrix" ? new MatrixTab(ctx) :
 				id === "graph" ? new GraphTab(ctx) :
 				id === "neighbors" ? new NeighborsTab(ctx) :
+				id === "citations" ? new CitationsTab(ctx) :
 				id === "reading" ? new ReadingTab(ctx) :
 				id === "schema" ? new SchemaTab(ctx) :
 				new TimelineTab(ctx);

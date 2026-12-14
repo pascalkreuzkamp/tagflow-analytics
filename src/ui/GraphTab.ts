@@ -1005,7 +1005,7 @@ export class GraphTab implements Tab {
 			const box = el.createDiv({ cls: "tf-legend-note" });
 			box.createEl("strong", { text: "No citation data." });
 			box.createDiv({
-				text: `Create with: python3 scripts/build_citations.py (see README). Expected at: ${state.citationsPath}`,
+				text: "Fetch them in the Citations tab.",
 			});
 		}
 		if (this.colorBy === "topic") {

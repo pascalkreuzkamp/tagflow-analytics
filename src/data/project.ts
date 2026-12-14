@@ -33,6 +33,8 @@ export interface Project {
 	subcollectionsAs: string;
 	/** Further collections shown as context (reviews, foundations …), label → collection path. */
 	context?: { label: string; collection: string }[];
+	/** Zotero collection for papers added by DOI or from snowballing. */
+	inbox?: string;
 	/** Research question and scope, for the prompts. */
 	description: string;
 	schema: ProjectSchema;
@@ -134,6 +136,7 @@ export function parseProjectNote(md: string, yaml: Yaml, fallbackName = ""): { p
 			collection: str(fm.collection),
 			subcollectionsAs: fm["subcollections-as"] === undefined ? "topic" : str(fm["subcollections-as"]),
 			context: parseContext(fm.context, errors),
+			inbox: str(fm.inbox).replace(/^\/+|\/+$/g, "") || undefined,
 			description: str(fm.description),
 			schema,
 			criteria,
@@ -188,6 +191,7 @@ function frontmatterOf(p: Project): Obj {
 		collection: p.collection,
 		"subcollections-as": p.subcollectionsAs,
 		...(p.context?.length ? { context: Object.fromEntries(p.context.map((c) => [c.label, c.collection])) } : {}),
+		...(p.inbox ? { inbox: p.inbox } : {}),
 		"schema-version": p.schema.version,
 		...(p.description ? { description: p.description } : {}),
 	};

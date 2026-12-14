@@ -2,6 +2,7 @@ import { Plugin, WorkspaceLeaf } from "obsidian";
 import { DEFAULT_SETTINGS, TagFlowSettings, sanitizeSettings } from "./src/settings";
 import { TagFlowSettingTab } from "./src/ui/SettingsTab";
 import { ImportModal } from "./src/ui/ImportModal";
+import { AddPaperModal } from "./src/ui/AddPaperModal";
 import { DataService } from "./src/DataService";
 import { ResearchView, VIEW_TYPE_RESEARCH } from "./src/ui/ResearchView";
 import { FilterView, PaperView, VIEW_TYPE_FILTER, VIEW_TYPE_PAPER } from "./src/ui/SideViews";
@@ -34,6 +35,14 @@ export default class TagFlowPlugin extends Plugin {
 			id: "reload-research-data",
 			name: "Reload data",
 			callback: () => void this.data.reload(),
+		});
+		this.addCommand({
+			id: "add-paper-by-doi",
+			name: "Add paper to Zotero by DOI",
+			callback: async () => {
+				await this.data.ensureLoaded();
+				new AddPaperModal(this.app, this.data).open();
+			},
 		});
 		this.addCommand({
 			id: "push-extractions-to-zotero",

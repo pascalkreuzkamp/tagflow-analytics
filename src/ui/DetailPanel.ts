@@ -6,6 +6,8 @@ import { ViewContext, button, paperLine, select, topicChip, valueLabel, yearLabe
 import { Annotation, NoteRegion, otherRegions } from "../data/zotflow";
 import { ExtractionEditor, emptyRecord } from "./ExtractionEditor";
 import { checkRecord, renderIssues, renderPromptLinks } from "./promptActions";
+import type { Work } from "../citations/model";
+import { renderWork } from "./CitationsTab";
 
 type SortKey = "year" | "topic" | "title" | "similarity";
 
@@ -306,18 +308,51 @@ export class DetailPanel {
 	}
 
 	private renderCitations(p: Paper) {
-		const cit = this.ctx.data().citations;
+		const state = this.ctx.data();
+		const cit = state.citations;
 		if (!cit) return;
-		const byKey = this.ctx.data().corpus.byKey;
+		const byKey = state.corpus.byKey;
 		const out = cit.edges.filter((e) => e.from === p.key).map((e) => byKey.get(e.to)).filter((x): x is Paper => !!x);
 		const inc = cit.edges.filter((e) => e.to === p.key).map((e) => byKey.get(e.from)).filter((x): x is Paper => !!x);
+		const refs = cit.refs.get(p.key);
+		const citing = cit.citedBy.get(p.key);
 		const sec = this.root.createEl("details", { cls: "tf-section" });
-		sec.createEl("summary", { text: `Citations in corpus (cites ${out.length} · cited by ${inc.length})` });
+		const total = refs ? ` · ${refs.length} references` : "";
+		sec.createEl("summary", { text: `Citations (cites ${out.length} · cited by ${inc.length} loaded papers${total})` });
 		for (const [title, list] of [["cites", out], ["cited by", inc]] as const) {
 			if (!list.length) continue;
 			sec.createEl("h6", { text: title });
 			const box = sec.createDiv({ cls: "tf-paper-list" });
 			for (const q of list) paperLine(this.ctx, box, q);
+		}
+		for (const [title, list] of [["All references", refs], ["Citing works", citing]] as const) {
+			if (!list?.length) continue;
+			const d = sec.createEl("details", { cls: "tf-work-list" });
+			const inLib = list.filter((m) => m.key).length;
+			d.createEl("summary", { text: `${title} (${list.length}, ${inLib} in library)` });
+			const sorted = [...list].sort((a, b) => Number(!!b.key) - Number(!!a.key) || (b.work.year ?? 0) - (a.work.year ?? 0));
+			for (const m of sorted) {
+				const row = d.createDiv({ cls: "tf-work-row" });
+				const loaded = m.key ? byKey.get(m.key) : undefined;
+				row.createSpan({ cls: "tf-work-mark", text: loaded ? "●" : m.key ? "◐" : "○" }).setAttr(
+					"title",
+					loaded ? "loaded in TagFlow" : m.key ? "in your Zotero library" : "not in your library"
+				);
+				if (loaded) {
+					const a = row.createEl("a", { cls: "tf-link", text: loaded.shortName });
+					a.addEventListener("click", () => this.ctx.store.select(loaded.key));
+					row.createSpan({ cls: "tf-muted tf-small", text: ` ${m.work.title}` });
+				} else renderWork(row, m.work);
+				if (!m.key) button(row, "+", () => void this.addWork(m.work), "tf-link").setAttr("title", "Add to Zotero (project inbox)");
+			}
+		}
+	}
+
+	private async addWork(w: Work) {
+		try {
+			new Notice(`TagFlow: ${await this.ctx.plugin.data.addPaper(w)}`);
+		} catch (e) {
+			new Notice(`TagFlow: ${e instanceof Error ? e.message : String(e)}`, 8000);
 		}
 	}
 }

@@ -10,7 +10,7 @@ import type { FacetState, Paper } from "../types";
 
 export const VIEW_TYPE_RESEARCH = "tagflow-research-view";
 
-export type TabId = "gaps" | "matrix" | "graph" | "neighbors" | "reading" | "time" | "schema";
+export type TabId = "gaps" | "matrix" | "graph" | "neighbors" | "citations" | "reading" | "time" | "schema";
 
 export interface SimModel {
 	matrix: SimilarityMatrix;

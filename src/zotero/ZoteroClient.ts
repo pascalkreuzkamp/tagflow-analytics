@@ -1,5 +1,6 @@
 import { requestUrl } from "obsidian";
 import { chunks, libraryPrefix } from "./notes";
+import { collectionPaths } from "./item";
 
 const API = "https://api.zotero.org";
 
@@ -79,6 +80,57 @@ export class ZoteroClient {
 			onProgress?.(done);
 		}
 		return result;
+	}
+
+	/** All collections of the library with their paths. */
+	async collections(): Promise<{ key: string; name: string; parent: string | null; path: string }[]> {
+		const list: { key: string; name: string; parent: string | null }[] = [];
+		for (let start = 0; start < 20000; start += 100) {
+			const r = await requestUrl({ url: `${API}/${this.prefix}/collections?limit=100&start=${start}`, headers: this.headers(), throw: false });
+			if (r.status !== 200) throw new Error(`Collections not readable (HTTP ${r.status})`);
+			const page = r.json as { key: string; data: { name: string; parentCollection: string | false } }[];
+			for (const c of page) list.push({ key: c.key, name: c.data.name, parent: c.data.parentCollection || null });
+			if (page.length < 100) break;
+		}
+		const paths = collectionPaths(list);
+		return list.map((c) => ({ ...c, path: paths.get(c.key) ?? c.name }));
+	}
+
+	/** Key of the collection at `path` ("a/b/c"); creates the last level if only it is missing. */
+	async ensureCollection(path: string): Promise<string> {
+		const want = path.replace(/^\/+|\/+$/g, "");
+		const all = await this.collections();
+		const hit = all.find((c) => c.path === want);
+		if (hit) return hit.key;
+		const cut = want.lastIndexOf("/");
+		const parentPath = cut < 0 ? "" : want.slice(0, cut);
+		const parent = parentPath ? all.find((c) => c.path === parentPath) : null;
+		if (parentPath && !parent) throw new Error(`Collection "${parentPath}" not found in Zotero`);
+		const r = await requestUrl({
+			url: `${API}/${this.prefix}/collections`,
+			method: "POST",
+			headers: this.headers({ "Zotero-Write-Token": writeToken() }),
+			body: JSON.stringify([{ name: want.slice(cut + 1), parentCollection: parent?.key ?? false }]),
+			throw: false,
+		});
+		const key = (r.json as { successful?: Record<string, { key: string }> })?.successful?.["0"]?.key;
+		if (r.status !== 200 || !key) throw new Error(`Collection "${want}" not created (HTTP ${r.status})`);
+		return key;
+	}
+
+	/** Create one item; returns its key. */
+	async createItem(data: Record<string, unknown>): Promise<string> {
+		const r = await requestUrl({
+			url: `${API}/${this.prefix}/items`,
+			method: "POST",
+			headers: this.headers({ "Zotero-Write-Token": writeToken() }),
+			body: JSON.stringify([data]),
+			throw: false,
+		});
+		const json = r.json as { successful?: Record<string, { key: string }>; failed?: Record<string, { message: string }> };
+		const key = json?.successful?.["0"]?.key;
+		if (r.status !== 200 || !key) throw new Error(`Item not created: ${json?.failed?.["0"]?.message ?? `HTTP ${r.status}`}`);
+		return key;
 	}
 
 	async getItem(key: string): Promise<{ version: number; data: Record<string, unknown> }> {

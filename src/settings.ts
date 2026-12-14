@@ -36,6 +36,9 @@ export interface TagFlowSettings {
 	allowNetwork: boolean;
 	/** Zotero API key with write access, entered by the user. */
 	zoteroApiKey: string;
+	/** Optional Semantic Scholar and OpenAlex API keys (higher rate limits). */
+	s2ApiKey: string;
+	openAlexKey: string;
 	/** Favourite papers (Zotero keys) per project name. */
 	favorites: Record<string, string[]>;
 }
@@ -64,6 +67,8 @@ export const DEFAULT_SETTINGS: TagFlowSettings = {
 	readSkip: ["Not Reading"],
 	allowNetwork: false,
 	zoteroApiKey: "",
+	s2ApiKey: "",
+	openAlexKey: "",
 	favorites: {},
 };
 
@@ -95,6 +100,8 @@ export function sanitizeSettings(raw: unknown): TagFlowSettings {
 	if (typeof src.tagFacet === "boolean") out.tagFacet = src.tagFacet;
 	if (typeof src.allowNetwork === "boolean") out.allowNetwork = src.allowNetwork;
 	str("zoteroApiKey");
+	str("s2ApiKey");
+	str("openAlexKey");
 	if (src.favorites && typeof src.favorites === "object" && !Array.isArray(src.favorites)) {
 		out.favorites = {};
 		for (const [k, v] of Object.entries(src.favorites as Record<string, unknown>)) {

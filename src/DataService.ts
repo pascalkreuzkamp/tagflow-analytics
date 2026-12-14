@@ -1,6 +1,21 @@
-import { Notice, TAbstractFile, TFile, debounce, normalizePath, parseYaml, stringifyYaml } from "obsidian";
+import { Notice, TAbstractFile, TFile, debounce, normalizePath, parseYaml, requestUrl, stringifyYaml } from "obsidian";
 import type TagFlowPlugin from "../main";
-import { Citations, parseCitations } from "./data/citations";
+import {
+	CitationStore,
+	Citations,
+	LibraryEntry,
+	LibraryIndex,
+	ParsedCitationFile,
+	Work,
+	deriveCitations,
+	emptyStore,
+	libraryEntry,
+	parseCitationFile,
+	serializeStore,
+	workId,
+} from "./citations/model";
+import { Cancelled, FetchTarget, Http, fetchCitations, fetchPaperMeta, s2IdOfInput } from "./citations/fetch";
+import { zoteroItem } from "./zotero/item";
 import { defaultConfig, parseConfig, serializeConfig } from "./data/config";
 import { ExtractionRecord, LegacyEntry, inferLegacySchema, legacyEntries, sameRecord } from "./data/extraction";
 import { ZoteroClient } from "./zotero/ZoteroClient";
@@ -20,6 +35,10 @@ export interface DataState {
 	corpus: Corpus;
 	config: TagflowConfig;
 	citations: Citations | null;
+	/** citations.json as read (reference lists, ignored candidates). */
+	citationFile: ParsedCitationFile | null;
+	/** All papers of the notes folder, for matching references. */
+	library: LibraryIndex;
 	/** Project from the project note; null = legacy mode (schema inferred, config JSON). */
 	project: Project | null;
 	schema: ProjectSchema;
@@ -55,6 +74,11 @@ export class DataService {
 	private pendingEdits = new Map<string, ExtractionRecord>();
 	/** Papers that got a new extraction note in this session (guards against duplicates before the sync). */
 	readonly created = new Set<string>();
+	/** Library entries of every ZotFlow note (collected by readNotes). */
+	private libraryEntries: LibraryEntry[] = [];
+	/** Works added to Zotero in this session, hidden until ZotFlow brought their notes. */
+	readonly addedWorks = new Set<string>();
+	private lastCitationsText: string | null = null;
 	readonly yaml: Yaml = { parse: (s) => parseYaml(s), stringify: (v) => stringifyYaml(v) };
 
 	constructor(private plugin: TagFlowPlugin) {}
@@ -166,15 +190,33 @@ export class DataService {
 		problems.push(...applyGroups(corpus, config.groups).map((e) => `Config: ${e}`));
 
 		const citationsPath = normalizePath(resolveCitationsPath(this.settings));
-		let citations: Citations | null = null;
+		let citationFile: ParsedCitationFile | null = null;
 		if (await adapter.exists(citationsPath)) {
-			const parsed = parseCitations(await adapter.read(citationsPath), new Set(corpus.papers.map((p) => p.key)));
-			citations = parsed.citations;
-			problems.push(...parsed.errors);
+			const text = await adapter.read(citationsPath);
+			this.lastCitationsText = text;
+			citationFile = parseCitationFile(text);
+			problems.push(...citationFile.errors);
+			if (!citationFile.store && !citationFile.legacyEdges) citationFile = null;
 		}
+		const library = new LibraryIndex(this.libraryEntries);
+		const citations = citationFile ? this.derive(citationFile, library, corpus) : null;
 
 		const notes = new Map(parsedNotes.map((n) => [n.meta.zoteroKey, n]));
-		this.state = { corpus, config, citations, problems, configPath, citationsPath, project, schema, notes, legacy, pending: new Set(this.pendingEdits.keys()) };
+		this.state = {
+			corpus,
+			config,
+			citations,
+			citationFile,
+			library,
+			problems,
+			configPath,
+			citationsPath,
+			project,
+			schema,
+			notes,
+			legacy,
+			pending: new Set(this.pendingEdits.keys()),
+		};
 		console.info(
 			`TagFlow Research: ${corpus.papers.length} papers loaded (${corpus.papers.filter((p) => p.included).length} included), ` +
 				`${corpus.withoutNote.length} without note, schema ${corpus.version || "?"}, ` +
@@ -206,6 +248,7 @@ export class DataService {
 		const folder = normalizePath(this.settings.notesFolder);
 		const prefix = folder === "/" || folder === "" ? "" : folder + "/";
 		const out: ParsedNote[] = [];
+		const library: LibraryEntry[] = [];
 		for (const f of this.app.vault.getMarkdownFiles()) {
 			if (prefix && !f.path.startsWith(prefix)) continue;
 			let fm = this.app.metadataCache.getFileCache(f)?.frontmatter as Record<string, unknown> | undefined;
@@ -216,11 +259,13 @@ export class DataService {
 				fm = this.frontmatterOf(text);
 			}
 			const meta = noteMetaFromFrontmatter(f.path, fm, this.settings.readStatusField);
+			if (meta) library.push(libraryEntry(meta));
 			if (!meta || !wanted(meta)) continue;
 			text = text ?? (await this.app.vault.cachedRead(f));
 			const body = parseSourceNoteBody(text);
 			out.push({ meta, body, extraction: project ? findExtraction(body, project, this.yaml) : null });
 		}
+		this.libraryEntries = library;
 		return out;
 	}
 
@@ -269,11 +314,14 @@ export class DataService {
 			if (!this.state && !this.loading) return;
 			const paths = this.watchedPaths();
 			if (!paths.includes(f.path) && !(oldPath && paths.includes(oldPath))) return;
-			const own = f.path === normalizePath(resolveConfigPath(this.settings)) || f.path === normalizePath(this.settings.projectPath);
+			const own =
+				f.path === normalizePath(resolveConfigPath(this.settings)) ||
+				f.path === normalizePath(this.settings.projectPath) ||
+				f.path === normalizePath(resolveCitationsPath(this.settings));
 			if (own && f instanceof TFile) {
 				// ignore our own writes
 				void this.app.vault.adapter.read(f.path).then((t) => {
-					if (t !== this.lastConfigText && t !== this.lastProjectText) this.reloadSoon();
+					if (t !== this.lastConfigText && t !== this.lastProjectText && t !== this.lastCitationsText) this.reloadSoon();
 				});
 				return;
 			}
@@ -325,6 +373,120 @@ export class DataService {
 		const errors = applyGroups(this.state.corpus, config.groups);
 		this.state.problems = this.state.problems.filter((p) => !p.startsWith("Config")).concat(errors);
 		this.notify(this.state, []);
+	}
+
+	private derive(file: ParsedCitationFile, library: LibraryIndex, corpus: Corpus): Citations {
+		const loaded = new Set(corpus.papers.map((p) => p.key));
+		const included = new Set(corpus.papers.filter((p) => p.included).map((p) => p.key));
+		return deriveCitations(file, library, loaded, included);
+	}
+
+	private http: Http = async (req) => {
+		const r = await requestUrl({ url: req.url, method: req.method ?? "GET", body: req.body, headers: req.headers, throw: false });
+		let json: unknown = null;
+		try {
+			json = r.json;
+		} catch {
+			json = null;
+		}
+		return { status: r.status, json };
+	};
+
+	private async writeCitations(store: CitationStore) {
+		if (!this.state) return;
+		const path = this.state.citationsPath;
+		this.assertWritable(path);
+		store.generated = new Date().toISOString().slice(0, 19) + "Z";
+		const text = serializeStore(store);
+		this.lastCitationsText = text;
+		await this.app.vault.adapter.write(path, text);
+		const file: ParsedCitationFile = { store, legacyEdges: null, generated: store.generated, errors: [] };
+		this.state.citationFile = file;
+		this.state.citations = this.derive(file, this.state.library, this.state.corpus);
+		this.notify(this.state, []);
+	}
+
+	/**
+	 * Fetch reference lists and citing works of the included papers (network,
+	 * opt-in). "missing" only fetches papers without data; "all" refreshes everything.
+	 */
+	async fetchCitationData(mode: "missing" | "all", onProgress: (m: string) => void, cancelled: () => boolean): Promise<string> {
+		const s = this.state;
+		if (!s) throw new Error("No data loaded.");
+		if (!this.settings.allowNetwork) throw new Error("Allow network access first (Settings → Zotero and network).");
+		const store: CitationStore = s.citationFile?.store ? structuredClone(s.citationFile.store) : emptyStore();
+		const targets: FetchTarget[] = s.corpus.papers
+			.filter((p) => p.included && (mode === "all" || !store.papers[p.key]))
+			.map((p) => {
+				const e = p.note ? libraryEntry(p.note) : null;
+				return { key: p.key, doi: e?.doi ?? "", arxiv: e?.arxiv ?? "", title: p.note?.title || p.title };
+			});
+		if (!targets.length) return "All papers already have citation data.";
+		const day = new Date().toISOString().slice(0, 10);
+		const sleep = (ms: number) => new Promise<void>((r) => window.setTimeout(r, ms));
+		let res;
+		try {
+			res = await fetchCitations(targets, this.http, {
+				s2Key: this.settings.s2ApiKey,
+				openAlexKey: this.settings.openAlexKey,
+				citedBy: true,
+				today: day,
+				sleep,
+				onProgress,
+				cancelled,
+			});
+		} catch (e) {
+			if (e instanceof Cancelled) return "Cancelled.";
+			throw e;
+		}
+		Object.assign(store.papers, res.papers);
+		for (const k of Object.keys(res.papers)) delete store.unresolved[k];
+		for (const k of res.unresolved) store.unresolved[k] = day;
+		await this.writeCitations(store);
+		const n = Object.keys(res.papers).length;
+		return `Citations: ${n} of ${targets.length} papers fetched${res.unresolved.length ? `, ${res.unresolved.length} not found` : ""} (${res.requests} requests).`;
+	}
+
+	/** Dismiss or restore a snowballing candidate. */
+	async setIgnored(id: string, ignored: boolean) {
+		const s = this.state;
+		if (!s?.citationFile?.store) return;
+		const store = structuredClone(s.citationFile.store);
+		store.ignored = store.ignored.filter((x) => x !== id);
+		if (ignored) store.ignored.push(id);
+		await this.writeCitations(store);
+	}
+
+	/**
+	 * Add a paper to the project's inbox collection in Zotero, from a DOI,
+	 * arXiv id or Semantic Scholar link, or from a snowballing candidate.
+	 * Returns a message; throws if it cannot be added.
+	 */
+	async addPaper(input: string | Work): Promise<string> {
+		const s = this.state;
+		const p = s?.project;
+		if (!s || !p) throw new Error("No project loaded.");
+		if (!this.settings.allowNetwork || !this.settings.zoteroApiKey) {
+			throw new Error("To add papers, allow network access and enter a Zotero API key (Settings → Zotero and network).");
+		}
+		if (!p.inbox) throw new Error('Set "inbox" in the project note frontmatter: the Zotero collection for new papers.');
+		const work: Work | null = typeof input === "string" ? null : input;
+		const id = work ? (work.s2 ?? (work.doi ? `DOI:${work.doi}` : work.arxiv ? `ARXIV:${work.arxiv}` : null)) : s2IdOfInput(input as string);
+		if (!id) throw new Error("Not a DOI, arXiv id or Semantic Scholar link.");
+		const meta = await fetchPaperMeta(id, this.http, { s2Key: this.settings.s2ApiKey, sleep: (ms) => new Promise((r) => window.setTimeout(r, ms)) });
+		if (!meta) throw new Error(`Not found on Semantic Scholar: ${id}`);
+		const known = s.library.match({ title: meta.title, doi: meta.doi, arxiv: meta.arxiv });
+		if (known) throw new Error(`Already in the library: ${meta.title} (${known})`);
+		const client = new ZoteroClient(this.settings.zoteroApiKey, p.library);
+		const collection = await client.ensureCollection(p.inbox);
+		const key = await client.createItem(zoteroItem(meta, collection));
+		const added: Work = work ?? { title: meta.title, doi: meta.doi || undefined, arxiv: meta.arxiv || undefined };
+		this.addedWorks.add(workId(added));
+		if (added.doi) this.addedWorks.add(`doi:${added.doi}`);
+		if (added.arxiv) this.addedWorks.add(`arxiv:${added.arxiv}`);
+		if (s) this.notify(s, []);
+		runZotflowSync(this.app);
+		return `Added to Zotero (${p.inbox}): ${meta.title} [${key}]`;
 	}
 
 	private favoriteSet(project: string): Set<string> {

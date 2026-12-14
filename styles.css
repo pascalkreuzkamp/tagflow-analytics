@@ -1399,3 +1399,17 @@
 .tagflow-research .tf-paper-line:hover .tf-fav-star { opacity: 0.7; }
 .tagflow-research .tf-fav-star.is-fav { opacity: 1; color: var(--color-yellow); }
 .tagflow-research .tf-btn.is-fav { color: var(--color-yellow); }
+
+/* Citations tab and reference lists */
+.tf-cand-table { border-collapse: collapse; width: 100%; font-size: var(--font-ui-small); }
+.tf-cand-table th, .tf-cand-table td { padding: 3px 6px; border-bottom: 1px solid var(--background-modifier-border); vertical-align: top; text-align: left; }
+.tf-cand-table td.tf-n { text-align: right; font-variant-numeric: tabular-nums; width: 2.5em; }
+.tf-cand-table tr.is-ignored { opacity: 0.45; }
+.tf-work-title { color: var(--text-normal); }
+a.tf-work-title { text-decoration: none; }
+a.tf-work-title:hover { text-decoration: underline; }
+.tf-work-list > summary { cursor: pointer; margin-top: 6px; color: var(--text-muted); font-size: var(--font-ui-small); }
+.tf-work-row { display: flex; gap: 6px; align-items: baseline; padding: 2px 0; font-size: var(--font-ui-small); }
+.tf-work-row .tf-btn { margin-left: auto; padding: 0 6px; }
+.tf-work-mark { width: 1em; flex: none; color: var(--text-faint); }
+.tf-add-input { width: 100%; margin: 8px 0; }

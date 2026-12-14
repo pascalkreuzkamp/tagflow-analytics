@@ -52,7 +52,7 @@ export class TagFlowSettingTab extends PluginSettingTab {
 			);
 		new Setting(containerEl)
 			.setName("Citations file")
-			.setDesc("citations.json from scripts/build_citations.py. Empty = in the project folder. Optional.")
+			.setDesc("Reference lists fetched in the Citations tab. Empty = citations.json in the project folder.")
 			.addText((t) =>
 				t.setPlaceholder(resolveCitationsPath({ ...s, citationsPath: "" })).setValue(s.citationsPath).onChange(async (v) => {
 					s.citationsPath = v.trim();
@@ -164,8 +164,9 @@ export class TagFlowSettingTab extends PluginSettingTab {
 		containerEl.createEl("p", {
 			cls: "setting-item-description",
 			text:
-				"Without permission TagFlow works fully offline. With permission it writes extraction notes to your library through the Zotero Web API (api.zotero.org). " +
-				"Only the note contents and Zotero keys of the affected papers are sent. The key is stored unencrypted in this vault's plugin settings.",
+				"Without permission TagFlow works fully offline. With permission it writes extraction notes and added papers to your library through the Zotero Web API (api.zotero.org), " +
+				"and fetches reference lists from Semantic Scholar and OpenAlex when you select Fetch in the Citations tab. " +
+				"Only note contents, Zotero keys, DOIs, arXiv ids and titles of the affected papers are sent. The keys are stored unencrypted in this vault's plugin settings.",
 		});
 		new Setting(containerEl)
 			.setName("Allow network access")
@@ -198,5 +199,27 @@ export class TagFlowSettingTab extends PluginSettingTab {
 					}
 				})
 			);
+		new Setting(containerEl)
+			.setName("Semantic Scholar API key (optional)")
+			.setDesc(
+				"Citations are fetched from Semantic Scholar (api.semanticscholar.org) and OpenAlex (api.openalex.org); only DOIs, arXiv ids and titles of the included papers are sent. Without a key the shared rate limit applies and fetching is slower."
+			)
+			.addText((t) => {
+				t.inputEl.type = "password";
+				t.setValue(s.s2ApiKey).onChange(async (v) => {
+					s.s2ApiKey = v.trim();
+					await this.plugin.saveData(s);
+				});
+			});
+		new Setting(containerEl)
+			.setName("OpenAlex API key (optional)")
+			.setDesc("Used only for papers without a reference list on Semantic Scholar.")
+			.addText((t) => {
+				t.inputEl.type = "password";
+				t.setValue(s.openAlexKey).onChange(async (v) => {
+					s.openAlexKey = v.trim();
+					await this.plugin.saveData(s);
+				});
+			});
 	}
 }

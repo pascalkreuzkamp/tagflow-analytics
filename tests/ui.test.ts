@@ -2,7 +2,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { Modal, installDomHelpers } from "./mocks/obsidian";
 import { DataService } from "../src/DataService";
-import { DEFAULT_SETTINGS } from "../src/settings";
+import { DEFAULT_SETTINGS, resolveCitationsPath } from "../src/settings";
 import { ResearchView } from "../src/ui/ResearchView";
 import { FilterView, PaperView } from "../src/ui/SideViews";
 import { Session } from "../src/ui/Session";
@@ -273,6 +273,35 @@ describe("UI smoke test (jsdom)", () => {
 		click(btn);
 		await new Promise((r) => setTimeout(r, 0));
 		expect(plugin.settings.favorites["LWM - Mapping Review"]).toEqual([]);
+	});
+
+	it("Citations tab: candidates from citations.json, reference list in the paper view", async () => {
+		click(root().querySelector('.tf-tab[data-tab="citations"]'));
+		expect(text()).toContain("No citation data yet.");
+		expect(text()).toContain("Fetching citations needs network access");
+		const outside = { s2: "x1", title: "Outside work cited by two corpus papers", year: 2023 };
+		const store = {
+			version: 2,
+			generated: "2026-12-14T10:00:00Z",
+			papers: {
+				ZD8V43VJ: { fetched: "2026-12-14", via: "s2:arxiv", refs: [{ title: "WM-Quant: Rollout-Aware Post-Training Quantization for JEPA-Style World Models" }, outside], citedBy: [] },
+				TSGKNPA2: { fetched: "2026-12-14", via: "s2:doi", refs: [outside], citedBy: [] },
+			},
+			unresolved: {},
+			ignored: [],
+		};
+		files.set(resolveCitationsPath(plugin.settings), JSON.stringify(store));
+		await plugin.data.reload();
+		expect(session.data().citations?.edges).toContainEqual({ from: "ZD8V43VJ", to: "KRDETJVJ", via: "s2" });
+		expect(text()).toContain("Citation data for 2 of 226 papers");
+		const rows = [...root().querySelectorAll(".tf-cand-table tbody tr")];
+		expect(rows).toHaveLength(1);
+		expect(rows[0].textContent).toContain("Outside work cited by two corpus papers");
+		session.store.select("ZD8V43VJ");
+		const right = root().querySelector(".tf-right") as HTMLElement;
+		expect(right.textContent).toContain("All references (2, 1 in library)");
+		files.delete(resolveCitationsPath(plugin.settings));
+		await plugin.data.reload();
 	});
 
 	const lastModal = () => modals[modals.length - 1].contentEl;
