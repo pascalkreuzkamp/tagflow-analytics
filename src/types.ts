@@ -15,6 +15,10 @@ export interface NoteMeta {
 	/** Reading status (Reading List+), from frontmatter `read_status` or the Zotero Extra field. */
 	readStatus: string | null;
 	readStatusDate: string | null;
+	/** Zotero library id from ZotFlow ("library-id"), 0 if unknown. */
+	libraryId: number;
+	/** ZotFlow item paths ("<Library>/<collection>/…/"); null if the template does not write them. */
+	collections: string[] | null;
 }
 
 /** One paper of the corpus, normalised from its extraction block and joined with its note. */

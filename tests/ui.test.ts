@@ -24,6 +24,7 @@ function makeApp(files: Map<string, string>) {
 				},
 			},
 			getMarkdownFiles: () => notes.map((n) => ({ path: n.path })),
+			cachedRead: async (f: { path: string }) => files.get(f.path) ?? "",
 			on: () => ({}),
 		},
 		metadataCache: { getFileCache: (f: { path: string }) => ({ frontmatter: fm.get(f.path) }), on: () => ({}) },

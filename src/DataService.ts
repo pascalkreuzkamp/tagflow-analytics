@@ -7,9 +7,10 @@ import { applySchema } from "./data/fields";
 import { buildProjectCorpus, noteMetaFromFrontmatter } from "./data/loader";
 import { Project, Yaml, parseProjectNote, renderProjectNote } from "./data/project";
 import type { ProjectSchema } from "./data/schema";
+import { ParsedNote, assembleEntries, findExtraction, parseSourceNoteBody } from "./data/zotflow";
 import { applyGroups } from "./data/query";
 import { resolveCitationsPath, resolveConfigPath } from "./settings";
-import type { Corpus, NoteMeta, TagflowConfig } from "./types";
+import type { Corpus, TagflowConfig } from "./types";
 
 export interface DataState {
 	corpus: Corpus;
@@ -18,6 +19,8 @@ export interface DataState {
 	/** Project from the project note; null = legacy mode (schema inferred, config JSON). */
 	project: Project | null;
 	schema: ProjectSchema;
+	/** Parsed ZotFlow notes by Zotero key (annotations, child notes, extraction block). */
+	notes: Map<string, ParsedNote>;
 	/** Messages about missing files, invalid config entries and the like. */
 	problems: string[];
 	configPath: string;
@@ -74,20 +77,14 @@ export class DataService {
 		const adapter = this.app.vault.adapter;
 		const problems: string[] = [];
 		const extractionPath = normalizePath(this.settings.extractionPath);
-		if (!(await adapter.exists(extractionPath))) {
-			problems.push(`Extraktionsdatei nicht gefunden: ${extractionPath}`);
-			this.state = null;
-			this.notify(null, problems);
-			return null;
-		}
-		let json: unknown;
-		try {
-			json = JSON.parse(await adapter.read(extractionPath));
-		} catch (e) {
-			problems.push(`Extraktionsdatei ist kein gültiges JSON: ${e instanceof Error ? e.message : String(e)}`);
-			this.state = null;
-			this.notify(null, problems);
-			return null;
+		// Legacy extraction JSON: optional fallback until every paper has an extraction note.
+		let json: unknown = null;
+		if (this.settings.extractionPath && (await adapter.exists(extractionPath))) {
+			try {
+				json = JSON.parse(await adapter.read(extractionPath));
+			} catch (e) {
+				problems.push(`Extraktionsdatei ist kein gültiges JSON: ${e instanceof Error ? e.message : String(e)}`);
+			}
 		}
 
 		const projectPath = normalizePath(this.settings.projectPath);
@@ -105,13 +102,23 @@ export class DataService {
 			config = project.config;
 			configPath = projectPath;
 			problems.push(...parsed.errors.map((e) => `Projekt: ${e}`));
-		} else {
+		} else if (json) {
 			schema = inferLegacySchema(json);
 			applySchema(schema);
+		} else {
+			problems.push(`Weder Projektnotiz (${projectPath}) noch Extraktionsdatei gefunden.`);
+			this.state = null;
+			this.notify(null, problems);
+			return null;
 		}
 
-		const notes = new Map(this.readNotes().map((n) => [n.zoteroKey, n]));
-		const entries = legacyEntries(json, project?.name ?? "").map((e) => ({ key: e.key, note: notes.get(e.key) ?? null, record: e.record, topic: e.topic }));
+		const parsedNotes = await this.readNotes(project?.name ?? "");
+		const assembled = assembleEntries(parsedNotes, json ? legacyEntries(json, project?.name ?? "") : [], {
+			collection: project?.collection ?? "",
+			subcollectionTopic: (project?.subcollectionsAs ?? "topic") === "topic",
+		});
+		problems.push(...assembled.problems);
+		const entries = assembled.entries;
 		const corpus = buildProjectCorpus(entries, schema, {
 			includeExcluded: this.settings.showExcluded,
 			tagNamespaces: this.settings.tagFacet ? this.settings.tagNamespaces : [],
@@ -139,7 +146,8 @@ export class DataService {
 			problems.push(...parsed.errors);
 		}
 
-		this.state = { corpus, config, citations, problems, configPath, citationsPath, project, schema };
+		const notes = new Map(parsedNotes.map((n) => [n.meta.zoteroKey, n]));
+		this.state = { corpus, config, citations, problems, configPath, citationsPath, project, schema, notes };
 		console.info(
 			`TagFlow Research: ${corpus.papers.length} Paper geladen (${corpus.papers.filter((p) => p.included).length} eingeschlossen), ` +
 				`${corpus.withoutNote.length} ohne Notiz, Schema ${corpus.version || "?"}, ` +
@@ -165,15 +173,19 @@ export class DataService {
 		return () => this.emptyListeners.delete(fn);
 	}
 
-	private readNotes(): NoteMeta[] {
+	/** ZotFlow notes of the notes folder with parsed bodies (read only). */
+	private async readNotes(project: string): Promise<ParsedNote[]> {
 		const folder = normalizePath(this.settings.notesFolder);
 		const prefix = folder === "/" || folder === "" ? "" : folder + "/";
-		const out: NoteMeta[] = [];
+		const out: ParsedNote[] = [];
 		for (const f of this.app.vault.getMarkdownFiles()) {
 			if (prefix && !f.path.startsWith(prefix)) continue;
 			const fm = this.app.metadataCache.getFileCache(f)?.frontmatter as Record<string, unknown> | undefined;
 			const meta = noteMetaFromFrontmatter(f.path, fm, this.settings.readStatusField);
-			if (meta) out.push(meta);
+			if (!meta) continue;
+			const text = await this.app.vault.cachedRead(f);
+			const body = parseSourceNoteBody(text);
+			out.push({ meta, body, extraction: project ? findExtraction(body, project, this.yaml) : null });
 		}
 		return out;
 	}

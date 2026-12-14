@@ -273,7 +273,10 @@ export function noteMetaFromFrontmatter(path: string, fm: Record<string, unknown
 	const zoteroKey = asStr(fm["zotero-key"]);
 	if (!zoteroKey) return null;
 	const y = Number(fm.year);
+	const lib = Number(fm["library-id"]);
 	return {
+		libraryId: Number.isFinite(lib) ? lib : 0,
+		collections: Array.isArray(fm.collections) ? toList(fm.collections) : null,
 		path,
 		zoteroKey,
 		citationKey: asStr(fm.citationKey),
