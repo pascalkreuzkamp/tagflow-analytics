@@ -1453,3 +1453,17 @@ a.tf-work-title:hover { text-decoration: underline; }
 	color: var(--text-muted);
 	cursor: pointer;
 }
+
+/* ---------- saved views (right of the tab row) ---------- */
+.tagflow-research .tf-views {
+	margin-left: auto;
+	display: flex;
+	align-items: center;
+	gap: var(--size-4-1);
+	padding: var(--size-2-1) 0;
+}
+
+.tagflow-research .tf-views-select {
+	max-width: 220px;
+	font-size: var(--font-ui-smaller);
+}

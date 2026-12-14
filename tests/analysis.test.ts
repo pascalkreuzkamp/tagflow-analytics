@@ -172,9 +172,9 @@ describe("Bubbles", () => {
 	});
 });
 
-describe("bubble circles", () => {
-	it("cover the core and leave a stray point outside", async () => {
-		const { bubbleCircle } = await import("../src/analysis/hulls");
+describe("bubble shapes", () => {
+	it("round the hull of the core and leave a stray point outside", async () => {
+		const { bubbleShape } = await import("../src/analysis/hulls");
 		const pts = [
 			{ x: 0, y: 0 },
 			{ x: 10, y: 0 },
@@ -182,12 +182,25 @@ describe("bubble circles", () => {
 			{ x: 10, y: 10 },
 			{ x: 500, y: 500 },
 		];
-		const c = bubbleCircle(pts, 5);
-		expect(c?.outliers).toEqual([4]);
-		expect(c?.x).toBe(5);
-		expect(c?.y).toBe(5);
-		expect(c?.r).toBeCloseTo(Math.hypot(5, 5) + 5);
-		expect(bubbleCircle([{ x: 3, y: 4, r: 2 }], 10)).toEqual({ x: 3, y: 4, r: 12, outliers: [] });
-		expect(bubbleCircle([], 1)).toBeNull();
+		const b = bubbleShape(pts, 5);
+		expect(b?.outliers).toEqual([4]);
+		expect(b?.hull).toHaveLength(4);
+		expect(b?.centre).toEqual({ x: 5, y: 5 });
+		expect(b?.top.y).toBe(-5);
+		// each corner turns by a quarter circle, all in the same direction: a closed rounded square
+		const turn = (b?.corners ?? []).map((c) => {
+			let t = c.to - c.from;
+			if (b?.anticlockwise) t = -t;
+			return ((t % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+		});
+		turn.forEach((t) => expect(t).toBeCloseTo(Math.PI / 2));
+		// the corner arc of (0,0) points away from the centre (towards -x, -y)
+		const i0 = (b?.hull ?? []).findIndex((p) => p.x === 0 && p.y === 0);
+		const c0 = b?.corners[i0];
+		const mid = Math.atan2(Math.sin(c0!.from) + Math.sin(c0!.to), Math.cos(c0!.from) + Math.cos(c0!.to));
+		expect(mid).toBeCloseTo((-3 * Math.PI) / 4);
+		const one = bubbleShape([{ x: 3, y: 4 }], 10);
+		expect(one?.corners).toEqual([{ from: 0, to: 2 * Math.PI }]);
+		expect(bubbleShape([], 1)).toBeNull();
 	});
 });

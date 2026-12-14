@@ -137,6 +137,8 @@ export function parseConfigObject(raw: unknown): { config: TagflowConfig; errors
 		if (isObj(p.scope)) {
 			presets[id].scope = { label: String(p.scope.label ?? id), keys: strList(p.scope.keys) };
 		}
+		if (typeof p.tab === "string" && p.tab) presets[id].tab = p.tab;
+		if (isObj(p.view)) presets[id].view = p.view;
 	}
 
 	const mpRaw = Array.isArray(raw.matrix_presets) ? raw.matrix_presets : raw.matrix_presets === undefined ? def.matrix_presets : [];

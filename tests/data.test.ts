@@ -143,3 +143,17 @@ describe("Abfragesprache", () => {
 		expect(() => compileQuery({ group: "a" }, { a: { group: "b" }, b: { group: "a" } })).toThrow(QueryError);
 	});
 });
+
+describe("saved view settings", () => {
+	it("restore only known keys of the same type", async () => {
+		const { assignViewState, pickViewState } = await import("../src/ui/viewState");
+		const tab = { mode: "sim", k: 5, pull: true, shape: null as string | null, axis: { field: "topic" } };
+		const keys = ["mode", "k", "pull", "shape", "axis"] as (keyof typeof tab)[];
+		const changed = assignViewState(tab, keys, { mode: "cite", k: "7", pull: false, shape: "D13", axis: { field: "D4" }, evil: 1 });
+		expect(changed).toEqual(["mode", "pull", "shape", "axis"]);
+		expect(tab).toEqual({ mode: "cite", k: 5, pull: false, shape: "D13", axis: { field: "D4" } });
+		const saved = pickViewState(tab, keys);
+		tab.axis.field = "x";
+		expect(saved.axis).toEqual({ field: "D4" });
+	});
+});

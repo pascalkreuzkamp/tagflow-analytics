@@ -4,6 +4,7 @@ import { FIELDS } from "../data/fields";
 import { orderedValues } from "../data/store";
 import { ViewContext, button, checkbox, copyToClipboard, fieldLabel, labelled, select, setTopicIdx } from "./common";
 import { blockSource, filterForBlock } from "./CodeBlock";
+import { assignViewState, pickViewState } from "./viewState";
 import type { Tab, UpdateReason } from "./ResearchView";
 
 const SVG = "http://www.w3.org/2000/svg";
@@ -22,6 +23,17 @@ export class TimelineTab implements Tab {
 
 	mount(el: HTMLElement) {
 		this.el = el;
+	}
+
+	private static readonly VIEW_KEYS = ["field", "granularity", "fromYear", "hideSmall"] as const;
+
+	getViewState(): Record<string, unknown> {
+		return pickViewState(this, [...TimelineTab.VIEW_KEYS] as never[]);
+	}
+
+	setViewState(state: Record<string, unknown>) {
+		assignViewState(this, [...TimelineTab.VIEW_KEYS] as never[], state);
+		this.render();
 	}
 
 	destroy() {}

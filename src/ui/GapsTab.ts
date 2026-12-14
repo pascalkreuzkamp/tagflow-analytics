@@ -3,6 +3,7 @@ import type { Paper } from "../types";
 import { Notice } from "obsidian";
 import { ViewContext, button, checkbox, copyToClipboard, paperLine } from "./common";
 import { blockSource, filterForBlock } from "./CodeBlock";
+import { assignViewState, pickViewState } from "./viewState";
 import type { Tab, UpdateReason } from "./ResearchView";
 
 const STATUS_LABEL: Record<string, string> = {
@@ -23,6 +24,15 @@ export class GapsTab implements Tab {
 
 	mount(el: HTMLElement) {
 		this.el = el;
+	}
+
+	getViewState(): Record<string, unknown> {
+		return pickViewState(this, ["useFilter"] as never[]);
+	}
+
+	setViewState(state: Record<string, unknown>) {
+		assignViewState(this, ["useFilter"] as never[], state);
+		this.render();
 	}
 
 	destroy() {}

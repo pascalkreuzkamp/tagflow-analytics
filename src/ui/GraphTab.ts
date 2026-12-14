@@ -1,7 +1,7 @@
 import ForceGraph from "force-graph";
 import { forceCollide, forceX, forceY } from "d3-force";
 import { EventRef, Notice } from "obsidian";
-import { Bubble, bubbleCircle, bubbleGroups } from "../analysis/hulls";
+import { Bubble, bubbleGroups, bubbleShape } from "../analysis/hulls";
 import { clusterProfile, findBridges, knnEdges, labelPropagation, normalizeProfile, sharedValues } from "../analysis/similarity";
 import { FIELDS, FIELD_BY_ID, OTHER, clusterFields, isInformative } from "../data/fields";
 import { PLANNED_KEY, orderedValues } from "../data/store";
@@ -11,6 +11,7 @@ import { STATE_LABELS, readingState } from "../analysis/reading";
 import { topicCode } from "../data/loader";
 import type { Tab, UpdateReason } from "./ResearchView";
 import { Palette, SHAPES, Shape, drawShape, readPalette, shapeOf } from "./graphDraw";
+import { assignViewState, pickViewState } from "./viewState";
 
 type Mode = "sim" | "bipartite" | "cite";
 
@@ -108,6 +109,22 @@ export class GraphTab implements Tab {
 		this.graph?._destructor();
 		this.graph = null;
 		this.ctx.clusters = null;
+	}
+
+	private static readonly VIEW_KEYS = [
+		"mode", "dim", "citeLayer", "colorBy", "highlight", "outside", "size", "showBridges", "showPlanned",
+		"bubbleField", "bubbleMin", "bubbleMax", "bubblePull", "legendOpen", "arrange", "shapeField", "edgeMode", "k", "minSim",
+	] as const;
+
+	getViewState(): Record<string, unknown> {
+		return pickViewState(this, [...GraphTab.VIEW_KEYS] as never[]);
+	}
+
+	setViewState(state: Record<string, unknown>) {
+		assignViewState(this, [...GraphTab.VIEW_KEYS] as never[], state);
+		if (!this.built) return; // the first update builds with these settings
+		this.renderToolbar();
+		this.rebuild();
 	}
 
 	update(reason: UpdateReason) {
@@ -910,61 +927,67 @@ export class GraphTab implements Tab {
 	}
 
 	/**
-	 * Round bubble per group around its core members, with a soft radial fill
-	 * and the name on its rim. Members far outside get a thin line to it.
+	 * Bubble per group: the hull of its core members with round corners, a
+	 * soft fill and the name on a pill at the top. Members far outside get a
+	 * thin line to the bubble.
 	 */
 	private drawBubbles(c: CanvasRenderingContext2D, scale: number) {
 		if (this.bubbles.length === 0) return;
 		const pal = this.pal();
-		const pad = 12;
+		const pad = 16;
 		this.bubbles.forEach((b, i) => {
 			const nodes = b.keys.map((k) => this.nodes.get(k)).filter((n): n is GNode => !!n && n.x !== undefined && n.y !== undefined);
-			const circle = bubbleCircle(
-				nodes.map((n) => ({ x: n.x as number, y: n.y as number, r: this.radius(n) })),
+			const shape = bubbleShape(
+				nodes.map((n) => ({ x: n.x as number, y: n.y as number })),
 				pad
 			);
-			if (!circle) return;
-			const { x, y, r } = circle;
+			if (!shape) return;
 			const color = this.bubbleColor(b, i);
+			const outline = (grow: number) => {
+				c.beginPath();
+				shape.hull.forEach((p, j) => {
+					const k = shape.corners[j];
+					c.arc(p.x, p.y, pad + grow, k.from, k.to, shape.anticlockwise);
+				});
+				c.closePath();
+			};
 			c.save();
-			// outliers: thin line from the rim to the paper
+			// outliers: thin dotted line from the nearest corner to the paper
 			c.globalAlpha = 0.35;
 			c.strokeStyle = color;
 			c.lineWidth = 1 / scale;
 			c.setLineDash([2 / scale, 3 / scale]);
-			for (const k of circle.outliers) {
+			for (const k of shape.outliers) {
 				const n = nodes[k];
-				const a = Math.atan2((n.y as number) - y, (n.x as number) - x);
+				const nx = n.x as number;
+				const ny = n.y as number;
+				const v = shape.hull.reduce((a, p) => (Math.hypot(p.x - nx, p.y - ny) < Math.hypot(a.x - nx, a.y - ny) ? p : a), shape.hull[0]);
+				const ang = Math.atan2(ny - v.y, nx - v.x);
 				c.beginPath();
-				c.moveTo(x + r * Math.cos(a), y + r * Math.sin(a));
-				c.lineTo(n.x as number, n.y as number);
+				c.moveTo(v.x + pad * Math.cos(ang), v.y + pad * Math.sin(ang));
+				c.lineTo(nx, ny);
 				c.stroke();
 			}
 			c.setLineDash([]);
-			// soft fill: light disc, a denser core
-			c.beginPath();
-			c.arc(x, y, r, 0, 2 * Math.PI);
-			c.globalAlpha = 0.07;
+			// soft fill: a light halo and a denser body
 			c.fillStyle = color;
+			outline(pad * 0.35);
+			c.globalAlpha = 0.05;
 			c.fill();
-			c.globalAlpha = 0.06;
-			c.beginPath();
-			c.arc(x, y, r * 0.65, 0, 2 * Math.PI);
+			outline(0);
+			c.globalAlpha = 0.09;
 			c.fill();
-			// rim
 			c.globalAlpha = 0.6;
 			c.lineWidth = 1.5 / scale;
-			c.beginPath();
-			c.arc(x, y, r, 0, 2 * Math.PI);
 			c.stroke();
-			// name on the rim, on a pill
+			// name on a pill at the top
 			const fs = Math.max(11 / scale, 3.5);
 			c.font = `600 ${fs}px ${pal.font}`;
 			c.textAlign = "center";
 			c.textBaseline = "middle";
 			const text = `${this.bubbleLabel(b)} · ${b.keys.length}`;
 			const w = (c.measureText(text)?.width ?? text.length * fs * 0.6) + fs;
-			const ty = y - r;
+			const { x, y: ty } = shape.top;
 			const h = fs * 0.8;
 			c.globalAlpha = 0.92;
 			c.fillStyle = pal.background;

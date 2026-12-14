@@ -6,6 +6,7 @@ import { matrixToCsv, matrixToMarkdown } from "../export";
 import type { MatrixAxis } from "../types";
 import { ViewContext, button, checkbox, copyToClipboard, fieldLabel, labelled, select } from "./common";
 import { blockSource, filterForBlock } from "./CodeBlock";
+import { assignViewState, pickViewState } from "./viewState";
 import type { Tab, UpdateReason } from "./ResearchView";
 
 const MAX_TITLES = 12;
@@ -27,6 +28,19 @@ export class MatrixTab implements Tab {
 
 	mount(el: HTMLElement) {
 		this.el = el;
+	}
+
+	private static readonly VIEW_KEYS = ["presetId", "rows", "cols", "mode", "sort", "hideEmpty"] as const;
+
+	getViewState(): Record<string, unknown> {
+		return pickViewState(this, [...MatrixTab.VIEW_KEYS] as never[]);
+	}
+
+	setViewState(state: Record<string, unknown>) {
+		assignViewState(this, [...MatrixTab.VIEW_KEYS] as never[], state);
+		this.selectedCell = null;
+		this.initialised = true;
+		this.render();
 	}
 
 	destroy() {}

@@ -56,7 +56,8 @@ export class FilterPanel {
 		});
 		reset.disabled = isFilterEmpty(store.filter) && !store.scope;
 
-		const presets = state.config.presets;
+		// presets with a tab are saved views; they live in the views bar of the research view
+		const presets = Object.fromEntries(Object.entries(state.config.presets).filter(([, p]) => !p.tab));
 		const row = this.headEl.createDiv({ cls: "tf-preset-row" });
 		select(
 			row,

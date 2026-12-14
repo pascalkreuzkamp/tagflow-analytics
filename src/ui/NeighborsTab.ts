@@ -8,6 +8,7 @@ import type { Paper } from "../types";
 import { ViewContext, button, checkbox, copyToClipboard, labelled, select, slider, topicChip } from "./common";
 import { PROFILE_FIELDS, ProfileModal } from "./ProfileModal";
 import type { Tab, UpdateReason } from "./ResearchView";
+import { assignViewState, pickViewState } from "./viewState";
 
 /** Columns of the comparison table (short codes), in this order where the reference has values. */
 
@@ -29,6 +30,17 @@ export class NeighborsTab implements Tab {
 
 	mount(el: HTMLElement) {
 		this.el = el;
+	}
+
+	getViewState(): Record<string, unknown> {
+		return { ...pickViewState(this, ["k", "onlyFiltered", "triples"] as never[]), reference: this.ctx.store.reference };
+	}
+
+	setViewState(state: Record<string, unknown>) {
+		assignViewState(this, ["k", "onlyFiltered", "triples"] as never[], state);
+		const ref = state.reference;
+		if (typeof ref === "string" && (ref === PLANNED_KEY || this.ctx.data().corpus.byKey.has(ref))) this.ctx.store.reference = ref;
+		this.render();
 	}
 
 	destroy() {}

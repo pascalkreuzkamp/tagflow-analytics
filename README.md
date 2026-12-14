@@ -37,6 +37,8 @@ The filter panel opens on the left, the analysis tabs in the middle and the pape
 | Timeline | Stacked bars per month or year, split by a dimension, and the values that are filling up right now. |
 | Schema | Edit fields, values, aliases and the planned paper; check every extraction against the schema; copy prompts. |
 
+**Saved views:** the bookmark button right of the tabs saves the active tab with its settings (graph mode, bubbles, layout, matrix axes, timeline split …), the filter and the selection under a name. Pick the name from **Views …** to jump straight back. Saving under an existing name updates that view. Views are stored in the `tagflow-presets` block of the project note, next to the filter presets.
+
 The paper view shows the title card, metadata, the extracted data (editable), the Zotero annotations, the screening note and the citations of the selected paper. It also follows the ZotFlow note you open.
 
 Select a paper to show it in the paper view. Ctrl/Cmd-select (in the graph also double-click) opens its note.
@@ -71,7 +73,7 @@ Blocks, each as ` ```yaml tagflow-<name> `:
 | `tagflow-groups` | Named conditions, e.g. `weight_compression: {field: D4, in: [PTQ, QAT, pruning]}`. |
 | `tagflow-gaps` | Research gaps: `id`, `title`, `question`, `query`, `context_query`, `thresholds`, `papers`, `matrix`. |
 | `tagflow-planned` | Profile of the planned paper. |
-| `tagflow-presets` | Filter presets. |
+| `tagflow-presets` | Filter presets and saved views (with `tab` and `view`). |
 | `tagflow-matrix` | Matrix presets: `id`, `label`, `rows`, `cols`, optional `filter`. |
 | `tagflow-weights` | Weights of the similarity per field. |
 

@@ -164,6 +164,10 @@ export interface FilterPreset {
 	filter: FilterState;
 	/** Optional fixed paper set, applied as scope. */
 	scope?: Scope;
+	/** Saved view: the tab to open … */
+	tab?: string;
+	/** … and its settings (graph mode, bubbles, matrix axes …). */
+	view?: Record<string, unknown>;
 }
 
 /** Profile of the planned paper: values per field id or alias. */

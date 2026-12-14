@@ -409,6 +409,40 @@ describe("UI smoke test (jsdom)", () => {
 		expect(files.get(`${dir}/Overview.md`)).toContain("## Matrices");
 	});
 
+	it("Views: save tab, its settings and the filter, jump back to it", async () => {
+		click(root().querySelector('.tf-tab[data-tab="graph"]'));
+		const graphSel = (label: string) =>
+			[...root().querySelectorAll(".tf-pane-graph .tf-field")].find((f) => f.textContent?.startsWith(label))?.querySelector("select") as HTMLSelectElement;
+		const set = (s: HTMLSelectElement, value: string) => {
+			s.value = value;
+			s.dispatchEvent(new Event("change"));
+		};
+		set(graphSel("Bubbles"), "topic");
+		const topic = session.data().corpus.order.topic[0];
+		session.store.setFilter({ facets: { topic: { [topic]: 1 } }, modes: {}, search: "" }, null);
+		click(root().querySelector('.tf-views button[aria-label^="Save view"]'));
+		await (modals[modals.length - 1] as unknown as { onSubmit: (v: string) => Promise<void> }).onSubmit("Topic islands");
+		const note = files.get(PROJECT_NOTE) ?? "";
+		expect(note).toContain("label: Topic islands");
+		expect(note).toContain("tab: graph");
+		expect(note).toContain("bubbleField: topic");
+		// the filter panel lists only filter presets, not views
+		const filterOpts = [...document.querySelectorAll(".tf-preset-row option")].map((o) => o.textContent);
+		expect(filterOpts).not.toContain("Topic islands");
+
+		// change everything, then jump back
+		set(graphSel("Bubbles"), "");
+		session.store.reset();
+		click(root().querySelector('.tf-tab[data-tab="matrix"]'));
+		const views = root().querySelector(".tf-views-select") as HTMLSelectElement;
+		expect([...views.options].map((o) => o.textContent)).toContain("Topic islands");
+		set(views, "view_topic_islands");
+		expect(root().querySelector(".tf-tab.is-active")?.textContent).toBe("Graph");
+		expect(graphSel("Bubbles").value).toBe("topic");
+		expect(session.store.filter.facets.topic).toEqual({ [topic]: 1 });
+		session.store.reset();
+	});
+
 	it("schreibt nie in die Extraktion", () => {
 		expect(writes).not.toContain(EXTRACTION);
 		expect(errors).toEqual([]);

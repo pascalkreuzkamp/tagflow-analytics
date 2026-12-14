@@ -12,6 +12,7 @@ import { ReadingTab } from "./ReadingTab";
 import { SchemaTab } from "./SchemaTab";
 import type { Session } from "./Session";
 import { isProjectNote } from "../data/project";
+import { ViewsBar } from "./ViewsBar";
 
 export { VIEW_TYPE_RESEARCH };
 
@@ -21,6 +22,10 @@ export interface Tab {
 	mount(el: HTMLElement): void;
 	update(reason: UpdateReason): void;
 	destroy(): void;
+	/** Settings of the tab for a saved view (plain values only). */
+	getViewState?(): Record<string, unknown>;
+	/** Restore settings of a saved view; unknown or mistyped keys are ignored. */
+	setViewState?(state: Record<string, unknown>): void;
 }
 
 const TABS: { id: TabId; label: string }[] = [
@@ -44,9 +49,25 @@ export class ResearchView extends ItemView {
 	private built = false;
 	/** Tabs whose data changed while hidden; refreshed when shown. */
 	private stale = new Set<TabId>();
+	private viewsEl: HTMLElement | null = null;
+	readonly views: ViewsBar;
+
 
 	constructor(leaf: WorkspaceLeaf, readonly plugin: TagFlowPlugin) {
 		super(leaf);
+		this.views = new ViewsBar({
+			app: this.app,
+			plugin: this.plugin,
+			session: this.plugin.session,
+			activeTab: () => this.activeTab,
+			tabState: () => this.tabs.get(this.activeTab)?.tab.getViewState?.(),
+			openTab: (id, state) => {
+				const t = this.ensureTab(id);
+				if (state) t.tab.setViewState?.(state);
+				this.switchTab(id);
+			},
+			isTab: (id): id is TabId => TABS.some((t) => t.id === id),
+		});
 	}
 
 	get session(): Session {
@@ -136,6 +157,7 @@ export class ResearchView extends ItemView {
 	private onData() {
 		if (!this.built) this.build();
 		this.renderBanner();
+		if (this.viewsEl) this.views.render(this.viewsEl);
 		for (const [id, t] of this.tabs) {
 			if (id === this.activeTab) t.tab.update("data");
 			else this.stale.add(id);
@@ -153,6 +175,7 @@ export class ResearchView extends ItemView {
 			b.dataset.tab = t.id;
 			b.addEventListener("click", () => this.switchTab(t.id));
 		}
+		this.viewsEl = this.tabBar.createDiv({ cls: "tf-views" });
 		this.tabBody = main.createDiv({ cls: "tf-tab-body" });
 		this.built = true;
 		this.switchTab(this.activeTab);
