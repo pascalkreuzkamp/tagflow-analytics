@@ -171,3 +171,23 @@ describe("Bubbles", () => {
 		expect(bubbleGroups(corpus.papers, "D4_efficiency_method", 12, 20).find((x) => x.value === "PTQ")?.keys).toHaveLength(12);
 	});
 });
+
+describe("bubble circles", () => {
+	it("cover the core and leave a stray point outside", async () => {
+		const { bubbleCircle } = await import("../src/analysis/hulls");
+		const pts = [
+			{ x: 0, y: 0 },
+			{ x: 10, y: 0 },
+			{ x: 0, y: 10 },
+			{ x: 10, y: 10 },
+			{ x: 500, y: 500 },
+		];
+		const c = bubbleCircle(pts, 5);
+		expect(c?.outliers).toEqual([4]);
+		expect(c?.x).toBe(5);
+		expect(c?.y).toBe(5);
+		expect(c?.r).toBeCloseTo(Math.hypot(5, 5) + 5);
+		expect(bubbleCircle([{ x: 3, y: 4, r: 2 }], 10)).toEqual({ x: 3, y: 4, r: 12, outliers: [] });
+		expect(bubbleCircle([], 1)).toBeNull();
+	});
+});

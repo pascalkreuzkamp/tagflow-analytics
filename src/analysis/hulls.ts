@@ -53,3 +53,35 @@ export function bubbleGroups(papers: Paper[], field: string, minSize: number, ma
 		.slice(0, max)
 		.map(([value, keys]) => ({ value, keys }));
 }
+
+export interface Circle {
+	x: number;
+	y: number;
+	r: number;
+	/** Indices of the points left outside (far from the group's core). */
+	outliers: number[];
+}
+
+function median(xs: number[]): number {
+	const s = [...xs].sort((a, b) => a - b);
+	const m = s.length >> 1;
+	return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+}
+
+/**
+ * Round bubble around the core of a group: centre from the median position,
+ * points much farther out than the typical member stay outside, so one
+ * stray paper does not blow the bubble up. `pts[i].r` is the node radius.
+ */
+export function bubbleCircle(pts: (Point & { r?: number })[], pad: number, spread = 2.2, minCore = 40): Circle | null {
+	if (pts.length === 0) return null;
+	const mx = median(pts.map((p) => p.x));
+	const my = median(pts.map((p) => p.y));
+	const d = pts.map((p) => Math.hypot(p.x - mx, p.y - my));
+	const limit = Math.max(median(d) * spread, minCore);
+	const core = pts.map((_, i) => i).filter((i) => d[i] <= limit);
+	const x = core.reduce((a, i) => a + pts[i].x, 0) / core.length;
+	const y = core.reduce((a, i) => a + pts[i].y, 0) / core.length;
+	const r = Math.max(...core.map((i) => Math.hypot(pts[i].x - x, pts[i].y - y) + (pts[i].r ?? 0))) + pad;
+	return { x, y, r, outliers: pts.map((_, i) => i).filter((i) => d[i] > limit) };
+}

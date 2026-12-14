@@ -1,7 +1,7 @@
 import ForceGraph from "force-graph";
 import { forceCollide, forceX, forceY } from "d3-force";
 import { EventRef, Notice } from "obsidian";
-import { Bubble, bubbleGroups, convexHull } from "../analysis/hulls";
+import { Bubble, bubbleCircle, bubbleGroups } from "../analysis/hulls";
 import { clusterProfile, findBridges, knnEdges, labelPropagation, normalizeProfile, sharedValues } from "../analysis/similarity";
 import { FIELDS, FIELD_BY_ID, OTHER, clusterFields, isInformative } from "../data/fields";
 import { PLANNED_KEY, orderedValues } from "../data/store";
@@ -71,6 +71,8 @@ export class GraphTab implements Tab {
 	private bubbleMin = 3;
 	private bubbleMax = 10;
 	private bubbles: Bubble[] = [];
+	/** Pull bubble members together. */
+	private bubblePull = true;
 	private legendOpen = true;
 	/** Layout grouping: free (similarity only) or pulled towards group centres. */
 	private arrange: "free" | "topic" | "axis" | "cluster" = "topic";
@@ -296,6 +298,10 @@ export class GraphTab implements Tab {
 			slider(bar, "Max. bubbles", 1, 20, 1, this.bubbleMax, (v) => {
 				this.bubbleMax = v;
 				this.updateBubbles();
+			});
+			checkbox(bar, "Pull together", this.bubblePull, (v) => {
+				this.bubblePull = v;
+				this.applyBubbleForce();
 			});
 		}
 		checkbox(bar, "Planned paper", this.showPlanned, (v) => {
@@ -879,6 +885,7 @@ export class GraphTab implements Tab {
 			const papers = this.ctx.filtered().filter((p) => this.nodes.has(p.key));
 			this.bubbles = bubbleGroups(papers, field, this.bubbleMin, this.bubbleMax, this.clusterOf);
 		}
+		this.applyBubbleForce();
 		if (render) {
 			this.renderLegend();
 			this.repaint();
@@ -902,52 +909,120 @@ export class GraphTab implements Tab {
 		return pal.cluster[i % pal.cluster.length];
 	}
 
-	/** Padded convex hull per bubble, drawn under links and nodes, named at its top. */
+	/**
+	 * Round bubble per group around its core members, with a soft radial fill
+	 * and the name on its rim. Members far outside get a thin line to it.
+	 */
 	private drawBubbles(c: CanvasRenderingContext2D, scale: number) {
 		if (this.bubbles.length === 0) return;
 		const pal = this.pal();
-		const pad = 14;
+		const pad = 12;
 		this.bubbles.forEach((b, i) => {
-			const pts = b.keys
-				.map((k) => this.nodes.get(k))
-				.filter((n): n is GNode => !!n && n.x !== undefined && n.y !== undefined)
-				.map((n) => ({ x: n.x as number, y: n.y as number }));
-			if (pts.length === 0) return;
-			const hull = convexHull(pts);
+			const nodes = b.keys.map((k) => this.nodes.get(k)).filter((n): n is GNode => !!n && n.x !== undefined && n.y !== undefined);
+			const circle = bubbleCircle(
+				nodes.map((n) => ({ x: n.x as number, y: n.y as number, r: this.radius(n) })),
+				pad
+			);
+			if (!circle) return;
+			const { x, y, r } = circle;
 			const color = this.bubbleColor(b, i);
 			c.save();
-			c.lineJoin = "round";
-			c.lineCap = "round";
-			c.beginPath();
-			hull.forEach((p, j) => (j === 0 ? c.moveTo(p.x, p.y) : c.lineTo(p.x, p.y)));
-			c.closePath();
-			// thick round stroke = padding around the hull
-			c.globalAlpha = 0.1;
+			// outliers: thin line from the rim to the paper
+			c.globalAlpha = 0.35;
 			c.strokeStyle = color;
-			c.fillStyle = color;
-			c.lineWidth = pad * 2;
-			c.stroke();
-			c.fill();
-			c.globalAlpha = 0.55;
 			c.lineWidth = 1 / scale;
-			c.setLineDash([4 / scale, 3 / scale]);
-			c.stroke();
-			// label above the topmost point
-			const top = hull.reduce((a, p) => (p.y < a.y ? p : a), hull[0]);
-			const fs = Math.max(11 / scale, 3.5);
+			c.setLineDash([2 / scale, 3 / scale]);
+			for (const k of circle.outliers) {
+				const n = nodes[k];
+				const a = Math.atan2((n.y as number) - y, (n.x as number) - x);
+				c.beginPath();
+				c.moveTo(x + r * Math.cos(a), y + r * Math.sin(a));
+				c.lineTo(n.x as number, n.y as number);
+				c.stroke();
+			}
 			c.setLineDash([]);
-			c.globalAlpha = 0.95;
+			// soft fill: light disc, a denser core
+			c.beginPath();
+			c.arc(x, y, r, 0, 2 * Math.PI);
+			c.globalAlpha = 0.07;
+			c.fillStyle = color;
+			c.fill();
+			c.globalAlpha = 0.06;
+			c.beginPath();
+			c.arc(x, y, r * 0.65, 0, 2 * Math.PI);
+			c.fill();
+			// rim
+			c.globalAlpha = 0.6;
+			c.lineWidth = 1.5 / scale;
+			c.beginPath();
+			c.arc(x, y, r, 0, 2 * Math.PI);
+			c.stroke();
+			// name on the rim, on a pill
+			const fs = Math.max(11 / scale, 3.5);
 			c.font = `600 ${fs}px ${pal.font}`;
 			c.textAlign = "center";
-			c.textBaseline = "bottom";
-			const text = `${this.bubbleLabel(b)} (${b.keys.length})`;
-			c.lineWidth = 3 / scale;
-			c.strokeStyle = pal.background;
-			c.strokeText(text, top.x, top.y - pad - 1);
+			c.textBaseline = "middle";
+			const text = `${this.bubbleLabel(b)} · ${b.keys.length}`;
+			const w = (c.measureText(text)?.width ?? text.length * fs * 0.6) + fs;
+			const ty = y - r;
+			const h = fs * 0.8;
+			c.globalAlpha = 0.92;
+			c.fillStyle = pal.background;
+			c.beginPath();
+			c.arc(x - w / 2 + h, ty, h, Math.PI / 2, (3 * Math.PI) / 2);
+			c.arc(x + w / 2 - h, ty, h, (3 * Math.PI) / 2, Math.PI / 2);
+			c.closePath();
+			c.fill();
+			c.globalAlpha = 0.8;
+			c.lineWidth = 1 / scale;
+			c.stroke();
+			c.globalAlpha = 1;
 			c.fillStyle = color;
-			c.fillText(text, top.x, top.y - pad - 1);
+			c.fillText(text, x, ty);
 			c.restore();
 		});
+	}
+
+	/**
+	 * Pull members towards the centre of their bubble(s), so groups form
+	 * compact islands. Centres follow the members, so the layout stays free.
+	 */
+	private applyBubbleForce() {
+		const g = this.graph;
+		if (!g) return;
+		if (!this.bubblePull || this.bubbles.length === 0) {
+			g.d3Force("bubble", null);
+			return;
+		}
+		const groups = this.bubbles.map((b) => b.keys);
+		const memberOf = new Map<string, number[]>();
+		groups.forEach((keys, gi) => keys.forEach((k) => memberOf.set(k, [...(memberOf.get(k) ?? []), gi])));
+		let nodes: (GNode & { vx?: number; vy?: number })[] = [];
+		const force = (alpha: number) => {
+			const sum = groups.map(() => ({ x: 0, y: 0, n: 0 }));
+			for (const n of nodes) {
+				for (const gi of memberOf.get(n.id) ?? []) {
+					if (n.x === undefined || n.y === undefined) continue;
+					sum[gi].x += n.x;
+					sum[gi].y += n.y;
+					sum[gi].n++;
+				}
+			}
+			const k = 0.12 * alpha;
+			for (const n of nodes) {
+				const gs = (memberOf.get(n.id) ?? []).filter((gi) => sum[gi].n > 0);
+				if (!gs.length || n.x === undefined || n.y === undefined) continue;
+				const tx = gs.reduce((a, gi) => a + sum[gi].x / sum[gi].n, 0) / gs.length;
+				const ty = gs.reduce((a, gi) => a + sum[gi].y / sum[gi].n, 0) / gs.length;
+				n.vx = (n.vx ?? 0) + (tx - n.x) * k;
+				n.vy = (n.vy ?? 0) + (ty - n.y) * k;
+			}
+		};
+		force.initialize = (ns: GNode[]) => {
+			nodes = ns;
+		};
+		g.d3Force("bubble", force as never);
+		g.d3ReheatSimulation();
 	}
 
 	private drawLink(l: GLink, c: CanvasRenderingContext2D, scale: number) {
