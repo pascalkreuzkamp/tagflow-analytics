@@ -1,8 +1,9 @@
-import { setTooltip } from "obsidian";
+import { Notice, setTooltip } from "obsidian";
 import { bucketLabel, timeline } from "../analysis/timeline";
 import { FIELDS } from "../data/fields";
 import { orderedValues } from "../data/store";
-import { ViewContext, checkbox, fieldLabel, labelled, select, setTopicIdx } from "./common";
+import { ViewContext, button, checkbox, copyToClipboard, fieldLabel, labelled, select, setTopicIdx } from "./common";
+import { blockSource, filterForBlock } from "./CodeBlock";
 import type { Tab, UpdateReason } from "./ResearchView";
 
 const SVG = "http://www.w3.org/2000/svg";
@@ -54,7 +55,7 @@ export class TimelineTab implements Tab {
 		);
 		const years = [...new Set(corpus.papers.map((p) => p.year).filter((y): y is number => y !== null))].sort();
 		select(
-			labelled(bar, "ab"),
+			labelled(bar, "From"),
 			years.map((y) => ({ value: String(y), label: String(y) })),
 			String(this.fromYear),
 			(v) => {
@@ -65,6 +66,17 @@ export class TimelineTab implements Tab {
 		checkbox(bar, `only the ${MAX_SERIES} most frequent values`, this.hideSmall, (v) => {
 			this.hideSmall = v;
 			this.render();
+		});
+		button(bar, "Copy code block", () => {
+			const { plugin, store } = ctx;
+			const block = blockSource(plugin, {
+				view: "timeline",
+				by: this.field,
+				grain: this.granularity,
+				from: this.fromYear,
+				...filterForBlock(plugin, store.filter),
+			});
+			void copyToClipboard(block).then(() => new Notice(store.scope ? "Code block copied (without the selection)" : "Code block copied"));
 		});
 		this.el.createDiv({
 			cls: "tf-note",

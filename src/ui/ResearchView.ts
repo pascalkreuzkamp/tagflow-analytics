@@ -208,6 +208,11 @@ export class ResearchView extends ItemView {
 			const link = bar.createEl("a", { cls: "tf-link", text: "Project note" });
 			link.addEventListener("click", () => void this.app.workspace.openLinkText(this.plugin.settings.projectPath, "", false));
 		}
+		if (s.project) {
+			const exp = bar.createEl("a", { cls: "tf-link", text: "Export" });
+			exp.setAttr("aria-label", "Write an overview, a paper list and a timeline to the project's Export folder");
+			exp.addEventListener("click", () => void this.plugin.exportProject());
+		}
 		checkbox(bar, s.project?.context?.length ? "Excluded and context papers" : "Excluded papers", this.plugin.settings.showExcluded, (v) => {
 			this.plugin.settings.showExcluded = v;
 			void this.plugin.saveSettings();

@@ -30,6 +30,9 @@ import { ParsedNote, assembleEntries, findExtraction, membership, parseSourceNot
 import { applyGroups } from "./data/query";
 import { resolveCitationsPath, resolveConfigPath } from "./settings";
 import type { Corpus, NoteMeta, TagflowConfig } from "./types";
+import type { ReportData } from "./report/render";
+import { EXPORT_FOLDER, buildStaticExport } from "./report/static";
+import { valueLabel } from "./ui/common";
 
 export interface DataState {
 	corpus: Corpus;
@@ -346,7 +349,7 @@ export class DataService {
 		if (p === forbidden || this.isNote(p) || p.startsWith(normalizePath(this.settings.notesFolder) + "/")) {
 			throw new Error(`Write refused: ${p}`);
 		}
-		if (!/\.(json|csv|md)$/.test(p)) throw new Error(`Write refused (file type): ${p}`);
+		if (!/\.(json|csv|md|svg|png)$/.test(p)) throw new Error(`Write refused (file type): ${p}`);
 	}
 
 	private async writeConfigFile(path: string, config: TagflowConfig) {
@@ -568,12 +571,49 @@ export class DataService {
 		runZotflowSync(this.app);
 	}
 
-	/** Write an export file next to the configuration. Returns its path. */
-	async writeExport(fileName: string, content: string): Promise<string> {
-		const dir = this.state?.configPath.includes("/") ? this.state.configPath.slice(0, this.state.configPath.lastIndexOf("/")) : "";
-		const path = normalizePath(dir ? `${dir}/${fileName}` : fileName);
+	/** Export folder: "Export" next to the project note (or the configuration). */
+	exportFolder(): string {
+		const cfg = this.state?.configPath ?? "";
+		const dir = cfg.includes("/") ? cfg.slice(0, cfg.lastIndexOf("/")) : "";
+		return normalizePath(dir ? `${dir}/${EXPORT_FOLDER}` : EXPORT_FOLDER);
+	}
+
+	private async exportPath(fileName: string): Promise<string> {
+		const dir = this.exportFolder();
+		const path = normalizePath(`${dir}/${fileName}`);
 		this.assertWritable(path);
+		const adapter = this.app.vault.adapter;
+		if (!(await adapter.exists(dir))) await adapter.mkdir(dir);
+		return path;
+	}
+
+	/** Write a file into the export folder. Returns its path. */
+	async writeExport(fileName: string, content: string): Promise<string> {
+		const path = await this.exportPath(fileName);
 		await this.app.vault.adapter.write(path, content);
 		return path;
+	}
+
+	async writeExportBinary(fileName: string, data: ArrayBuffer): Promise<string> {
+		const path = await this.exportPath(fileName);
+		await this.app.vault.adapter.writeBinary(path, data);
+		return path;
+	}
+
+	/** Data for blocks and the static export. */
+	reportData(): ReportData | null {
+		const s = this.state;
+		if (!s) return null;
+		return { corpus: s.corpus, config: s.config, projectName: s.project?.name ?? "TagFlow", thinThreshold: this.settings.thinThreshold };
+	}
+
+	/** Static export of the active project (overview, paper list, timeline). Returns the written paths. */
+	async exportProject(today = new Date().toISOString().slice(0, 10)): Promise<string[]> {
+		const data = this.reportData();
+		if (!data) throw new Error("No project loaded.");
+		const files = buildStaticExport(data, (f, v) => valueLabel(this.state, f, v), today);
+		const out: string[] = [];
+		for (const f of files) out.push(await this.writeExport(f.name, f.content));
+		return out;
 	}
 }

@@ -1,4 +1,4 @@
-import { Plugin, WorkspaceLeaf } from "obsidian";
+import { Notice, Plugin, WorkspaceLeaf } from "obsidian";
 import { DEFAULT_SETTINGS, TagFlowSettings, sanitizeSettings } from "./src/settings";
 import { TagFlowSettingTab } from "./src/ui/SettingsTab";
 import { ImportModal } from "./src/ui/ImportModal";
@@ -7,6 +7,7 @@ import { DataService } from "./src/DataService";
 import { ResearchView, VIEW_TYPE_RESEARCH } from "./src/ui/ResearchView";
 import { FilterView, PaperView, VIEW_TYPE_FILTER, VIEW_TYPE_PAPER } from "./src/ui/SideViews";
 import { Session } from "./src/ui/Session";
+import { registerCodeBlock } from "./src/ui/CodeBlock";
 
 export default class TagFlowPlugin extends Plugin {
 	settings: TagFlowSettings = DEFAULT_SETTINGS;
@@ -52,7 +53,27 @@ export default class TagFlowPlugin extends Plugin {
 				new ImportModal(this.app, this).open();
 			},
 		});
+		this.addCommand({
+			id: "export-project",
+			name: "Export project overview to Markdown",
+			callback: () => void this.exportProject(),
+		});
+		// Data loads on the first block that is shown, not at startup.
+		registerCodeBlock(this);
 		this.addSettingTab(new TagFlowSettingTab(this.app, this));
+	}
+
+	/** Static export (overview, paper list, timeline) to the project's Export folder. */
+	async exportProject() {
+		try {
+			await this.data.ensureLoaded();
+			const paths = await this.data.exportProject();
+			new Notice(`Exported ${paths.length} files to ${this.data.exportFolder()}`);
+			const overview = paths.find((p) => p.endsWith("/Overview.md"));
+			if (overview) void this.app.workspace.openLinkText(overview, "", true);
+		} catch (e) {
+			new Notice(`Export failed: ${e instanceof Error ? e.message : String(e)}`);
+		}
 	}
 
 	async activateView() {

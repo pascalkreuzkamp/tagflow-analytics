@@ -112,6 +112,23 @@ export class ItemView extends Component {
 }
 
 export class Plugin extends Component {}
+
+export class MarkdownRenderChild extends Component {
+	constructor(public containerEl: HTMLElement) {
+		super();
+	}
+	onload() {}
+	load() {
+		(this as unknown as { onload: () => void }).onload();
+	}
+}
+
+/** Test stand-in: puts the Markdown text into the element. */
+export const MarkdownRenderer = {
+	async render(_app: unknown, markdown: string, el: HTMLElement) {
+		el.createDiv({ cls: "md", text: markdown });
+	},
+};
 export class PluginSettingTab {}
 export class WorkspaceLeaf {}
 

@@ -5,6 +5,7 @@ import { orderedValues } from "../data/store";
 import { matrixToCsv, matrixToMarkdown } from "../export";
 import type { MatrixAxis } from "../types";
 import { ViewContext, button, checkbox, copyToClipboard, fieldLabel, labelled, select } from "./common";
+import { blockSource, filterForBlock } from "./CodeBlock";
 import type { Tab, UpdateReason } from "./ResearchView";
 
 const MAX_TITLES = 12;
@@ -136,6 +137,7 @@ export class MatrixTab implements Tab {
 		});
 		button(exp, "Copy Markdown", () => void this.copyMarkdown());
 		button(exp, "Save CSV", () => void this.saveCsv());
+		button(exp, "Copy code block", () => void this.copyBlock()).setAttr("aria-label", "A tagflow code block that shows this matrix in any note and stays up to date");
 
 		this.renderTable(m);
 	}
@@ -215,6 +217,23 @@ export class MatrixTab implements Tab {
 		const md = matrixToMarkdown(m, (f, v) => this.ctx.label(f, v), this.mode, this.corner(m));
 		await copyToClipboard(md);
 		new Notice("Matrix copied as Markdown");
+	}
+
+	private async copyBlock() {
+		const { plugin, store } = this.ctx;
+		const preset = this.ctx.data().config.matrix_presets.find((p) => p.id === this.presetId);
+		const block = blockSource(plugin, {
+			view: "matrix",
+			preset: preset?.id ?? "",
+			rows: this.rows.field,
+			cols: this.cols.field,
+			mode: this.mode,
+			sort: this.sort,
+			hideEmpty: this.hideEmpty,
+			...filterForBlock(plugin, store.filter),
+		});
+		await copyToClipboard(block);
+		new Notice(store.scope ? "Code block copied (without the selection)" : "Code block copied");
 	}
 
 	private async saveCsv() {

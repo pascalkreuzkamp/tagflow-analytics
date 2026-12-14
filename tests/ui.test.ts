@@ -4,6 +4,7 @@ import { Modal, installDomHelpers } from "./mocks/obsidian";
 import { DataService } from "../src/DataService";
 import { DEFAULT_SETTINGS, resolveCitationsPath } from "../src/settings";
 import { ResearchView } from "../src/ui/ResearchView";
+import { TagflowBlock } from "../src/ui/CodeBlock";
 import { FilterView, PaperView } from "../src/ui/SideViews";
 import { Session } from "../src/ui/Session";
 import { readFixture } from "./helpers";
@@ -23,6 +24,9 @@ function makeApp(files: Map<string, string>) {
 				write: async (p: string, t: string) => {
 					writes.push(p);
 					files.set(p, t);
+				},
+				mkdir: async (p: string) => {
+					writes.push(p + "/");
 				},
 			},
 			getMarkdownFiles: () => notes.map((n) => ({ path: n.path })),
@@ -370,9 +374,46 @@ describe("UI smoke test (jsdom)", () => {
 		expect(s.corpus.papers.filter((p) => p.raw.D15_code?.includes("announced only")).length).toBe(29);
 	});
 
+	it("Code block: matrix as heat table, papers as Markdown, wrong project, live update", async () => {
+		const make = (src: string) => {
+			const el = document.createElement("div");
+			const b = new TagflowBlock(el, plugin as never, src, "Notes/x.md");
+			b.load();
+			return el;
+		};
+		const m = make("view: matrix\npreset: topic_x_features");
+		expect(m.querySelectorAll("td.tf-cell").length).toBeGreaterThan(20);
+		expect(m.querySelector(".tf-block-head")?.textContent).toContain("included papers");
+		const p = make("view: papers\nfilter:\n  topic: E1\nlimit: 2");
+		expect(p.querySelector(".md")?.textContent).toMatch(/^\| Paper \| Year \| Topic \| Title \|/);
+		const t = make("view: timeline");
+		expect(t.querySelector("svg rect")).not.toBeNull();
+		const w = make("project: Other project\nview: gaps");
+		expect(w.querySelector(".tf-block-warn")?.textContent).toContain("Other project");
+		const bad = make("view: papers\nfilter: {topic: E99}");
+		expect(bad.querySelector(".tf-block-warn")?.textContent).toBe('filter: no value "E99" in Topic');
+		const y = make("view: [");
+		expect(y.textContent).toMatch(/invalid YAML/);
+		// re-renders on new data
+		p.empty();
+		await plugin.data.reload();
+		expect(p.querySelector(".md")).not.toBeNull();
+	});
+
+	it("Static export writes into Export next to the project note", async () => {
+		const before = writes.length;
+		const paths = await plugin.data.exportProject("2026-12-14");
+		const dir = PROJECT_NOTE.slice(0, PROJECT_NOTE.lastIndexOf("/")) + "/Export";
+		expect(paths).toEqual([`${dir}/Timeline by topic.svg`, `${dir}/Overview.md`, `${dir}/Papers.md`]);
+		expect(writes.slice(before)).toContain(dir + "/");
+		expect(files.get(`${dir}/Overview.md`)).toContain("## Matrices");
+	});
+
 	it("schreibt nie in die Extraktion", () => {
 		expect(writes).not.toContain(EXTRACTION);
 		expect(errors).toEqual([]);
-		expect(writes.every((w) => w === PROJECT_NOTE || w.endsWith(".md") || w.endsWith(".csv"))).toBe(true);
+		const exportDir = PROJECT_NOTE.slice(0, PROJECT_NOTE.lastIndexOf("/")) + "/Export/";
+		expect(writes.every((w) => w === PROJECT_NOTE || w.startsWith(exportDir) || w.endsWith(".json"))).toBe(true);
+		expect(writes.some((w) => w.startsWith(DEFAULT_SETTINGS.notesFolder + "/"))).toBe(false);
 	});
 });

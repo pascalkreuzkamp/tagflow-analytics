@@ -1413,3 +1413,43 @@ a.tf-work-title:hover { text-decoration: underline; }
 .tf-work-row .tf-btn { margin-left: auto; padding: 0 6px; }
 .tf-work-mark { width: 1em; flex: none; color: var(--text-faint); }
 .tf-add-input { width: 100%; margin: 8px 0; }
+
+/* ---------- ```tagflow code block ---------- */
+.tagflow-research.tf-block {
+	margin: var(--size-4-2) 0;
+}
+
+.tagflow-research .tf-block-head {
+	display: flex;
+	justify-content: space-between;
+	gap: var(--size-4-2);
+	font-size: var(--font-ui-smaller);
+	margin-bottom: var(--size-4-1);
+}
+
+.tagflow-research .tf-block-open {
+	font-size: var(--font-ui-smaller);
+	white-space: nowrap;
+}
+
+.tagflow-research .tf-block-warn {
+	color: var(--text-error);
+	font-size: var(--font-ui-smaller);
+}
+
+.tagflow-research.tf-block .tf-matrix th,
+.tagflow-research.tf-block .tf-matrix td {
+	border: 0;
+	padding: 2px 4px;
+}
+
+.tagflow-research.tf-block .tf-chart-wrap svg {
+	max-width: 100%;
+	height: auto;
+}
+
+.tagflow-research.tf-block details summary {
+	font-size: var(--font-ui-smaller);
+	color: var(--text-muted);
+	cursor: pointer;
+}

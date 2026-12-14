@@ -1,12 +1,12 @@
 import ForceGraph from "force-graph";
 import { forceCollide, forceX, forceY } from "d3-force";
-import type { EventRef } from "obsidian";
+import { EventRef, Notice } from "obsidian";
 import { Bubble, bubbleGroups, convexHull } from "../analysis/hulls";
 import { clusterProfile, findBridges, knnEdges, labelPropagation, normalizeProfile, sharedValues } from "../analysis/similarity";
 import { FIELDS, FIELD_BY_ID, OTHER, clusterFields, isInformative } from "../data/fields";
 import { PLANNED_KEY, orderedValues } from "../data/store";
 import type { Paper } from "../types";
-import { ViewContext, checkbox, fieldLabel, labelled, readingConfig, select, setTopicIdx, slider } from "./common";
+import { ViewContext, button, checkbox, copyToClipboard, fieldLabel, labelled, readingConfig, select, setTopicIdx, slider } from "./common";
 import { STATE_LABELS, readingState } from "../analysis/reading";
 import { topicCode } from "../data/loader";
 import type { Tab, UpdateReason } from "./ResearchView";
@@ -306,6 +306,34 @@ export class GraphTab implements Tab {
 			this.legendOpen = v;
 			this.renderLegend();
 		});
+		button(bar, "Save image", () => void this.saveImage()).setAttr("aria-label", "Save the graph as PNG in the project's Export folder");
+	}
+
+	/** Current canvas as PNG (on the note background) in the export folder; the embed link goes to the clipboard. */
+	private async saveImage() {
+		const src = this.canvasEl.querySelector("canvas");
+		const out = document.createElement("canvas");
+		const g = out.getContext("2d");
+		if (!src || !g) return;
+		out.width = src.width;
+		out.height = src.height;
+		g.fillStyle = getComputedStyle(this.el).getPropertyValue("--background-primary").trim() || "#ffffff";
+		g.fillRect(0, 0, out.width, out.height);
+		g.drawImage(src, 0, 0);
+		const blob = await new Promise<Blob | null>((resolve) => out.toBlob(resolve, "image/png"));
+		if (!blob) {
+			new Notice("Image not saved: the canvas could not be read");
+			return;
+		}
+		const stamp = new Date().toISOString().slice(0, 16).replace(/[T:]/g, "-");
+		const name = `Graph ${this.mode} ${stamp}.png`;
+		try {
+			const path = await this.ctx.plugin.data.writeExportBinary(name, await blob.arrayBuffer());
+			await copyToClipboard(`![[${name}]]`);
+			new Notice(`Image saved: ${path} (embed link copied)`);
+		} catch (e) {
+			new Notice(`Image not saved: ${e instanceof Error ? e.message : String(e)}`);
+		}
 	}
 
 	private initGraph() {

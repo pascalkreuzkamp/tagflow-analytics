@@ -1,6 +1,8 @@
 import { GapResult, evaluateGaps } from "../analysis/gaps";
 import type { Paper } from "../types";
-import { ViewContext, button, checkbox, paperLine } from "./common";
+import { Notice } from "obsidian";
+import { ViewContext, button, checkbox, copyToClipboard, paperLine } from "./common";
+import { blockSource, filterForBlock } from "./CodeBlock";
 import type { Tab, UpdateReason } from "./ResearchView";
 
 const STATUS_LABEL: Record<string, string> = {
@@ -45,6 +47,12 @@ export class GapsTab implements Tab {
 		bar.createSpan({
 			cls: "tf-muted",
 			text: `Base set: ${base.length} papers · definitions in ${state.configPath.split("/").pop()} (gaps)`,
+		});
+
+		button(bar, "Copy code block", () => {
+			const { plugin, store } = ctx;
+			const filter = this.useFilter ? filterForBlock(plugin, store.filter) : {};
+			void copyToClipboard(blockSource(plugin, { view: "gaps", ...filter })).then(() => new Notice("Code block copied"));
 		});
 
 		const results = evaluateGaps(state.config.gaps, base, state.config.groups, state.corpus.byKey);
@@ -107,6 +115,10 @@ export class GapsTab implements Tab {
 		if (g.matrix?.preset) button(actions, "Show in matrix", () => ctx.openMatrixPreset(g.matrix?.preset ?? "", g.matrix?.filter));
 		const hits = g.query ? r.hits : r.listed;
 		if (hits.length) button(actions, "Hits as selection", () => ctx.store.setScope({ label: `${g.id} hits`, keys: hits.map((p) => p.key) }));
+		button(actions, "Copy code block", () => {
+			const block = blockSource(ctx.plugin, { view: "papers", gaps: [g.id], ...(this.useFilter ? filterForBlock(ctx.plugin, ctx.store.filter) : {}) });
+			void copyToClipboard(block).then(() => new Notice(`Code block with the papers of ${g.id} copied`));
+		});
 		if (r.context?.length) {
 			button(actions, "Adjacent as selection", () =>
 				ctx.store.setScope({ label: `${g.id} adjacent`, keys: (r.context ?? []).map((p) => p.key) })
