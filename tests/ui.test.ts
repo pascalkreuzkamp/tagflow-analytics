@@ -45,6 +45,11 @@ describe("UI smoke test (jsdom)", () => {
 	const files = new Map<string, string>([
 		[EXTRACTION, readFixture("extraction_all.json")],
 		[PROJECT_NOTE, readFixture("project-lwm.md")],
+		// note body with annotations and a screening note (extraction block removed, data comes from the JSON)
+		[
+			"Source/Mapping Review - LWM/@anonymousauthorsWhatMustQuantization2026.md",
+			readFixture("zotflow/note-with-extraction.md").replace(/<!-- ZF_NOTE_BEG_TFX12345 -->[\s\S]*?<!-- ZF_NOTE_END_TFX12345 -->/, ""),
+		],
 	]);
 	const { app, writes } = makeApp(files);
 	const plugin = {
@@ -180,6 +185,31 @@ describe("UI smoke test (jsdom)", () => {
 		expect(right.textContent).toContain("What Must Quantization Preserve");
 		expect(right.textContent).toContain("Kernaussage");
 		expect(right.textContent).toContain("Cluster");
+		expect(right.textContent).toContain("Markierungen (2)");
+		expect(right.querySelectorAll(".tf-anno")).toHaveLength(2);
+		expect(right.textContent).toContain("Kernargument für RG1.");
+		expect(right.textContent).toContain("Volltext-Screening: include");
+		click(right.querySelector(".tf-anno-swatch"));
+		expect(right.querySelectorAll(".tf-anno")).toHaveLength(1);
+		session.store.select(null);
+	});
+
+	it("Bearbeiten: Formular aus dem Schema, Speichern ohne Freigabe wird abgelehnt", async () => {
+		session.store.select("ZD8V43VJ");
+		const right = root().querySelector(".tf-right") as HTMLElement;
+		click([...right.querySelectorAll("button")].find((b) => b.textContent === "Bearbeiten"));
+		expect(right.querySelector(".tf-editor")).toBeTruthy();
+		const chip = [...right.querySelectorAll(".tf-ed-chip")].find((c) => c.textContent === "QAT") as HTMLElement;
+		click(chip);
+		expect(chip.classList.contains("is-on")).toBe(true);
+		session.store.setFilter({ facets: {}, modes: {}, search: "x" }, null);
+		expect(right.querySelector(".tf-editor"), "form survives other updates").toBeTruthy();
+		session.store.reset();
+		click([...right.querySelectorAll("button")].find((b) => b.textContent === "In Zotero speichern"));
+		await new Promise((r) => setTimeout(r, 0));
+		expect(right.textContent).toContain("Netzwerkzugriff");
+		click([...right.querySelectorAll("button")].find((b) => b.textContent === "Abbrechen"));
+		expect(right.querySelector(".tf-editor")).toBeNull();
 		session.store.select(null);
 	});
 

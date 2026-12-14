@@ -154,3 +154,16 @@ export function inferLegacySchema(json: unknown): ProjectSchema {
 	role("schema_gaps", "comment");
 	return { version: 1, fields };
 }
+
+/** JSON with sorted keys, for comparing records independent of key order. */
+export function stableJson(v: unknown): string {
+	if (Array.isArray(v)) return "[" + v.map(stableJson).join(",") + "]";
+	if (v && typeof v === "object") {
+		return "{" + Object.keys(v as Obj).sort().map((k) => JSON.stringify(k) + ":" + stableJson((v as Obj)[k])).join(",") + "}";
+	}
+	return JSON.stringify(v ?? null);
+}
+
+export function sameRecord(a: ExtractionRecord, b: ExtractionRecord): boolean {
+	return stableJson(a) === stableJson(b);
+}

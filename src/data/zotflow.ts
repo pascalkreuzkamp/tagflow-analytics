@@ -33,9 +33,16 @@ export interface Annotation {
 	line: number;
 }
 
+export interface Attachment {
+	name: string;
+	/** obsidian://zotflow?type=open-attachment… (opens ZotFlow's reader). */
+	link: string;
+}
+
 export interface SourceNoteBody {
 	regions: NoteRegion[];
 	annotations: Annotation[];
+	attachments: Attachment[];
 }
 
 export interface ExtractionNote {
@@ -135,7 +142,9 @@ export function parseSourceNoteBody(md: string): SourceNoteBody {
 			line: start,
 		});
 	}
-	return { regions, annotations };
+	const attachments: Attachment[] = [];
+	for (const m of md.matchAll(/^- \[([^\]]+)\]\((obsidian:\/\/zotflow\?type=open-attachment[^)]*)\)/gm)) attachments.push({ name: m[1], link: m[2] });
+	return { regions, annotations, attachments };
 }
 
 /**

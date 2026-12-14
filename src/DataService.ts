@@ -2,7 +2,11 @@ import { Notice, TAbstractFile, TFile, debounce, normalizePath, parseYaml, strin
 import type TagFlowPlugin from "../main";
 import { Citations, parseCitations } from "./data/citations";
 import { defaultConfig, parseConfig, serializeConfig } from "./data/config";
-import { LegacyEntry, inferLegacySchema, legacyEntries } from "./data/extraction";
+import { ExtractionRecord, LegacyEntry, inferLegacySchema, legacyEntries, sameRecord } from "./data/extraction";
+import { ZoteroClient } from "./zotero/ZoteroClient";
+import { extractionNoteHtml, yamlFromNoteHtml } from "./zotero/notes";
+import { runZotflowSync } from "./zotero/sync";
+import { parseExtractionBlock } from "./data/extraction";
 import { applySchema } from "./data/fields";
 import { buildProjectCorpus, noteMetaFromFrontmatter } from "./data/loader";
 import { Project, Yaml, parseProjectNote, renderProjectNote } from "./data/project";
@@ -23,6 +27,8 @@ export interface DataState {
 	notes: Map<string, ParsedNote>;
 	/** Papers of the legacy extraction JSON (transition only). */
 	legacy: LegacyEntry[];
+	/** Keys whose edit was written to Zotero but is not yet synced into the note. */
+	pending: Set<string>;
 	/** Messages about missing files, invalid config entries and the like. */
 	problems: string[];
 	configPath: string;
@@ -45,6 +51,10 @@ export class DataService {
 	private reloadSoon = debounce(() => void this.reload(), 800, true);
 	private emptyListeners = new Set<(problems: string[]) => void>();
 	private lastProjectText: string | null = null;
+	/** Edits written to Zotero, shown until ZotFlow brought them into the note. */
+	private pendingEdits = new Map<string, ExtractionRecord>();
+	/** Papers that got a new extraction note in this session (guards against duplicates before the sync). */
+	readonly created = new Set<string>();
 	readonly yaml: Yaml = { parse: (s) => parseYaml(s), stringify: (v) => stringifyYaml(v) };
 
 	constructor(private plugin: TagFlowPlugin) {}
@@ -118,6 +128,12 @@ export class DataService {
 		const parsedNotes = await this.readNotes(project?.name ?? "", (m) =>
 			legacyKeys.has(m.zoteroKey) || !project?.collection || !m.collections || membership(m.collections, project.collection) !== null
 		);
+		for (const n of parsedNotes) {
+			const want = this.pendingEdits.get(n.meta.zoteroKey);
+			if (!want) continue;
+			if (n.extraction?.record && sameRecord(n.extraction.record, want)) this.pendingEdits.delete(n.meta.zoteroKey);
+			else n.extraction = { noteKey: n.extraction?.noteKey ?? "", line: n.extraction?.line ?? 0, errors: [], record: want };
+		}
 		const legacy = json ? legacyEntries(json, project?.name ?? "", project?.schema.version ?? 1) : [];
 		const assembled = assembleEntries(parsedNotes, legacy, {
 			collection: project?.collection ?? "",
@@ -153,7 +169,7 @@ export class DataService {
 		}
 
 		const notes = new Map(parsedNotes.map((n) => [n.meta.zoteroKey, n]));
-		this.state = { corpus, config, citations, problems, configPath, citationsPath, project, schema, notes, legacy };
+		this.state = { corpus, config, citations, problems, configPath, citationsPath, project, schema, notes, legacy, pending: new Set(this.pendingEdits.keys()) };
 		console.info(
 			`TagFlow Research: ${corpus.papers.length} Paper geladen (${corpus.papers.filter((p) => p.included).length} eingeschlossen), ` +
 				`${corpus.withoutNote.length} ohne Notiz, Schema ${corpus.version || "?"}, ` +
@@ -304,6 +320,40 @@ export class DataService {
 		const errors = applyGroups(this.state.corpus, config.groups);
 		this.state.problems = this.state.problems.filter((p) => !p.startsWith("Konfiguration")).concat(errors);
 		this.notify(this.state, []);
+	}
+
+	/**
+	 * Write the extraction of one paper to Zotero (update its TagFlow note, or
+	 * create it). Refuses if the note changed in Zotero since it was synced.
+	 */
+	async saveExtraction(key: string, record: ExtractionRecord): Promise<void> {
+		const s = this.state;
+		const p = s?.project;
+		if (!s || !p) throw new Error("Kein Projekt geladen.");
+		if (!this.settings.allowNetwork || !this.settings.zoteroApiKey) {
+			throw new Error("Zum Speichern in Zotero Netzwerkzugriff und API-Schlüssel freigeben (Einstellungen → Zotero und Netzwerk).");
+		}
+		const client = new ZoteroClient(this.settings.zoteroApiKey, p.library);
+		const html = extractionNoteHtml(p.name, record, p.schema, this.yaml);
+		const ex = s.notes.get(key)?.extraction;
+		if (ex?.noteKey) {
+			const item = await client.getItem(ex.noteKey);
+			const remoteYaml = yamlFromNoteHtml(String(item.data.note ?? ""));
+			const remote = remoteYaml === null ? null : parseExtractionBlock(this.yaml.parse(remoteYaml)).record;
+			const base = this.pendingEdits.get(key) ?? (ex.record && !s.pending.has(key) ? ex.record : null);
+			if (!remote || !base || !sameRecord(remote, base)) {
+				throw new Error("Die Extraktionsnotiz wurde in Zotero geändert und ist noch nicht synchronisiert. Erst ZotFlow synchronisieren, dann erneut bearbeiten.");
+			}
+			await client.updateNote(ex.noteKey, html, item.version);
+		} else {
+			if (s.pending.has(key) || this.created.has(key)) throw new Error("Die neue Extraktionsnotiz ist noch nicht synchronisiert. Erst ZotFlow synchronisieren.");
+			const res = await client.createNotes([{ parentKey: key, html }]);
+			this.created.add(key);
+			if (res.failed.length) throw new Error(res.failed[0].message);
+		}
+		this.pendingEdits.set(key, record);
+		await this.reload();
+		runZotflowSync(this.app);
 	}
 
 	/** Write an export file next to the configuration. Returns its path. */

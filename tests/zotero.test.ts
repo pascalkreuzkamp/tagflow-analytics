@@ -39,3 +39,14 @@ describe("Extraktionsnotiz für Zotero", () => {
 		expect(libraryPrefix("user")).toBeNull();
 	});
 });
+
+import { yamlFromNoteHtml } from "../src/zotero/notes";
+describe("YAML aus Zotero-HTML", () => {
+	it("liest den <pre>-Block zurück, auch nach Bearbeitung in Zotero", () => {
+		const e = lwmEntries().find((x) => x.record?.included)!;
+		const html = extractionNoteHtml(PROJECT, e.record!, LWM_SCHEMA, testYaml);
+		expect(testYaml.parse(yamlFromNoteHtml(html)!)).toMatchObject({ project: PROJECT });
+		expect(yamlFromNoteHtml('<p>x</p><pre class="a">a: 1<br>b: &quot;x&amp;y&quot;</pre>')).toBe('a: 1\nb: "x&y"');
+		expect(yamlFromNoteHtml("<p>nichts</p>")).toBeNull();
+	});
+});

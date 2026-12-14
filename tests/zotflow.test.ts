@@ -49,7 +49,7 @@ import { LWM_SCHEMA, PROJECT, fixtureJson, fixtureNotes } from "./helpers";
 
 describe("Papers aus Notizen zusammensetzen", () => {
 	const legacy = legacyEntries(fixtureJson(), PROJECT);
-	const plain: ParsedNote[] = fixtureNotes().map((meta) => ({ meta, body: { regions: [], annotations: [] }, extraction: null }));
+	const plain: ParsedNote[] = fixtureNotes().map((meta) => ({ meta, body: { regions: [], annotations: [], attachments: [] }, extraction: null }));
 
 	it("ohne Sammlungspfade: Übergang über die JSON-Datei, gleiche 226 Paper", () => {
 		const { entries } = assembleEntries(plain, legacy, { collection: "06_Lesesammlung/03 Korpus nach Thema", subcollectionTopic: true });
@@ -78,7 +78,7 @@ describe("Papers aus Notizen zusammensetzen", () => {
 
 	it("Notiz außerhalb der Projektsammlung zählt nicht", () => {
 		const meta = { ...fixtureNotes()[0], collections: ["Mapping Review - LWM/Andere/"] };
-		const { entries } = assembleEntries([{ meta, body: { regions: [], annotations: [] }, extraction: null }], [], { collection: "06_Lesesammlung/03 Korpus nach Thema", subcollectionTopic: true });
+		const { entries } = assembleEntries([{ meta, body: { regions: [], annotations: [], attachments: [] }, extraction: null }], [], { collection: "06_Lesesammlung/03 Korpus nach Thema", subcollectionTopic: true });
 		expect(entries).toEqual([]);
 	});
 });
@@ -92,5 +92,13 @@ describe("YAML-Block in verschiedenen Markdown-Formen", () => {
 		["    project: P\n    D4:\n      - PTQ", "project: P\nD4:\n  - PTQ"],
 	])("%#", (code, want) => {
 		expect(yamlBlockOf("**TagFlow · P**\n\n" + code)?.trim()).toBe(want.trim());
+	});
+});
+
+describe("Anhänge", () => {
+	it("liest den PDF-Link", () => {
+		expect(parseSourceNoteBody(md).attachments).toEqual([
+			{ name: "24488_What_Must_Quantization_P.pdf", link: "obsidian://zotflow?type=open-attachment&libraryID=6784969&key=P4YKT63M" },
+		]);
 	});
 });

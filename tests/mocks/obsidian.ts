@@ -160,3 +160,20 @@ export function parseYaml(s: string): unknown {
 export function stringifyYaml(v: unknown): string {
 	return jsyaml.dump(v, { lineWidth: -1, noRefs: true });
 }
+
+export interface MockRequest {
+	url: string;
+	method?: string;
+	headers?: Record<string, string>;
+	body?: string;
+}
+export const requests: MockRequest[] = [];
+export let respond: (r: MockRequest) => { status: number; json?: unknown; text?: string; headers?: Record<string, string> } = () => ({ status: 500 });
+export function setResponder(fn: typeof respond) {
+	respond = fn;
+}
+export async function requestUrl(r: MockRequest) {
+	requests.push(r);
+	const res = respond(r);
+	return { status: res.status, json: res.json, text: res.text ?? JSON.stringify(res.json ?? ""), headers: res.headers ?? {} };
+}

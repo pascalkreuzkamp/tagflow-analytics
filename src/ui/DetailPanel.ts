@@ -1,7 +1,10 @@
 import { FIELD_BY_ID, activeSchema, fieldLabel } from "../data/fields";
 import { PLANNED_KEY } from "../data/store";
 import type { Paper } from "../types";
+import { Notice } from "obsidian";
 import { ViewContext, button, paperLine, select, topicChip, valueLabel, yearLabel } from "./common";
+import { Annotation, NoteRegion, otherRegions } from "../data/zotflow";
+import { ExtractionEditor, emptyRecord } from "./ExtractionEditor";
 
 type SortKey = "year" | "topic" | "title" | "similarity";
 
@@ -9,10 +12,16 @@ type SortKey = "year" | "topic" | "title" | "similarity";
 export class DetailPanel {
 	private sort: SortKey = "year";
 	private limit = 200;
+	/** Key of the paper whose extraction is being edited. */
+	private editing: string | null = null;
+	private annoColors = new Set<string>();
+	private annoTag = "";
 
 	constructor(private ctx: ViewContext, private root: HTMLElement) {}
 
 	update() {
+		// Keep an open form: re-rendering would drop unsaved input.
+		if (this.editing && this.editing === this.ctx.store.selected && this.root.querySelector(".tf-editor")) return;
 		const scroll = this.root.scrollTop;
 		this.root.empty();
 		const key = this.ctx.store.selected;
@@ -72,43 +81,50 @@ export class DetailPanel {
 	private renderDetail(p: Paper) {
 		const { ctx } = this;
 		const state = ctx.data();
+		const parsed = state.notes.get(p.key);
 		const bar = this.root.createDiv({ cls: "tf-detail-bar" });
-		button(bar, "← Liste", () => ctx.store.select(null));
-		if (p.note) button(bar, "Notiz öffnen", (ev) => ctx.openNote(p, ev.ctrlKey || ev.metaKey));
-		const link = p.note?.doi ? `https://doi.org/${p.note.doi.replace(/^https?:\/\/(dx\.)?doi\.org\//, "")}` : p.note?.url;
-		if (link) button(bar, p.note?.doi ? "DOI öffnen" : "URL öffnen", () => window.open(link, "_blank"));
-		button(bar, "Ähnliche Paper", () => {
+		button(bar, "← Liste", () => {
+			this.editing = null;
+			ctx.store.select(null);
+		});
+		if (p.note) button(bar, "Notiz", (ev) => ctx.openNote(p, ev.ctrlKey || ev.metaKey));
+		const pdf = parsed?.body.attachments.find((a) => /\.pdf$/i.test(a.name)) ?? parsed?.body.attachments[0];
+		if (pdf) button(bar, "PDF", () => window.open(pdf.link));
+		const doi = p.note?.doi ? `https://doi.org/${p.note.doi.replace(/^https?:\/\/(dx\.)?doi\.org\//, "")}` : "";
+		const link = doi || p.note?.url;
+		if (link) button(bar, doi ? "DOI" : "URL", () => window.open(link, "_blank"));
+		const zlink = zoteroLink(state.project?.library ?? "", p.key);
+		if (zlink) button(bar, "Zotero", () => window.open(zlink));
+		button(bar, "Ähnliche", () => {
 			ctx.store.setReference(p.key);
 			ctx.switchTab("neighbors");
 		});
 
-		const head = this.root.createDiv({ cls: "tf-detail-title" });
+		// title card
+		const card = this.root.createDiv({ cls: "tf-title-card" });
+		const head = card.createDiv({ cls: "tf-detail-title" });
 		topicChip(head, p);
 		head.createEl("h3", { text: p.title });
-		const meta = this.root.createDiv({ cls: "tf-detail-meta" });
-		meta.createDiv({ text: `${p.key}${p.note?.citationKey ? " · @" + p.note.citationKey : ""}` });
+		const meta = card.createDiv({ cls: "tf-detail-meta" });
 		if (p.note?.creators.length) meta.createDiv({ text: p.note.creators.join("; ") });
 		meta.createDiv({ text: [yearLabel(p), p.venue, p.reviewStatus].filter(Boolean).join(" · ") });
-		meta.createDiv({ text: `Thema: ${p.topic || "–"}${p.raw.axes ? " · Achsen: " + (p.raw.axes.join(", ") || "–") : ""}` });
+		meta.createDiv({ cls: "tf-muted", text: `${p.key}${p.note?.citationKey ? " · @" + p.note.citationKey : ""} · ${p.topic || "kein Thema"}` });
 		meta.createDiv({
 			cls: "tf-read-status",
 			text: `Lesestatus: ${p.readStatus ? valueLabel(state, "reading", p.readStatus) : "kein Status"}${p.readStatusDate ? " (seit " + p.readStatusDate.slice(0, 10) + ")" : ""}`,
 		});
-		if (!p.included) meta.createDiv({ cls: "tf-chip tf-chip-warn", text: `ausgeschlossen${p.exclusionCriterion ? ": " + p.exclusionCriterion : ""}` });
-		if (!p.note) meta.createDiv({ cls: "tf-chip tf-chip-warn", text: "ohne Notiz" });
-		if (!p.extracted) meta.createDiv({ cls: "tf-chip tf-chip-warn", text: "nicht extrahiert" });
-
-		const groups = p.values.group.map((g) => valueLabel(state, "group", g));
-		if (groups.length) {
-			const g = this.root.createDiv({ cls: "tf-chips" });
-			for (const x of groups) g.createSpan({ cls: "tf-chip", text: x });
-		}
+		const flags = card.createDiv({ cls: "tf-chips" });
+		if (!p.included) flags.createSpan({ cls: "tf-chip tf-chip-warn", text: `ausgeschlossen${p.exclusionCriterion ? ": " + p.exclusionCriterion : ""}` });
+		if (!p.note) flags.createSpan({ cls: "tf-chip tf-chip-warn", text: "ohne ZotFlow-Notiz" });
+		if (!p.extracted) flags.createSpan({ cls: "tf-chip tf-chip-warn", text: "nicht extrahiert" });
+		if (state.pending.has(p.key)) flags.createSpan({ cls: "tf-chip tf-chip-warn", text: "in Zotero gespeichert, noch nicht synchronisiert" });
+		for (const g of p.values.group) flags.createSpan({ cls: "tf-chip", text: valueLabel(state, "group", g) });
 
 		const clusters = ctx.clusters;
 		const c = clusters?.byKey.get(p.key);
 		if (clusters && c !== undefined) {
-			const box = this.root.createDiv({ cls: "tf-cluster-box" });
-			box.createEl("h5", { text: `Cluster ${c + 1} (${clusters.size(c)} Paper): typische Merkmale` });
+			const box = this.root.createEl("details", { cls: "tf-cluster-box" });
+			box.createEl("summary", { text: `Cluster ${c + 1} (${clusters.size(c)} Paper): typische Merkmale` });
 			const ul = box.createEl("ul");
 			for (const f of clusters.profile(c)) {
 				ul.createEl("li", {
@@ -117,13 +133,53 @@ export class DetailPanel {
 			}
 		}
 
-		if (p.keyFinding) {
+		if (p.keyFinding && this.editing !== p.key) {
 			this.root.createEl("h5", { text: "Kernaussage" });
 			this.root.createDiv({ cls: "tf-key-finding", text: p.keyFinding });
 		}
 
-		this.root.createEl("h5", { text: "Merkmale" });
-		const table = this.root.createEl("table", { cls: "tf-kv" });
+		this.renderData(p);
+		if (parsed) this.renderAnnotations(p, parsed.body.annotations);
+		if (parsed) this.renderChildNotes(p, otherRegions(parsed.body));
+		this.renderCitations(p);
+	}
+
+	private renderData(p: Paper) {
+		const { ctx } = this;
+		const state = ctx.data();
+		const sec = this.root.createDiv({ cls: "tf-section" });
+		const head = sec.createDiv({ cls: "tf-section-head" });
+		head.createEl("h5", { text: "Extrahierte Daten" });
+		const project = state.project;
+		const base = state.notes.get(p.key)?.extraction?.record ?? state.legacy.find((e) => e.key === p.key)?.record ?? null;
+		if (project && this.editing !== p.key) {
+			button(head, base ? "Bearbeiten" : "Extraktion anlegen", () => {
+				this.editing = p.key;
+				this.update();
+			});
+			const ex = state.notes.get(p.key)?.extraction;
+			if (ex && p.note) button(head, "In Notiz", () => ctx.openNote(p, false, ex.line));
+		}
+		if (project && this.editing === p.key) {
+			const box = sec.createDiv();
+			new ExtractionEditor(
+				box,
+				project.schema,
+				base ?? emptyRecord(project.name, project.schema),
+				async (r) => {
+					await ctx.plugin.data.saveExtraction(p.key, r);
+					this.editing = null;
+					new Notice("TagFlow: in Zotero gespeichert. ZotFlow synchronisiert …");
+				},
+				() => {
+					this.editing = null;
+					this.update();
+				}
+			).render();
+			return;
+		}
+
+		const table = sec.createEl("table", { cls: "tf-kv" });
 		const row = (k: string, v: string, evidenceKey?: string) => {
 			const tr = table.createEl("tr");
 			tr.createEl("th", { text: k });
@@ -153,17 +209,116 @@ export class DetailPanel {
 				row(fieldLabel(f.id), (p.raw[f.id] ?? []).join(" · "), f.id);
 			}
 		}
-
 		const other = Object.entries(p.evidence).filter(([k]) => !shown.has(k));
 		if (other.length) {
-			const d = this.root.createEl("details", { cls: "tf-evidence" });
+			const d = sec.createEl("details", { cls: "tf-evidence" });
 			d.createEl("summary", { text: `Weitere Belege (${other.length})` });
 			for (const [k, v] of other) d.createDiv({ text: `${k}: ${v}` });
 		}
 		if (p.comment) {
 			const f = activeSchema().fields.find((x) => x.role === "comment");
-			this.root.createEl("h5", { text: f?.label ?? "Kommentar" });
-			this.root.createDiv({ cls: "tf-small", text: p.comment });
+			sec.createEl("h6", { text: f?.label ?? "Kommentar" });
+			sec.createDiv({ cls: "tf-small", text: p.comment });
 		}
 	}
+
+	private renderAnnotations(p: Paper, all: Annotation[]) {
+		const sec = this.root.createEl("details", { cls: "tf-section tf-annotations" });
+		sec.open = all.length > 0;
+		sec.createEl("summary", { text: `Markierungen (${all.length})` });
+		if (!all.length) {
+			sec.createDiv({ cls: "tf-muted tf-small", text: "Keine Markierungen im PDF." });
+			return;
+		}
+		const colors = [...new Set(all.map((a) => a.color))];
+		const tags = [...new Set(all.flatMap((a) => a.tags))].sort();
+		const filter = sec.createDiv({ cls: "tf-chips" });
+		const list = sec.createDiv({ cls: "tf-anno-list" });
+		const draw = () => {
+			list.empty();
+			const shown = all
+				.filter((a) => (!this.annoColors.size || this.annoColors.has(a.color)) && (!this.annoTag || a.tags.includes(this.annoTag)))
+				.sort((a, b) => (parseFloat(a.page) || 0) - (parseFloat(b.page) || 0) || a.line - b.line);
+			for (const a of shown) {
+				const item = list.createDiv({ cls: "tf-anno" });
+				item.style.setProperty("--tf-anno-color", a.color);
+				const top = item.createDiv({ cls: "tf-anno-top" });
+				top.createSpan({ cls: "tf-muted", text: `S. ${a.page || "?"} · ${a.type}` });
+				if (p.note) {
+					const inNote = top.createEl("a", { cls: "tf-link", text: "in Notiz" });
+					inNote.addEventListener("click", (ev) => {
+						ev.stopPropagation();
+						this.ctx.openNote(p, false, a.line);
+					});
+				}
+				if (a.text) item.createDiv({ cls: "tf-anno-text", text: a.text });
+				if (a.comment) item.createDiv({ cls: "tf-anno-comment", text: a.comment });
+				if (a.tags.length) item.createDiv({ cls: "tf-muted tf-small", text: a.tags.map((t) => "#" + t).join(" ") });
+				if (a.link) {
+					item.addClass("is-link");
+					item.setAttr("title", "Im ZotFlow-Reader öffnen");
+					item.addEventListener("click", () => window.open(a.link));
+				}
+			}
+			if (!shown.length) list.createDiv({ cls: "tf-muted tf-small", text: "Keine Markierung passt zum Filter." });
+		};
+		for (const col of colors) {
+			const chip = filter.createSpan({ cls: "tf-chip tf-anno-swatch" });
+			chip.style.setProperty("--tf-anno-color", col);
+			chip.toggleClass("is-on", this.annoColors.has(col));
+			chip.setAttr("title", col);
+			chip.addEventListener("click", () => {
+				if (this.annoColors.has(col)) this.annoColors.delete(col);
+				else this.annoColors.add(col);
+				chip.toggleClass("is-on", this.annoColors.has(col));
+				draw();
+			});
+		}
+		if (tags.length) {
+			select(filter, [{ value: "", label: "alle Tags" }, ...tags.map((t) => ({ value: t, label: "#" + t }))], this.annoTag, (v) => {
+				this.annoTag = v;
+				draw();
+			});
+		}
+		draw();
+	}
+
+	private renderChildNotes(p: Paper, regions: NoteRegion[]) {
+		if (!regions.length) return;
+		const sec = this.root.createEl("details", { cls: "tf-section" });
+		sec.createEl("summary", { text: `Notizen (${regions.length})` });
+		for (const r of regions) {
+			const d = sec.createEl("details", { cls: "tf-child-note" });
+			d.createEl("summary", { text: r.title || r.key });
+			d.createDiv({ cls: "tf-small tf-prewrap", text: r.text.replace(/^\s*(\*\*|__)?[^\n]*(\*\*|__)?\n+/, "").trim() });
+			if (p.note) {
+				const a = d.createEl("a", { cls: "tf-link", text: "in Notiz bearbeiten" });
+				a.addEventListener("click", () => this.ctx.openNote(p, false, r.line));
+			}
+		}
+	}
+
+	private renderCitations(p: Paper) {
+		const cit = this.ctx.data().citations;
+		if (!cit) return;
+		const byKey = this.ctx.data().corpus.byKey;
+		const out = cit.edges.filter((e) => e.from === p.key).map((e) => byKey.get(e.to)).filter((x): x is Paper => !!x);
+		const inc = cit.edges.filter((e) => e.to === p.key).map((e) => byKey.get(e.from)).filter((x): x is Paper => !!x);
+		const sec = this.root.createEl("details", { cls: "tf-section" });
+		sec.createEl("summary", { text: `Zitate im Korpus (zitiert ${out.length} · zitiert von ${inc.length})` });
+		for (const [title, list] of [["zitiert", out], ["zitiert von", inc]] as const) {
+			if (!list.length) continue;
+			sec.createEl("h6", { text: title });
+			const box = sec.createDiv({ cls: "tf-paper-list" });
+			for (const q of list) paperLine(this.ctx, box, q);
+		}
+	}
+}
+
+/** zotero://select link of an item in a group or user library. */
+export function zoteroLink(library: string, key: string): string | null {
+	const g = /^group:(\d+)$/.exec(library);
+	if (g) return `zotero://select/groups/${g[1]}/items/${key}`;
+	if (/^user(:\d+)?$/.test(library)) return `zotero://select/library/items/${key}`;
+	return null;
 }

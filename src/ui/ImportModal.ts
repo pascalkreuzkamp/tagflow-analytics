@@ -2,6 +2,7 @@ import { App, Modal, Notice, Setting } from "obsidian";
 import type TagFlowPlugin from "../../main";
 import { ImportPlan, extractionNoteHtml, extractionYaml, planImport } from "../zotero/notes";
 import { ZoteroClient } from "../zotero/ZoteroClient";
+import { runZotflowSync } from "../zotero/sync";
 
 /** Writes extraction notes for papers that so far exist only in the legacy JSON. */
 export class ImportModal extends Modal {
@@ -14,7 +15,8 @@ export class ImportModal extends Modal {
 	private plan(): ImportPlan | null {
 		const s = this.plugin.data.state;
 		if (!s?.project) return null;
-		return planImport(s.legacy, (k) => s.notes.has(k), (k) => !!s.notes.get(k)?.extraction?.record);
+		const created = this.plugin.data.created;
+		return planImport(s.legacy, (k) => s.notes.has(k), (k) => !!s.notes.get(k)?.extraction?.record || created.has(k));
 	}
 
 	onOpen() {
@@ -79,6 +81,7 @@ export class ImportModal extends Modal {
 							(n) => status.setText(`${n} / ${batch.length} gesendet …`)
 						);
 						status.setText(`${res.created.length} Notizen angelegt, ${res.failed.length} fehlgeschlagen.`);
+						for (const c of res.created) this.plugin.data.created.add(c.parentKey);
 						for (const f of res.failed) contentEl.createDiv({ cls: "tf-chip tf-chip-warn", text: `${f.parentKey}: ${f.message}` });
 						new Notice(`TagFlow: ${res.created.length} Extraktionsnotizen in Zotero angelegt. ZotFlow-Sync wird angestoßen.`);
 						runZotflowSync(this.app);
@@ -94,10 +97,4 @@ export class ImportModal extends Modal {
 	onClose() {
 		this.contentEl.empty();
 	}
-}
-
-/** Ask ZotFlow to sync, if it is installed. */
-export function runZotflowSync(app: App): boolean {
-	const commands = (app as unknown as { commands?: { executeCommandById(id: string): boolean } }).commands;
-	return !!commands?.executeCommandById("zotflow:sync-all-libraries");
 }

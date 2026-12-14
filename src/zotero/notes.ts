@@ -57,3 +57,18 @@ export function planImport(legacy: LegacyEntry[], hasNote: (key: string) => bool
 	}
 	return plan;
 }
+
+/** YAML text inside the <pre> of a TagFlow note's HTML (as stored in Zotero), or null. */
+export function yamlFromNoteHtml(html: string): string | null {
+	const m = /<pre[^>]*>([\s\S]*?)<\/pre>/i.exec(html);
+	if (!m) return null;
+	return m[1]
+		.replace(/<br\s*\/?>/gi, "\n")
+		.replace(/<[^>]+>/g, "")
+		.replace(/&lt;/g, "<")
+		.replace(/&gt;/g, ">")
+		.replace(/&quot;/g, '"')
+		.replace(/&#39;/g, "'")
+		.replace(/&nbsp;/g, " ")
+		.replace(/&amp;/g, "&");
+}

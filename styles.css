@@ -1219,3 +1219,125 @@
 	gap: var(--size-4-2);
 	flex-wrap: wrap;
 }
+
+/* ---------- paper view (3.0) ---------- */
+.tagflow-research .tf-title-card {
+	padding: var(--size-4-2) 0;
+	border-bottom: 1px solid var(--background-modifier-border);
+	margin-bottom: var(--size-4-2);
+}
+
+.tagflow-research .tf-section > summary {
+	font-weight: var(--font-semibold);
+	cursor: pointer;
+	margin: var(--size-4-3) 0 var(--size-4-1);
+}
+
+.tagflow-research .tf-anno {
+	border-left: 3px solid var(--tf-anno-color, var(--text-accent));
+	padding: var(--size-4-1) var(--size-4-2);
+	margin: var(--size-4-1) 0;
+	background: var(--background-secondary);
+	border-radius: var(--radius-s);
+	font-size: var(--font-ui-small);
+}
+
+.tagflow-research .tf-anno.is-link {
+	cursor: pointer;
+}
+
+.tagflow-research .tf-anno.is-link:hover {
+	background: var(--background-modifier-hover);
+}
+
+.tagflow-research .tf-anno-top {
+	display: flex;
+	justify-content: space-between;
+	font-size: var(--font-ui-smaller);
+}
+
+.tagflow-research .tf-anno-comment {
+	margin-top: 2px;
+	font-style: italic;
+	color: var(--text-muted);
+}
+
+.tagflow-research .tf-anno-swatch {
+	width: 1.4em;
+	height: 1.1em;
+	background: var(--tf-anno-color);
+	opacity: 0.45;
+	cursor: pointer;
+}
+
+.tagflow-research .tf-anno-swatch.is-on {
+	opacity: 1;
+	outline: 2px solid var(--text-normal);
+}
+
+.tagflow-research .tf-prewrap {
+	white-space: pre-wrap;
+}
+
+.tagflow-research .tf-editor .tf-ed-field {
+	margin: var(--size-4-2) 0;
+}
+
+.tagflow-research .tf-ed-label {
+	font-size: var(--font-ui-smaller);
+	font-weight: var(--font-semibold);
+	color: var(--text-muted);
+	margin-bottom: 2px;
+}
+
+.tagflow-research .tf-ed-textarea,
+.tagflow-research .tf-ed-text {
+	width: 100%;
+	font-size: var(--font-ui-small);
+}
+
+.tagflow-research .tf-ed-evidence {
+	margin-top: 2px;
+	color: var(--text-muted);
+}
+
+.tagflow-research .tf-ed-chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 3px;
+	margin-bottom: 3px;
+}
+
+.tagflow-research .tf-ed-chip {
+	cursor: pointer;
+	opacity: 0.6;
+}
+
+.tagflow-research .tf-ed-chip.is-on {
+	opacity: 1;
+	background: var(--interactive-accent);
+	color: var(--text-on-accent);
+}
+
+.tagflow-research .tf-ed-kv {
+	display: grid;
+	grid-template-columns: 7em 1fr;
+	gap: var(--size-4-1);
+	align-items: center;
+	margin: 2px 0;
+}
+
+.tagflow-research .tf-ed-row,
+.tagflow-research .tf-ed-bar {
+	display: flex;
+	gap: var(--size-4-2);
+	align-items: center;
+}
+
+.tagflow-research .tf-ed-bar {
+	position: sticky;
+	bottom: 0;
+	background: var(--background-primary);
+	padding: var(--size-4-2) 0;
+	justify-content: flex-end;
+}
