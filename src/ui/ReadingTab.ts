@@ -42,27 +42,27 @@ export class ReadingTab implements Tab {
 		const cfg = this.cfg();
 
 		const bar = this.el.createDiv({ cls: "tf-toolbar" });
-		checkbox(bar, "Globalen Filter anwenden", this.useFilter, (v) => {
+		checkbox(bar, "Apply global filter", this.useFilter, (v) => {
 			this.useFilter = v;
 			this.render();
 		});
-		slider(bar, "Vorschläge", 5, 60, 5, this.limit, (v) => {
+		slider(bar, "Suggestions", 5, 60, 5, this.limit, (v) => {
 			this.limit = v;
 			this.render();
 		});
 		const ref = ctx.store.reference;
 		const refName = ref === PLANNED_KEY ? state.config.planned_paper.label : state.corpus.byKey.get(ref)?.shortName ?? ref;
-		const refBox = labelled(bar, "Bezug");
+		const refBox = labelled(bar, "Reference");
 		refBox.createSpan({ text: refName });
-		button(refBox, "ändern", () => ctx.switchTab("neighbors"), "tf-link");
+		button(refBox, "change", () => ctx.switchTab("neighbors"), "tf-link");
 
 		const withStatus = all.filter((p) => p.readStatus).length;
 		if (withStatus < all.length * 0.1) {
 			this.el.createDiv({
 				cls: "tf-note",
 				text:
-					`Erst ${withStatus} von ${all.length} Papern haben einen Lesestatus. Der Status kommt aus Zotero (Reading List+, Feld Extra „${ctx.plugin.settings.readStatusField}“) ` +
-					"und gelangt über ZotFlow ins Frontmatter der Notiz (siehe README, Abschnitt Lesestatus). Ohne Status gelten Paper als offen.",
+					`Only ${withStatus} of ${all.length} papers have a reading status. The status comes from Zotero (Reading List+, Extra field "${ctx.plugin.settings.readStatusField}") ` +
+					"and reaches the note frontmatter through ZotFlow (see README, section Reading status). Papers without a status count as unread.",
 			});
 		}
 
@@ -73,12 +73,12 @@ export class ReadingTab implements Tab {
 		this.renderSuggestions(cols.createDiv({ cls: "tf-read-col tf-read-main" }), papers);
 		const side = cols.createDiv({ cls: "tf-read-col" });
 		const active = papers.filter((p) => readingState(p, cfg) === "active").sort((a, b) => (b.readStatusDate ?? "").localeCompare(a.readStatusDate ?? ""));
-		this.list(side, `In Arbeit (${active.length})`, active, (p) => p.readStatus ?? "");
+		this.list(side, `In progress (${active.length})`, active, (p) => p.readStatus ?? "");
 		const done = papers
 			.filter((p) => readingState(p, cfg) === "done")
 			.sort((a, b) => (b.readStatusDate ?? "").localeCompare(a.readStatusDate ?? ""))
 			.slice(0, 15);
-		this.list(side, "Zuletzt gelesen", done, (p) => p.readStatusDate?.slice(0, 10) ?? "");
+		this.list(side, "Recently read", done, (p) => p.readStatusDate?.slice(0, 10) ?? "");
 		this.el.scrollTop = scroll;
 	}
 
@@ -86,7 +86,7 @@ export class ReadingTab implements Tab {
 		const c = countStates(papers, this.cfg());
 		const sec = this.el.createDiv({ cls: "tf-section" });
 		const pct = c.total ? Math.round((c.done / c.total) * 100) : 0;
-		sec.createEl("h4", { text: `${c.done} von ${c.total} gelesen (${pct} %)` });
+		sec.createEl("h4", { text: `${c.done} of ${c.total} read (${pct} %)` });
 		const barEl = sec.createDiv({ cls: "tf-progress" });
 		for (const s of STATES) {
 			if (!c[s]) continue;
@@ -106,13 +106,13 @@ export class ReadingTab implements Tab {
 
 	private scopeState(papers: Paper[], s: ReadingState) {
 		const cfg = this.cfg();
-		this.ctx.store.setScope({ label: `Lesestatus: ${STATE_LABELS[s]}`, keys: papers.filter((p) => readingState(p, cfg) === s).map((p) => p.key) });
+		this.ctx.store.setScope({ label: `Reading status: ${STATE_LABELS[s]}`, keys: papers.filter((p) => readingState(p, cfg) === s).map((p) => p.key) });
 	}
 
 	private renderTopics(papers: Paper[]) {
 		const cfg = this.cfg();
 		const sec = this.el.createDiv({ cls: "tf-section" });
-		sec.createEl("h5", { text: "Fortschritt je Thema" });
+		sec.createEl("h5", { text: "Progress by topic" });
 		const table = sec.createEl("table", { cls: "tf-read-topics" });
 		const topics = this.ctx.data().corpus.order.topic ?? [];
 		for (const t of topics) {
@@ -132,7 +132,7 @@ export class ReadingTab implements Tab {
 			}
 			tr.createEl("td", { cls: "tf-n", text: `${c.done}/${c.total}` });
 			tr.addEventListener("click", () =>
-				this.ctx.store.setScope({ label: `${t}: offen`, keys: ps.filter((p) => readingState(p, cfg) === "open").map((p) => p.key) })
+				this.ctx.store.setScope({ label: `${t}: unread`, keys: ps.filter((p) => readingState(p, cfg) === "open").map((p) => p.key) })
 			);
 		}
 	}
@@ -164,12 +164,12 @@ export class ReadingTab implements Tab {
 		const { ctx } = this;
 		const list = this.suggestions(papers);
 		const head = parent.createDiv({ cls: "tf-section-head" });
-		head.createEl("h4", { text: "Als Nächstes lesen" });
-		button(head, "Als Markdown kopieren", () => void this.copy(list));
-		button(head, "Als Auswahl", () => ctx.store.setScope({ label: "Leseempfehlung", keys: list.map((s) => s.paper.key) }));
+		head.createEl("h4", { text: "Read next" });
+		button(head, "Copy as Markdown", () => void this.copy(list));
+		button(head, "As selection", () => ctx.store.setScope({ label: "Reading suggestions", keys: list.map((s) => s.paper.key) }));
 		parent.createDiv({
 			cls: "tf-muted tf-small",
-			text: "Offene Paper, gewichtet nach Ähnlichkeit zum Bezug (55 %), Rolle in den Lückenkarten (30 %) und Zitaten im Korpus (15 %, falls citations.json vorhanden).",
+			text: "Unread papers, weighted by similarity to the reference (55 %), role in the gap cards (30 %) and citations within the corpus (15 %, if citations.json exists).",
 		});
 		const ol = parent.createEl("ol", { cls: "tf-suggest" });
 		for (const s of list) {
@@ -179,7 +179,7 @@ export class ReadingTab implements Tab {
 			score.createDiv({ cls: "tf-score-fill" }).style.width = `${Math.round(s.score * 100)}%`;
 			li.createDiv({ cls: "tf-reasons", text: s.reasons.join(" · ") });
 		}
-		if (list.length === 0) parent.createDiv({ cls: "tf-empty", text: "Keine offenen Paper im Filter." });
+		if (list.length === 0) parent.createDiv({ cls: "tf-empty", text: "No unread papers in the filter." });
 	}
 
 	private list(parent: HTMLElement, title: string, papers: Paper[], extra: (p: Paper) => string) {
@@ -195,6 +195,6 @@ export class ReadingTab implements Tab {
 	private async copy(list: Suggestion[]) {
 		const md = list.map((s) => `- [ ] ${s.paper.note ? `[[${s.paper.note.path.replace(/\.md$/, "")}|${s.paper.shortName}]]` : s.paper.shortName} (\`${s.paper.key}\`): ${s.reasons.join("; ")}`).join("\n") + "\n";
 		await copyToClipboard(md);
-		new Notice("Leseliste kopiert");
+		new Notice("Reading list copied");
 	}
 }

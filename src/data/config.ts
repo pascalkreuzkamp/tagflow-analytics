@@ -16,7 +16,7 @@ export function defaultConfig(): TagflowConfig {
 		version: CONFIG_VERSION,
 		groups: {},
 		gaps: [],
-		planned_paper: { label: "Geplantes Paper", values: {} },
+		planned_paper: { label: "Planned paper", values: {} },
 		presets: {},
 		matrix_presets: [],
 		similarity: { weights: {} },

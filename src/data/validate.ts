@@ -52,74 +52,74 @@ export function validateRecord(r: ExtractionRecord, project: Pick<Project, "name
 	const issues: Issue[] = [];
 	const add = (level: IssueLevel, kind: Issue["kind"], field: string | null, message: string) => issues.push({ level, kind, field, message });
 	const schema: ProjectSchema = project.schema;
-	if (r.project && r.project !== project.name) add("warning", "project", null, `Projekt „${r.project}“ statt „${project.name}“`);
-	if (r.schemaVersion === null) add("error", "version", null, "schema_version fehlt");
-	else if (r.schemaVersion < schema.version) add("warning", "version", null, `Schema-Version ${r.schemaVersion}, aktuell ${schema.version}`);
-	else if (r.schemaVersion > schema.version) add("warning", "version", null, `Schema-Version ${r.schemaVersion} ist neuer als das Projekt (${schema.version})`);
-	if (!r.included && !r.exclusionCriterion) add("warning", "exclusion", null, "ausgeschlossen ohne Ausschlusskriterium");
+	if (r.project && r.project !== project.name) add("warning", "project", null, `project "${r.project}" instead of "${project.name}"`);
+	if (r.schemaVersion === null) add("error", "version", null, "schema_version missing");
+	else if (r.schemaVersion < schema.version) add("warning", "version", null, `schema version ${r.schemaVersion}, current ${schema.version}`);
+	else if (r.schemaVersion > schema.version) add("warning", "version", null, `schema version ${r.schemaVersion} is newer than the project (${schema.version})`);
+	if (!r.included && !r.exclusionCriterion) add("warning", "exclusion", null, "excluded without exclusion criterion");
 	if (!r.included && r.exclusionCriterion && opts.criteria?.length) {
 		const code = r.exclusionCriterion.split(/[\s:,(]/)[0];
-		if (!opts.criteria.includes(code)) add("warning", "exclusion", null, `unbekanntes Ausschlusskriterium „${r.exclusionCriterion}“`);
+		if (!opts.criteria.includes(code)) add("warning", "exclusion", null, `unknown exclusion criterion "${r.exclusionCriterion}"`);
 	}
 
 	const byId = new Map(schema.fields.map((f) => [f.id, f]));
 	for (const k of Object.keys(r.values)) {
-		if (!byId.has(k) && !RESERVED_KEYS.includes(k)) add("warning", "unknown", k, `Feld ${k} steht nicht im Schema`);
+		if (!byId.has(k) && !RESERVED_KEYS.includes(k)) add("warning", "unknown", k, `field ${k} is not in the schema`);
 	}
 	for (const k of Object.keys(r.evidence)) {
-		if (!byId.has(k) && k !== "key" && !(k in r.values)) add("warning", "unknown", k, `Beleg für unbekanntes Feld ${k}`);
+		if (!byId.has(k) && k !== "key" && !(k in r.values)) add("warning", "unknown", k, `evidence for unknown field ${k}`);
 	}
 
 	for (const f of schema.fields) {
 		const v = r.values[f.id];
 		if (isEmpty(v)) {
-			if (r.included && f.ask && opts.missing !== false) add("warning", "missing", f.id, `${f.short}: fehlt`);
+			if (r.included && f.ask && opts.missing !== false) add("warning", "missing", f.id, `${f.short}: missing`);
 			continue;
 		}
 		switch (f.type) {
 			case "single": {
 				if (Array.isArray(v)) {
-					if (v.length > 1) add("error", "type", f.id, `${f.short}: nur ein Wert erlaubt, ${v.length} angegeben`);
-					else if (v.length === 1 && !allowedValue(f, str(v[0]))) add("warning", "value", f.id, `${f.short}: „${str(v[0])}“ nicht im Schema`);
+					if (v.length > 1) add("error", "type", f.id, `${f.short}: one value allowed, ${v.length} given`);
+					else if (v.length === 1 && !allowedValue(f, str(v[0]))) add("warning", "value", f.id, `${f.short}: "${str(v[0])}" not in the schema`);
 					break;
 				}
 				if (isObj(v)) {
-					add("error", "type", f.id, `${f.short}: Objekt statt Wert`);
+					add("error", "type", f.id, `${f.short}: object instead of a value`);
 					break;
 				}
-				if (!allowedValue(f, str(v))) add("warning", "value", f.id, `${f.short}: „${str(v)}“ nicht im Schema`);
+				if (!allowedValue(f, str(v))) add("warning", "value", f.id, `${f.short}: "${str(v)}" not in the schema`);
 				break;
 			}
 			case "multi": {
 				if (isObj(v)) {
-					add("error", "type", f.id, `${f.short}: Objekt statt Liste`);
+					add("error", "type", f.id, `${f.short}: object instead of a list`);
 					break;
 				}
 				const list = Array.isArray(v) ? v.map(str) : [str(v)];
 				const bad = list.filter((x) => x && !allowedValue(f, x));
-				if (bad.length) add("warning", "value", f.id, `${f.short}: ${bad.map((b) => `„${b}“`).join(", ")} nicht im Schema`);
+				if (bad.length) add("warning", "value", f.id, `${f.short}: ${bad.map((b) => `"${b}"`).join(", ")} not in the schema`);
 				const nulls = list.filter((x) => f.nulls.includes(x) && !f.values.includes(x));
-				if (nulls.length && nulls.length < list.length) add("warning", "value", f.id, `${f.short}: „${nulls[0]}“ zusammen mit anderen Werten`);
+				if (nulls.length && nulls.length < list.length) add("warning", "value", f.id, `${f.short}: "${nulls[0]}" together with other values`);
 				break;
 			}
 			case "number":
-				if (typeof v !== "number" && !f.nulls.includes(str(v)) && !Number.isFinite(Number(str(v)))) add("error", "type", f.id, `${f.short}: keine Zahl`);
+				if (typeof v !== "number" && !f.nulls.includes(str(v)) && !Number.isFinite(Number(str(v)))) add("error", "type", f.id, `${f.short}: not a number`);
 				break;
 			case "object": {
 				if (!isObj(v)) {
-					add("error", "type", f.id, `${f.short}: kein Objekt`);
+					add("error", "type", f.id, `${f.short}: not an object`);
 					break;
 				}
 				if (f.keys.length) {
 					const extra = Object.keys(v).filter((k) => !f.keys.some((x) => x.key === k));
-					if (extra.length) add("warning", "key", f.id, `${f.short}: unbekannte Schlüssel ${extra.join(", ")}`);
+					if (extra.length) add("warning", "key", f.id, `${f.short}: unknown keys ${extra.join(", ")}`);
 				}
 				break;
 			}
 			default:
-				if (typeof v === "object") add("warning", "type", f.id, `${f.short}: Liste oder Objekt statt Text`);
+				if (typeof v === "object") add("warning", "type", f.id, `${f.short}: list or object instead of text`);
 		}
-		if (f.evidence && informative(f, v) && !str(r.evidence[f.id])) add("warning", "evidence", f.id, `${f.short}: Beleg fehlt`);
+		if (f.evidence && informative(f, v) && !str(r.evidence[f.id])) add("warning", "evidence", f.id, `${f.short}: evidence missing`);
 	}
 	return issues;
 }
@@ -133,7 +133,7 @@ export function yamlOfAnswer(text: string): string {
 /** Read an extraction block pasted from an LLM answer. */
 export function parsePastedExtraction(text: string, yaml: Yaml): { record: ExtractionRecord | null; errors: string[]; full: boolean } {
 	const body = yamlOfAnswer(text);
-	if (!body) return { record: null, errors: ["Leere Eingabe"], full: false };
+	if (!body) return { record: null, errors: ["Empty input"], full: false };
 	let raw: unknown;
 	try {
 		raw = yaml.parse(body);

@@ -34,12 +34,12 @@ export class ExtractionEditor {
 	paste() {
 		new PasteModal(
 			this.env.app,
-			"YAML einfügen",
-			"Antwort des LLM einfügen (der ```yaml-Block reicht). Felder aus der Antwort ersetzen die im Formular; gespeichert wird erst mit „In Zotero speichern“.",
+			"Paste YAML",
+			"Paste the LLM answer (the ```yaml block is enough). Fields in the answer replace those in the form; nothing is saved until Save to Zotero.",
 			(text) => {
 				const { record, errors, full } = parsePastedExtraction(text, this.env.yaml);
 				if (!record) return errors;
-				if (record.project && record.project !== this.env.project.name) return [`Die Antwort gehört zu Projekt „${record.project}“.`];
+				if (record.project && record.project !== this.env.project.name) return [`The answer belongs to project "${record.project}".`];
 				this.draft = mergeRecord(this.draft, record, full);
 				this.render();
 				return [];
@@ -53,14 +53,14 @@ export class ExtractionEditor {
 		root.addClass("tf-editor");
 		const d = this.draft;
 		const top = root.createDiv({ cls: "tf-ed-bar" });
-		top.createEl("button", { text: "YAML einfügen" }).addEventListener("click", () => this.paste());
+		top.createEl("button", { text: "Paste YAML" }).addEventListener("click", () => this.paste());
 		renderIssues(root, checkRecord(this.env.project, this.result()), true);
 		const inc = root.createDiv({ cls: "tf-ed-row" });
 		const cb = inc.createEl("input", { type: "checkbox" });
 		cb.checked = d.included;
 		cb.addEventListener("change", () => (d.included = cb.checked));
-		inc.createSpan({ text: " eingeschlossen" });
-		const excl = inc.createEl("input", { type: "text", cls: "tf-ed-text", placeholder: "Ausschlussgrund" });
+		inc.createSpan({ text: " included" });
+		const excl = inc.createEl("input", { type: "text", cls: "tf-ed-text", placeholder: "Exclusion criterion" });
 		excl.value = d.exclusionCriterion ?? "";
 		excl.addEventListener("input", () => (d.exclusionCriterion = excl.value.trim() || null));
 
@@ -68,12 +68,12 @@ export class ExtractionEditor {
 
 		const bar = root.createDiv({ cls: "tf-ed-bar" });
 		const status = bar.createSpan({ cls: "tf-muted tf-small" });
-		const save = bar.createEl("button", { cls: "mod-cta", text: "In Zotero speichern" });
-		const cancel = bar.createEl("button", { text: "Abbrechen" });
+		const save = bar.createEl("button", { cls: "mod-cta", text: "Save to Zotero" });
+		const cancel = bar.createEl("button", { text: "Cancel" });
 		cancel.addEventListener("click", () => this.onCancel());
 		save.addEventListener("click", async () => {
 			save.disabled = true;
-			status.setText("Speichern …");
+			status.setText("Saving …");
 			try {
 				await this.onSave(this.result());
 			} catch (e) {
@@ -141,7 +141,7 @@ export class ExtractionEditor {
 					commit();
 				});
 			}
-			const extra = box.createEl("input", { type: "text", cls: "tf-ed-text", placeholder: "weitere Werte, mit ; getrennt (z. B. other: …)" });
+			const extra = box.createEl("input", { type: "text", cls: "tf-ed-text", placeholder: "more values, separated by ; (e.g. other: …)" });
 			extra.value = [...chosen].filter((v) => !known.includes(v)).join("; ");
 			extra.addEventListener("input", () => {
 				for (const v of [...chosen]) if (!known.includes(v)) chosen.delete(v);
@@ -150,7 +150,7 @@ export class ExtractionEditor {
 			});
 		}
 		if (f.evidence) {
-			const ev = box.createEl("textarea", { cls: "tf-ed-textarea tf-ed-evidence", placeholder: "Beleg (Zitat mit Stelle)" });
+			const ev = box.createEl("textarea", { cls: "tf-ed-textarea tf-ed-evidence", placeholder: "Evidence (location and quote)" });
 			ev.rows = 1;
 			ev.value = d.evidence[f.id] ?? "";
 			ev.addEventListener("input", () => (d.evidence[f.id] = ev.value));

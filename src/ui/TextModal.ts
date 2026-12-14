@@ -16,11 +16,11 @@ export class CopyTextModal extends Modal {
 		ta.readOnly = true;
 		ta.rows = 18;
 		const bar = c.createDiv({ cls: "tf-ed-bar" });
-		bar.createSpan({ cls: "tf-muted tf-small", text: `${this.text.length.toLocaleString("de-DE")} Zeichen` });
-		const copy = bar.createEl("button", { cls: "mod-cta", text: "Kopieren" });
+		bar.createSpan({ cls: "tf-muted tf-small", text: `${this.text.length.toLocaleString("en-US")} characters` });
+		const copy = bar.createEl("button", { cls: "mod-cta", text: "Copy" });
 		copy.addEventListener("click", async () => {
 			await navigator.clipboard.writeText(this.text);
-			new Notice("Prompt kopiert");
+			new Notice("Prompt copied");
 			this.close();
 		});
 	}
@@ -55,8 +55,8 @@ export class PasteModal extends Modal {
 		ta.value = this.initial;
 		const errors = c.createEl("ul", { cls: "tf-issues" });
 		const bar = c.createDiv({ cls: "tf-ed-bar" });
-		const ok = bar.createEl("button", { cls: "mod-cta", text: "Übernehmen" });
-		const cancel = bar.createEl("button", { text: "Abbrechen" });
+		const ok = bar.createEl("button", { cls: "mod-cta", text: "Apply" });
+		const cancel = bar.createEl("button", { text: "Cancel" });
 		cancel.addEventListener("click", () => this.close());
 		ok.addEventListener("click", async () => {
 			errors.empty();

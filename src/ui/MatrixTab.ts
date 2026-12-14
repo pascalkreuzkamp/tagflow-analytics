@@ -43,7 +43,7 @@ export class MatrixTab implements Tab {
 	applyPreset(id: string, render = true) {
 		const p = this.ctx.data().config.matrix_presets.find((x) => x.id === id);
 		if (!p) {
-			new Notice(`Matrix-Preset „${id}“ nicht gefunden`);
+			new Notice(`Matrix preset "${id}" not found`);
 			if (render) this.render();
 			return;
 		}
@@ -78,15 +78,15 @@ export class MatrixTab implements Tab {
 		const state = ctx.data();
 		this.el.empty();
 		const bar = this.el.createDiv({ cls: "tf-toolbar" });
-		const presetOpts = [{ value: "", label: "– eigene Auswahl –" }, ...state.config.matrix_presets.map((p) => ({ value: p.id, label: p.label }))];
+		const presetOpts = [{ value: "", label: "– custom –" }, ...state.config.matrix_presets.map((p) => ({ value: p.id, label: p.label }))];
 		select(labelled(bar, "Preset"), presetOpts, this.presetId, (v) => (v ? this.applyPreset(v) : undefined));
 		const fieldOpts = FIELDS.filter((f) => f.matrix && (f.id !== "tags" || ctx.plugin.settings.tagFacet)).map((f) => ({ value: f.id, label: fieldLabel(f.id) }));
-		select(labelled(bar, "Zeilen"), fieldOpts, this.rows.field, (v) => {
+		select(labelled(bar, "Rows"), fieldOpts, this.rows.field, (v) => {
 			this.rows = { field: v };
 			this.presetId = "";
 			this.render();
 		});
-		select(labelled(bar, "Spalten"), fieldOpts, this.cols.field, (v) => {
+		select(labelled(bar, "Columns"), fieldOpts, this.cols.field, (v) => {
 			this.cols = { field: v };
 			this.presetId = "";
 			this.render();
@@ -95,13 +95,13 @@ export class MatrixTab implements Tab {
 			[this.rows, this.cols] = [this.cols, this.rows];
 			this.presetId = "";
 			this.render();
-		}).setAttr("aria-label", "Zeilen und Spalten tauschen");
+		}).setAttr("aria-label", "Swap rows and columns");
 		select(
-			labelled(bar, "Anzeige"),
+			labelled(bar, "Show"),
 			[
-				{ value: "abs", label: "absolut" },
-				{ value: "row", label: "Anteil an Zeile" },
-				{ value: "col", label: "Anteil an Spalte" },
+				{ value: "abs", label: "absolute" },
+				{ value: "row", label: "Share of row" },
+				{ value: "col", label: "Share of column" },
 			],
 			this.mode,
 			(v) => {
@@ -110,10 +110,10 @@ export class MatrixTab implements Tab {
 			}
 		);
 		select(
-			labelled(bar, "Sortierung"),
+			labelled(bar, "Sort"),
 			[
 				{ value: "schema", label: "Schema" },
-				{ value: "total", label: "nach Summe" },
+				{ value: "total", label: "by total" },
 			],
 			this.sort,
 			(v) => {
@@ -121,7 +121,7 @@ export class MatrixTab implements Tab {
 				this.render();
 			}
 		);
-		checkbox(bar, "n = 0 ausblenden", this.hideEmpty, (v) => {
+		checkbox(bar, "Hide n = 0", this.hideEmpty, (v) => {
 			this.hideEmpty = v;
 			this.render();
 		});
@@ -132,10 +132,10 @@ export class MatrixTab implements Tab {
 		const n = ctx.filteredNoScope().length;
 		exp.createSpan({
 			cls: "tf-muted",
-			text: `${n} Paper im Filter · ${m.total} mit einem Zeilenwert · leer = Lücke, 1–${ctx.plugin.settings.thinThreshold} = dünn`,
+			text: `${n} papers in filter · ${m.total} with a row value · empty = gap, 1–${ctx.plugin.settings.thinThreshold} = thin`,
 		});
-		button(exp, "Markdown kopieren", () => void this.copyMarkdown());
-		button(exp, "CSV speichern", () => void this.saveCsv());
+		button(exp, "Copy Markdown", () => void this.copyMarkdown());
+		button(exp, "Save CSV", () => void this.saveCsv());
 
 		this.renderTable(m);
 	}
@@ -175,7 +175,7 @@ export class MatrixTab implements Tab {
 					return p ? `${p.shortName} (${p.key})` : k;
 				});
 				const head = `${ctx.label(m.rowField, r)} × ${ctx.label(m.colField, c)}: ${n}`;
-				setTooltip(td, [head, ...titles, ...(keys.length > MAX_TITLES ? [`… ${keys.length - MAX_TITLES} weitere`] : [])].join("\n"), {
+				setTooltip(td, [head, ...titles, ...(keys.length > MAX_TITLES ? [`… ${keys.length - MAX_TITLES} more`] : [])].join("\n"), {
 					placement: "top",
 				});
 				td.addEventListener("click", () => {
@@ -185,16 +185,16 @@ export class MatrixTab implements Tab {
 			});
 		});
 		const tfoot = table.createEl("tfoot").createEl("tr");
-		tfoot.createEl("th", { text: "Summe" });
+		tfoot.createEl("th", { text: "Total" });
 		tfoot.createEl("td", { cls: "tf-n", text: String(m.total) });
 		for (const t of m.colTotals) tfoot.createEl("td", { cls: "tf-n", text: String(t) });
 
 		const legend = this.el.createDiv({ cls: "tf-matrix-legend" });
 		legend.createSpan({ cls: "tf-cell is-gap tf-legend-swatch", text: "0" });
-		legend.createSpan({ text: "Lücke" });
+		legend.createSpan({ text: "gap" });
 		legend.createSpan({ cls: "tf-cell is-thin tf-legend-swatch", text: String(Math.min(1, thin) || 1) });
-		legend.createSpan({ text: `dünn (≤ ${thin})` });
-		legend.createSpan({ cls: "tf-muted", text: "Klick auf Zelle oder Kopf: Paper als Auswahl übernehmen" });
+		legend.createSpan({ text: `thin (≤ ${thin})` });
+		legend.createSpan({ cls: "tf-muted", text: "Select a cell or heading to use its papers as selection" });
 	}
 
 	private scopeAxis(which: "row" | "col", idx: number, m: MatrixResult) {
@@ -214,7 +214,7 @@ export class MatrixTab implements Tab {
 		if (!m) return;
 		const md = matrixToMarkdown(m, (f, v) => this.ctx.label(f, v), this.mode, this.corner(m));
 		await copyToClipboard(md);
-		new Notice("Matrix als Markdown kopiert");
+		new Notice("Matrix copied as Markdown");
 	}
 
 	private async saveCsv() {
@@ -225,9 +225,9 @@ export class MatrixTab implements Tab {
 		const stamp = new Date().toISOString().slice(0, 10);
 		try {
 			const path = await this.ctx.plugin.data.writeExport(`tagflow-matrix-${slug}-${stamp}.csv`, csv);
-			new Notice(`CSV gespeichert: ${path}`);
+			new Notice(`CSV saved: ${path}`);
 		} catch (e) {
-			new Notice(`CSV nicht gespeichert: ${e instanceof Error ? e.message : String(e)}`);
+			new Notice(`CSV not saved: ${e instanceof Error ? e.message : String(e)}`);
 		}
 	}
 }

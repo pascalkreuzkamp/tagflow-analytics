@@ -26,12 +26,12 @@ export class ProfileModal extends Modal {
 
 	onOpen() {
 		this.modalEl.addClass("tf-profile-modal");
-		this.titleEl.setText("Geplantes Paper bearbeiten");
+		this.titleEl.setText("Edit planned paper");
 		const { contentEl } = this;
 		const corpus = this.state.corpus;
 		new Setting(contentEl).setName("Name").addText((t) => t.setValue(this.draft.label).onChange((v) => (this.draft.label = v)));
-		new Setting(contentEl).setName("Thema").addDropdown((d) => {
-			d.addOption("", "– kein Thema –");
+		new Setting(contentEl).setName("Topic").addDropdown((d) => {
+			d.addOption("", "– no topic –");
 			for (const t of corpus.order.topic ?? []) d.addOption(t, t);
 			d.setValue(this.draft.topic ?? "").onChange((v) => (this.draft.topic = v || undefined));
 		});
@@ -61,15 +61,15 @@ export class ProfileModal extends Modal {
 			}
 		}
 		new Setting(contentEl)
-			.addButton((b) => b.setButtonText("Abbrechen").onClick(() => this.close()))
+			.addButton((b) => b.setButtonText("Cancel").onClick(() => this.close()))
 			.addButton((b) =>
 				b
-					.setButtonText("Speichern")
+					.setButtonText("Save")
 					.setCta()
 					.onClick(async () => {
 						this.close();
 						await this.onSave(this.draft);
-						new Notice("Profil gespeichert");
+						new Notice("Profile saved");
 					})
 			);
 	}

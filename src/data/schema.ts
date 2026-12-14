@@ -9,7 +9,7 @@ export type FieldType = "single" | "multi" | "text" | "number" | "object";
 /** Special meaning of a field for the UI (one field per role). */
 export type FieldRole = "title" | "venue" | "key_finding" | "status" | "comment" | "source";
 
-/** true = facet in the filter, "more" = under "Weitere Felder" (collapsed), false = no facet. */
+/** true = facet in the filter, "more" = under "More fields" (collapsed), false = no facet. */
 export type FacetLevel = boolean | "more";
 
 export interface SchemaField {

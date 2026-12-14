@@ -25,7 +25,7 @@ export class FilterPanel {
 		const search = this.root.createDiv({ cls: "tf-filter-search" });
 		this.searchEl = search.createEl("input", {
 			type: "search",
-			placeholder: "Suche in Titel, Kernaussage, Belegen …",
+			placeholder: "Search title, key finding, evidence …",
 		});
 		this.searchEl.value = this.ctx.store.filter.search;
 		this.searchEl.addEventListener("input", () => {
@@ -49,8 +49,8 @@ export class FilterPanel {
 
 		this.headEl.empty();
 		const top = this.headEl.createDiv({ cls: "tf-count-row" });
-		top.createSpan({ cls: "tf-count", text: `${n} von ${all.length}` });
-		const reset = button(top, "Zurücksetzen", () => {
+		top.createSpan({ cls: "tf-count", text: `${n} of ${all.length}` });
+		const reset = button(top, "Reset", () => {
 			this.presetId = "";
 			store.reset();
 		});
@@ -60,7 +60,7 @@ export class FilterPanel {
 		const row = this.headEl.createDiv({ cls: "tf-preset-row" });
 		select(
 			row,
-			[{ value: "", label: "Preset wählen …" }, ...Object.entries(presets).map(([id, p]) => ({ value: id, label: p.label }))],
+			[{ value: "", label: "Choose preset …" }, ...Object.entries(presets).map(([id, p]) => ({ value: id, label: p.label }))],
 			this.presetId,
 			(id) => {
 				this.presetId = id;
@@ -68,19 +68,19 @@ export class FilterPanel {
 				if (p) store.setFilter(p.filter, p.scope ?? null);
 			}
 		);
-		const save = row.createEl("button", { cls: "tf-btn tf-icon-btn", attr: { "aria-label": "Filter als Preset speichern" } });
+		const save = row.createEl("button", { cls: "tf-btn tf-icon-btn", attr: { "aria-label": "Save filter as preset" } });
 		setIcon(save, "save");
 		save.addEventListener("click", () => this.savePreset());
 		if (this.presetId && presets[this.presetId]) {
-			const del = row.createEl("button", { cls: "tf-btn tf-icon-btn", attr: { "aria-label": "Preset löschen" } });
+			const del = row.createEl("button", { cls: "tf-btn tf-icon-btn", attr: { "aria-label": "Delete preset" } });
 			setIcon(del, "trash");
 			del.addEventListener("click", () => this.deletePreset(this.presetId));
 		}
 
 		if (store.scope) {
 			const chip = this.headEl.createDiv({ cls: "tf-scope" });
-			chip.createSpan({ text: `Auswahl: ${store.scope.label} (${store.scope.keys.length})` });
-			const x = chip.createEl("button", { cls: "tf-btn tf-icon-btn", attr: { "aria-label": "Auswahl aufheben" } });
+			chip.createSpan({ text: `Selection: ${store.scope.label} (${store.scope.keys.length})` });
+			const x = chip.createEl("button", { cls: "tf-btn tf-icon-btn", attr: { "aria-label": "Clear selection" } });
 			setIcon(x, "x");
 			x.addEventListener("click", () => store.setScope(null));
 		}
@@ -107,7 +107,7 @@ export class FilterPanel {
 			const sec = this.facetsEl.createDiv({ cls: "tf-facets-more" });
 			const head = sec.createDiv({ cls: "tf-facet-head tf-more-head" });
 			setIcon(head.createSpan({ cls: "tf-caret" }), isOpen ? "chevron-down" : "chevron-right");
-			head.createSpan({ cls: "tf-facet-title", text: `Weitere Felder (${more.length})` });
+			head.createSpan({ cls: "tf-facet-title", text: `More fields (${more.length})` });
 			if (active) head.createSpan({ cls: "tf-chip tf-chip-accent", text: String(active) });
 			head.addEventListener("click", () => {
 				this.moreOpen = !isOpen;
@@ -146,9 +146,9 @@ export class FilterPanel {
 
 		const mode = modeOf(store.filter, f.id);
 		const tools = box.createDiv({ cls: "tf-facet-tools" });
-		const modeBtn = button(tools, mode === "all" ? "UND" : "ODER", () => store.setMode(f.id, mode === "all" ? "any" : "all"), "tf-mode");
-		modeBtn.setAttr("title", "Verknüpfung der „muss“-Werte innerhalb dieser Facette");
-		if (active) button(tools, "leeren", () => store.setFilter({ ...cloneFilter(store.filter), facets: { ...store.filter.facets, [f.id]: {} } }), "tf-link");
+		const modeBtn = button(tools, mode === "all" ? "AND" : "OR", () => store.setMode(f.id, mode === "all" ? "any" : "all"), "tf-mode");
+		modeBtn.setAttr("title", "How the \"must\" values of this facet combine");
+		if (active) button(tools, "clear", () => store.setFilter({ ...cloneFilter(store.filter), facets: { ...store.filter.facets, [f.id]: {} } }), "tf-link");
 
 		const counts = facetCounts(papers, store.filter, store.scope, f.id);
 		const list = box.createDiv({ cls: "tf-facet-values" });
@@ -163,7 +163,7 @@ export class FilterPanel {
 			const label = this.ctx.label(f.id, v);
 			row.createSpan({ cls: "tf-facet-label", text: label }).setAttr("title", v === label ? v : `${label}\n${v}`);
 			row.createSpan({ cls: "tf-facet-count", text: String(c) });
-			row.setAttr("aria-label", `${label}: neutral → muss → darf nicht`);
+			row.setAttr("aria-label", `${label}: neutral → must → must not`);
 			row.addEventListener("click", () => store.cycleFacet(f.id, v));
 			row.addEventListener("contextmenu", (ev) => {
 				ev.preventDefault();
@@ -174,7 +174,7 @@ export class FilterPanel {
 
 	private savePreset() {
 		const { store } = this.ctx;
-		new PromptModal(this.ctx.app, "Filter als Preset speichern", "Name", "", async (name) => {
+		new PromptModal(this.ctx.app, "Save filter as preset", "Name", "", async (name) => {
 			const state = this.ctx.data();
 			const id = name.toLowerCase().replace(/[^a-z0-9äöüß]+/g, "_").replace(/^_|_$/g, "") || `preset_${Date.now()}`;
 			const config = { ...state.config, presets: { ...state.config.presets } };
@@ -185,7 +185,7 @@ export class FilterPanel {
 			};
 			await this.ctx.plugin.data.saveConfig(config);
 			this.presetId = id;
-			new Notice(`Preset „${name}“ gespeichert`);
+			new Notice(`Preset "${name}" saved`);
 		}).open();
 	}
 
@@ -193,7 +193,7 @@ export class FilterPanel {
 		const state = this.ctx.data();
 		const p = state.config.presets[id];
 		if (!p) return;
-		new ConfirmModal(this.ctx.app, `Preset „${p.label}“ löschen?`, async () => {
+		new ConfirmModal(this.ctx.app, `Delete preset "${p.label}"?`, async () => {
 			const presets = { ...state.config.presets };
 			delete presets[id];
 			this.presetId = "";

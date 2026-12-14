@@ -20,15 +20,15 @@ export const READING_ICONS: Record<string, string> = {
 };
 
 /** Facet value for papers without a status. */
-export const NO_STATUS = "ohne Status";
+export const NO_STATUS = "no status";
 
 export type ReadingState = "done" | "active" | "open" | "skip";
 
 export const STATE_LABELS: Record<ReadingState, string> = {
-	done: "gelesen",
-	active: "in Arbeit",
-	open: "offen",
-	skip: "nicht lesen",
+	done: "read",
+	active: "in progress",
+	open: "unread",
+	skip: "skip",
 };
 
 export interface ReadingConfig {
@@ -76,7 +76,7 @@ export function readingState(p: Paper, cfg: ReadingConfig): ReadingState {
 }
 
 export function statusLabel(status: string): string {
-	if (status === NO_STATUS) return "– ohne Status";
+	if (status === NO_STATUS) return "– no status";
 	const icon = READING_ICONS[status];
 	return icon ? `${icon} ${status}` : status;
 }
@@ -127,10 +127,10 @@ export function suggestReading(
 		const score =
 			0.55 * (s / maxSim) + 0.3 * Math.min(1, g.length / 2) + (citations ? 0.15 * (Math.log1p(c) / Math.log1p(maxCit)) : 0);
 		const reasons: string[] = [];
-		if (s > 0) reasons.push(`Ähnlichkeit ${s.toFixed(2)}`);
-		if (g.length) reasons.push(`Lücken: ${g.join(", ")}`);
-		if (c) reasons.push(`${c}× im Korpus zitiert`);
-		if (p.readStatus) reasons.push(`Status: ${p.readStatus}`);
+		if (s > 0) reasons.push(`similarity ${s.toFixed(2)}`);
+		if (g.length) reasons.push(`gaps: ${g.join(", ")}`);
+		if (c) reasons.push(`cited ${c}× in the corpus`);
+		if (p.readStatus) reasons.push(`status: ${p.readStatus}`);
 		return { paper: p, score, sim: s, gaps: g, citations: c, reasons };
 	});
 	out.sort((a, b) => b.score - a.score || a.paper.key.localeCompare(b.paper.key));

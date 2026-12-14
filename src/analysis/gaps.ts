@@ -1,7 +1,7 @@
 import { compileQuery } from "../data/query";
 import type { GapDef, GroupDef, Paper } from "../types";
 
-export type GapStatus = "offen" | "dünn" | "besetzt" | "manuell" | "fehler";
+export type GapStatus = "open" | "thin" | "covered" | "manual" | "error";
 
 export interface GapResult {
 	gap: GapDef;
@@ -17,9 +17,9 @@ export interface GapResult {
 
 export function gapStatus(n: number, t: { open: number; thin: number } | undefined): GapStatus {
 	const th = t ?? { open: 0, thin: 2 };
-	if (n <= th.open) return "offen";
-	if (n <= th.thin) return "dünn";
-	return "besetzt";
+	if (n <= th.open) return "open";
+	if (n <= th.thin) return "thin";
+	return "covered";
 }
 
 export function evaluateGap(gap: GapDef, papers: Paper[], groups: Record<string, GroupDef>, byKey: Map<string, Paper>): GapResult {
@@ -33,11 +33,11 @@ export function evaluateGap(gap: GapDef, papers: Paper[], groups: Record<string,
 	let context: Paper[] | null = null;
 	try {
 		if (gap.context_query) context = papers.filter(compileQuery(gap.context_query, groups));
-		if (!gap.query) return { gap, status: "manuell", hits: listed, context, listed, missing };
+		if (!gap.query) return { gap, status: "manual", hits: listed, context, listed, missing };
 		const hits = papers.filter(compileQuery(gap.query, groups));
 		return { gap, status: gapStatus(hits.length, gap.thresholds), hits, context, listed, missing };
 	} catch (e) {
-		return { gap, status: "fehler", hits: [], context, listed, missing, error: e instanceof Error ? e.message : String(e) };
+		return { gap, status: "error", hits: [], context, listed, missing, error: e instanceof Error ? e.message : String(e) };
 	}
 }
 

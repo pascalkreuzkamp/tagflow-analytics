@@ -155,11 +155,11 @@ export class GraphTab implements Tab {
 		const state = this.ctx.data();
 		const hasCites = !!state.citations;
 		const modes = [
-			{ value: "sim", label: "Ähnlichkeit" },
-			{ value: "bipartite", label: "Merkmalsnetz" },
-			{ value: "cite", label: hasCites ? "Zitate" : "Zitate (keine Daten)" },
+			{ value: "sim", label: "Similarity" },
+			{ value: "bipartite", label: "Feature network" },
+			{ value: "cite", label: hasCites ? "Citations" : "Citations (no data)" },
 		];
-		select(labelled(bar, "Modus"), modes, this.mode, (v) => {
+		select(labelled(bar, "Mode"), modes, this.mode, (v) => {
 			this.mode = v as Mode;
 			this.renderToolbar();
 			this.rebuild();
@@ -176,19 +176,19 @@ export class GraphTab implements Tab {
 				this.k = v;
 				this.rebuild();
 			});
-			slider(bar, "min. Ähnl.", 0, 0.8, 0.05, this.minSim, (v) => {
+			slider(bar, "Min. sim.", 0, 0.8, 0.05, this.minSim, (v) => {
 				this.minSim = v;
 				this.rebuild();
 			}, (v) => v.toFixed(2));
-			checkbox(bar, "Zitate als Ebene", this.citeLayer, (v) => {
+			checkbox(bar, "Citations as layer", this.citeLayer, (v) => {
 				this.citeLayer = v;
 				this.rebuild();
 			}).disabled = !hasCites;
 		}
 		select(
-			labelled(bar, "Form"),
+			labelled(bar, "Shape"),
 			[
-				{ value: "", label: "keine" },
+				{ value: "", label: "none" },
 				...FIELDS.filter((f) => f.schema && f.matrix && (f.schema.type === "single" || f.schema.type === "multi")).map((f) => ({ value: f.id, label: fieldLabel(f.id) })),
 			],
 			this.shapeFieldId() ?? "",
@@ -199,12 +199,12 @@ export class GraphTab implements Tab {
 			}
 		);
 		select(
-			labelled(bar, "Anordnung"),
+			labelled(bar, "Layout"),
 			[
-				{ value: "free", label: "frei (nur Ähnlichkeit)" },
-				{ value: "topic", label: "nach Thema" },
-				...(this.ctx.data().corpus.papers.some((p) => p.axisFamily) ? [{ value: "axis", label: "nach Themenfamilie" }] : []),
-				{ value: "cluster", label: "nach Cluster" },
+				{ value: "free", label: "free (similarity only)" },
+				{ value: "topic", label: "by topic" },
+				...(this.ctx.data().corpus.papers.some((p) => p.axisFamily) ? [{ value: "axis", label: "by topic family" }] : []),
+				{ value: "cluster", label: "by cluster" },
 			],
 			this.arrange,
 			(v) => {
@@ -214,10 +214,10 @@ export class GraphTab implements Tab {
 			}
 		);
 		select(
-			labelled(bar, "Kanten"),
+			labelled(bar, "Edges"),
 			[
-				{ value: "all", label: "alle" },
-				{ value: "focus", label: "nur im Fokus" },
+				{ value: "all", label: "all" },
+				{ value: "focus", label: "focus only" },
 			],
 			this.edgeMode,
 			(v) => {
@@ -226,11 +226,11 @@ export class GraphTab implements Tab {
 			}
 		);
 		select(
-			labelled(bar, "Farbe"),
+			labelled(bar, "Colour"),
 			[
-				{ value: "topic", label: "Thema" },
-				{ value: "cluster", label: "Cluster (Label Propagation)" },
-				{ value: "reading", label: "Lesestatus" },
+				{ value: "topic", label: "Topic" },
+				{ value: "cluster", label: "Cluster (label propagation)" },
+				{ value: "reading", label: "Reading status" },
 			],
 			this.colorBy,
 			(v) => {
@@ -241,13 +241,13 @@ export class GraphTab implements Tab {
 			}
 		);
 		const groups = Object.entries(state.config.groups).map(([id, g]) => ({ value: id, label: g.label ?? id }));
-		select(labelled(bar, "Umriss"), [{ value: "", label: "–" }, ...groups], this.highlight, (v) => {
+		select(labelled(bar, "Outline"), [{ value: "", label: "–" }, ...groups], this.highlight, (v) => {
 			this.highlight = v;
 			this.renderLegend();
 			this.repaint();
 		});
 		select(
-			labelled(bar, "Außerhalb Filter"),
+			labelled(bar, "Outside filter"),
 			[
 				{ value: "dim", label: "abblenden" },
 				{ value: "remove", label: "entfernen" },
@@ -259,11 +259,11 @@ export class GraphTab implements Tab {
 			}
 		);
 		select(
-			labelled(bar, "Größe"),
+			labelled(bar, "Size"),
 			[
 				{ value: "uniform", label: "einheitlich" },
-				{ value: "degree", label: "Grad" },
-				{ value: "citations", label: hasCites ? "Zitate im Korpus" : "Zitate (keine Daten)" },
+				{ value: "degree", label: "Degree" },
+				{ value: "citations", label: hasCites ? "Citations in corpus" : "Citations (no data)" },
 			],
 			this.size,
 			(v) => {
@@ -271,7 +271,7 @@ export class GraphTab implements Tab {
 				this.repaint();
 			}
 		);
-		checkbox(bar, "Brücken", this.showBridges, (v) => {
+		checkbox(bar, "Bridges", this.showBridges, (v) => {
 			this.showBridges = v;
 			this.repaint();
 		});
@@ -289,20 +289,20 @@ export class GraphTab implements Tab {
 			this.updateBubbles();
 		});
 		if (this.bubbleField) {
-			slider(bar, "min. Paper", 2, 20, 1, this.bubbleMin, (v) => {
+			slider(bar, "Min. papers", 2, 20, 1, this.bubbleMin, (v) => {
 				this.bubbleMin = v;
 				this.updateBubbles();
 			});
-			slider(bar, "max. Bubbles", 1, 20, 1, this.bubbleMax, (v) => {
+			slider(bar, "Max. bubbles", 1, 20, 1, this.bubbleMax, (v) => {
 				this.bubbleMax = v;
 				this.updateBubbles();
 			});
 		}
-		checkbox(bar, "Geplantes Paper", this.showPlanned, (v) => {
+		checkbox(bar, "Planned paper", this.showPlanned, (v) => {
 			this.showPlanned = v;
 			this.rebuild();
 		});
-		checkbox(bar, "Legende", this.legendOpen, (v) => {
+		checkbox(bar, "Legend", this.legendOpen, (v) => {
 			this.legendOpen = v;
 			this.renderLegend();
 		});
@@ -731,7 +731,7 @@ export class GraphTab implements Tab {
 		const state = this.ctx.data();
 		if (n.kind === "value" && n.field && n.value !== undefined) {
 			card.createDiv({ cls: "tf-hc-title", text: `${fieldLabel(n.field)}: ${n.label}` });
-			card.createDiv({ cls: "tf-muted", text: `${n.count} Paper · Klick: als Auswahl` });
+			card.createDiv({ cls: "tf-muted", text: `${n.count} papers · click: use as selection` });
 			const field = n.field;
 			const value = n.value;
 			const ps = state.corpus.papers.filter((p) => p.values[field]?.includes(value)).slice(0, 8);
@@ -742,22 +742,22 @@ export class GraphTab implements Tab {
 		const p = n.paper;
 		card.createDiv({ cls: "tf-hc-title", text: p ? p.shortName : n.label });
 		if (p) {
-			card.createDiv({ cls: "tf-muted tf-small", text: `${p.key} · ${p.year ?? "o. J."} · ${p.topic}` });
+			card.createDiv({ cls: "tf-muted tf-small", text: `${p.key} · ${p.year ?? "n.d."} · ${p.topic}` });
 			if (p.keyFinding) card.createDiv({ cls: "tf-hc-finding", text: p.keyFinding.length > 220 ? p.keyFinding.slice(0, 218) + " …" : p.keyFinding });
 			const b = this.bridges.get(p.key);
-			if (b !== undefined && this.mode === "sim") card.createDiv({ cls: "tf-small", text: `◆ Brücke: ${Math.round(b * 100)} % der Nachbarn aus anderen Themen` });
+			if (b !== undefined && this.mode === "sim") card.createDiv({ cls: "tf-small", text: `◆ Bridge: ${Math.round(b * 100)} % of neighbours from other topics` });
 		}
 		const nb = [...(this.adj.get(n.id)?.entries() ?? [])]
 			.filter(([, l]) => l.kind !== "member")
 			.sort((a, b) => b[1].sim - a[1].sim)
 			.slice(0, 6);
 		if (nb.length) {
-			card.createDiv({ cls: "tf-hc-sub", text: this.mode === "cite" ? "Zitate" : "Verbunden mit" });
+			card.createDiv({ cls: "tf-hc-sub", text: this.mode === "cite" ? "Citations" : "Connected to" });
 			const ul = card.createEl("ul");
 			for (const [other, l] of nb) {
 				const li = ul.createEl("li");
 				if (l.kind === "cite") {
-					li.createSpan({ text: `${endId(l.source) === n.id ? "zitiert" : "zitiert von"} ${this.nodeName(other)}` });
+					li.createSpan({ text: `${endId(l.source) === n.id ? "cites" : "cited by"} ${this.nodeName(other)}` });
 					continue;
 				}
 				li.createSpan({ cls: "tf-hc-name", text: `${this.nodeName(other)} ` });
@@ -766,14 +766,14 @@ export class GraphTab implements Tab {
 				if (sh) li.createDiv({ cls: "tf-hc-shared", text: sh });
 			}
 		}
-		card.createDiv({ cls: "tf-muted tf-small", text: "Klick: Fokus + Detail · Doppelklick: Notiz · Strg-Hover: Vorschau" });
+		card.createDiv({ cls: "tf-muted tf-small", text: "Click: focus + detail · double-click: note · Ctrl-hover: preview" });
 	}
 
 	private fillLinkCard(card: HTMLElement, l: GLink) {
 		const a = endId(l.source);
 		const b = endId(l.target);
 		if (l.kind === "cite") {
-			card.createDiv({ cls: "tf-hc-title", text: `${this.nodeName(a)} zitiert ${this.nodeName(b)}` });
+			card.createDiv({ cls: "tf-hc-title", text: `${this.nodeName(a)} cites ${this.nodeName(b)}` });
 			return;
 		}
 		if (l.kind === "member") {
@@ -781,9 +781,9 @@ export class GraphTab implements Tab {
 			return;
 		}
 		card.createDiv({ cls: "tf-hc-title", text: `${this.nodeName(a)} ↔ ${this.nodeName(b)}` });
-		card.createDiv({ cls: "tf-muted", text: `Ähnlichkeit ${l.sim.toFixed(2)}` });
+		card.createDiv({ cls: "tf-muted", text: `Similarity ${l.sim.toFixed(2)}` });
 		const sh = this.shared(a, b);
-		card.createDiv({ cls: "tf-hc-sub", text: "Gemeinsam" });
+		card.createDiv({ cls: "tf-hc-sub", text: "Shared" });
 		card.createDiv({ cls: "tf-hc-shared", text: sh || "–" });
 	}
 
@@ -945,11 +945,13 @@ export class GraphTab implements Tab {
 			return;
 		}
 		c.save();
+		const citeStrong = l.kind === "cite" && (incident || hovered);
 		if (l.kind === "cite") {
-			c.globalAlpha = vis < 1 ? 0.12 : 0.85;
-			c.strokeStyle = pal.cite;
-			c.lineWidth = 1.2 / scale;
-			c.setLineDash([3 / scale, 2 / scale]);
+			// quiet by default: thin grey lines; colour only for the focused paper's citations
+			const base = this.mode === "cite" ? 0.28 : 0.14;
+			c.globalAlpha = citeStrong ? 0.9 : vis < 1 ? 0.05 : base;
+			c.strokeStyle = citeStrong ? pal.cite : pal.edge;
+			c.lineWidth = (citeStrong ? 1.4 : 0.6) / Math.sqrt(scale);
 		} else if (l.kind === "member") {
 			c.globalAlpha = vis < 1 ? 0.06 : 0.35;
 			c.strokeStyle = pal.edge;
@@ -971,9 +973,8 @@ export class GraphTab implements Tab {
 			const r = this.radius(t) + 1;
 			const ax = t.x - (dx / len) * r;
 			const ay = t.y - (dy / len) * r;
-			const a = 4 / Math.sqrt(scale) + 1;
-			c.setLineDash([]);
-			c.fillStyle = pal.cite;
+			const a = (citeStrong ? 4 : 2.5) / Math.sqrt(scale) + 0.5;
+			c.fillStyle = citeStrong ? pal.cite : pal.edge;
 			c.beginPath();
 			c.moveTo(ax, ay);
 			c.lineTo(ax - (dx / len) * a - (dy / len) * a * 0.5, ay - (dy / len) * a + (dx / len) * a * 0.5);
@@ -1002,18 +1003,18 @@ export class GraphTab implements Tab {
 		};
 		if (this.mode === "cite" && !state.citations) {
 			const box = el.createDiv({ cls: "tf-legend-note" });
-			box.createEl("strong", { text: "Keine Zitatdaten." });
+			box.createEl("strong", { text: "No citation data." });
 			box.createDiv({
-				text: `Erzeugen mit: python3 scripts/build_citations.py (siehe README). Erwartet: ${state.citationsPath}`,
+				text: `Create with: python3 scripts/build_citations.py (see README). Expected at: ${state.citationsPath}`,
 			});
 		}
 		if (this.colorBy === "topic") {
 			const sec = el.createDiv({ cls: "tf-legend-sec" });
-			sec.createDiv({ cls: "tf-legend-title", text: "Farbe = Thema" });
+			sec.createDiv({ cls: "tf-legend-title", text: "Colour = topic" });
 			for (const t of state.corpus.order.topic ?? []) sw(sec, t, "tf-topic-swatch", t);
 		} else if (this.colorBy === "reading") {
 			const sec = el.createDiv({ cls: "tf-legend-sec" });
-			sec.createDiv({ cls: "tf-legend-title", text: "Farbe = Lesestatus" });
+			sec.createDiv({ cls: "tf-legend-title", text: "Colour = reading status" });
 			const cfg = readingConfig(this.ctx.plugin.settings);
 			const papers = state.corpus.papers;
 			for (const s of ["done", "active", "open", "skip"] as const) {
@@ -1022,7 +1023,7 @@ export class GraphTab implements Tab {
 			}
 		} else {
 			const sec = el.createDiv({ cls: "tf-legend-sec" });
-			sec.createDiv({ cls: "tf-legend-title", text: "Farbe = Cluster" });
+			sec.createDiv({ cls: "tf-legend-title", text: "Colour = cluster" });
 			const info = this.ctx.clusters;
 			if (info) {
 				const ids = [...new Set(info.byKey.values())].sort((a, b) => a - b).slice(0, 12);
@@ -1036,26 +1037,26 @@ export class GraphTab implements Tab {
 		const shapes = el.createDiv({ cls: "tf-legend-sec" });
 		const sf = this.shapeFieldId();
 		if (sf) {
-			shapes.createDiv({ cls: "tf-legend-title", text: `Form = ${fieldLabel(sf)}` });
+			shapes.createDiv({ cls: "tf-legend-title", text: `Shape = ${fieldLabel(sf)}` });
 			this.shapeValues(sf).forEach((v, i) => sw(shapes, this.ctx.label(sf, v), `tf-shape tf-shape-${SHAPES[i]}`));
-			sw(shapes, "sonstiges / nicht extrahiert", "tf-shape tf-shape-hexagon");
+			sw(shapes, "other / not extracted", "tf-shape tf-shape-hexagon");
 		}
 		const other = el.createDiv({ cls: "tf-legend-sec" });
-		if (this.highlight) sw(other, `Umriss: ${state.config.groups[this.highlight]?.label ?? this.highlight}`, "tf-swatch-outline");
+		if (this.highlight) sw(other, `Outline: ${state.config.groups[this.highlight]?.label ?? this.highlight}`, "tf-swatch-outline");
 		if (this.mode === "sim") {
-			sw(other, "Kante: Ähnlichkeit (Stärke = Dicke)", "tf-swatch-edge");
-			if (this.showBridges) sw(other, `Brücke (≥ ${Math.round(this.ctx.plugin.settings.bridgeThreshold * 100)} % fremde Themen unter den Nachbarn, ${this.bridges.size})`, "tf-swatch-bridge");
+			sw(other, "Edge: similarity (strength = width)", "tf-swatch-edge");
+			if (this.showBridges) sw(other, `Bridge (≥ ${Math.round(this.ctx.plugin.settings.bridgeThreshold * 100)} % other topics among neighbours, ${this.bridges.size})`, "tf-swatch-bridge");
 		}
-		if (this.links.some((l) => l.kind === "cite")) sw(other, "Kante: Zitat (gestrichelt, Pfeil zum zitierten Paper)", "tf-swatch-cite");
-		if (this.mode === "bipartite") sw(other, `Merkmalsknoten ${fieldLabel(this.dim)} (Größe = Anzahl)`, "tf-swatch-value");
+		if (this.links.some((l) => l.kind === "cite")) sw(other, "Edge: citation (arrow to the cited paper, coloured for the selected paper)", "tf-swatch-cite");
+		if (this.mode === "bipartite") sw(other, `Feature nodes ${fieldLabel(this.dim)} (size = count)`, "tf-swatch-value");
 		if (this.showPlanned && this.mode !== "cite") sw(other, state.config.planned_paper.label, "tf-swatch-planned");
 		if (this.bubbleField) {
 			const field = this.bubbleField === "cluster" ? "Cluster" : fieldLabel(this.bubbleField);
 			other.createDiv({
 				cls: "tf-muted tf-small",
-				text: `Bubbles: ${field}, ${this.bubbles.length} Gruppen mit ≥ ${this.bubbleMin} Paper im Filter`,
+				text: `Bubbles: ${field}, ${this.bubbles.length} groups with ≥ ${this.bubbleMin} papers in filter`,
 			});
 		}
-		other.createDiv({ cls: "tf-muted tf-small", text: "Klick: Detail · Doppelklick/Strg-Klick: Notiz öffnen" });
+		other.createDiv({ cls: "tf-muted tf-small", text: "Click: detail · double-click/Ctrl-click: open note" });
 	}
 }

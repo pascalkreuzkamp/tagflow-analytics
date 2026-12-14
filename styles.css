@@ -895,7 +895,7 @@
 
 .tagflow-research .tf-swatch-outline { border: 2px solid var(--tf-outline); }
 .tagflow-research .tf-swatch-edge { height: 3px; border-radius: 0; background: var(--tf-edge); }
-.tagflow-research .tf-swatch-cite { height: 0; border-radius: 0; border-top: 2px dashed var(--tf-cite); }
+.tagflow-research .tf-swatch-cite { height: 0; border-radius: 0; border-top: 1px solid var(--tf-edge); }
 .tagflow-research .tf-swatch-bridge { border-radius: 1px; transform: rotate(45deg) scale(0.6); background: var(--tf-bridge); }
 .tagflow-research .tf-swatch-value { background: var(--tf-value-fill); border: 1px solid var(--text-normal); }
 .tagflow-research .tf-swatch-planned { background: var(--tf-planned); clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); border-radius: 0; }
@@ -1393,3 +1393,9 @@
 .tagflow-research .tf-weights { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--size-2-2) var(--size-4-4); margin: var(--size-2-3) 0; }
 .tagflow-research .tf-weight { display: flex; justify-content: space-between; align-items: center; gap: var(--size-2-3); font-size: var(--font-ui-small); }
 .tagflow-research .tf-weight input { width: 5em; }
+
+/* Favourites */
+.tagflow-research .tf-fav-star { cursor: pointer; color: var(--text-faint); opacity: 0; width: 1em; flex: none; }
+.tagflow-research .tf-paper-line:hover .tf-fav-star { opacity: 0.7; }
+.tagflow-research .tf-fav-star.is-fav { opacity: 1; color: var(--color-yellow); }
+.tagflow-research .tf-btn.is-fav { color: var(--color-yellow); }

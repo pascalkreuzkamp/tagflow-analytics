@@ -23,12 +23,12 @@ export interface Tab {
 }
 
 const TABS: { id: TabId; label: string }[] = [
-	{ id: "gaps", label: "Lücken" },
+	{ id: "gaps", label: "Gaps" },
 	{ id: "matrix", label: "Matrix" },
-	{ id: "graph", label: "Zusammenhänge" },
-	{ id: "neighbors", label: "Nachbarn" },
-	{ id: "reading", label: "Lesen" },
-	{ id: "time", label: "Zeit" },
+	{ id: "graph", label: "Graph" },
+	{ id: "neighbors", label: "Neighbors" },
+	{ id: "reading", label: "Reading" },
+	{ id: "time", label: "Timeline" },
 	{ id: "schema", label: "Schema" },
 ];
 
@@ -80,7 +80,7 @@ export class ResearchView extends ItemView {
 		const root = this.contentEl;
 		root.empty();
 		root.addClass("tagflow-research");
-		root.createDiv({ cls: "tf-empty", text: "Daten werden geladen …" });
+		root.createDiv({ cls: "tf-empty", text: "Loading data …" });
 		const s = this.session;
 		s.research = this;
 		this.register(() => {
@@ -108,9 +108,9 @@ export class ResearchView extends ItemView {
 		const root = this.contentEl;
 		root.empty();
 		const box = root.createDiv({ cls: "tf-empty" });
-		box.createEl("h4", { text: "TagFlow Research: Daten nicht verfügbar" });
+		box.createEl("h4", { text: "TagFlow Research: data not available" });
 		for (const p of this.session.problems) box.createDiv({ text: p });
-		box.createDiv({ cls: "tf-muted", text: "Pfade unter Einstellungen → TagFlow Research prüfen." });
+		box.createDiv({ cls: "tf-muted", text: "Check the paths in Settings → TagFlow Research." });
 	}
 
 	switchTab(id: TabId): void {
@@ -199,23 +199,23 @@ export class ResearchView extends ItemView {
 				void this.plugin.saveSettings();
 			});
 		} else {
-			bar.createEl("strong", { text: s.project?.name ?? "ohne Projektnotiz" });
+			bar.createEl("strong", { text: s.project?.name ?? "no project note" });
 		}
 		if (s.project) {
-			const link = bar.createEl("a", { cls: "tf-link", text: "Projektnotiz" });
+			const link = bar.createEl("a", { cls: "tf-link", text: "Project note" });
 			link.addEventListener("click", () => void this.app.workspace.openLinkText(this.plugin.settings.projectPath, "", false));
 		}
 		const info = bar.createDiv({ cls: "tf-banner-info" });
 		const incl = c.papers.filter((p) => p.included).length;
 		const fromNotes = c.papers.filter((p) => s.notes.get(p.key)?.extraction?.record).length;
 		info.setText(
-			`${incl} eingeschlossene Paper${c.papers.length > incl ? ` + ${c.papers.length - incl} ausgeschlossene` : ""} · ` +
-				`${fromNotes} mit Extraktionsnotiz · ${c.withoutNote.length} ohne ZotFlow-Notiz · ` +
-				(s.citations ? `${s.citations.edges.length} Zitatkanten` : "keine Zitatdaten")
+			`${incl} included papers${c.papers.length > incl ? ` + ${c.papers.length - incl} excluded` : ""} · ` +
+				`${fromNotes} with extraction note · ${c.withoutNote.length} without ZotFlow note · ` +
+				(s.citations ? `${s.citations.edges.length} citation edges` : "no citation data")
 		);
 		if (s.problems.length) {
 			const d = this.banner.createEl("details", { cls: "tf-problems" });
-			d.createEl("summary", { text: `${s.problems.length} Hinweise` });
+			d.createEl("summary", { text: `${s.problems.length} notices` });
 			for (const p of s.problems) d.createDiv({ text: p });
 		}
 	}

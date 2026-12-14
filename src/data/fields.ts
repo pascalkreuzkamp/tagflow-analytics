@@ -11,7 +11,7 @@ export interface FieldDef {
 	/** Short code shown in the UI and accepted in queries, e.g. "D8a". */
 	short: string;
 	label: string;
-	/** Facet in the filter panel: true, "more" (collapsed under "Weitere Felder") or false. */
+	/** Facet in the filter panel: true, "more" (collapsed under "More fields") or false. */
 	facet: FacetLevel;
 	/** Selectable as matrix row/column and graph dimension. */
 	matrix: boolean;
@@ -20,14 +20,15 @@ export interface FieldDef {
 }
 
 const BUILTIN_HEAD: FieldDef[] = [
-	{ id: "topic", short: "Thema", label: "Thema", facet: true, matrix: true },
-	{ id: "reading", short: "Lesestatus", label: "Lesestatus", facet: true, matrix: true },
+	{ id: "topic", short: "Topic", label: "Topic", facet: true, matrix: true },
+	{ id: "reading", short: "Reading", label: "Reading status", facet: true, matrix: true },
+	{ id: "favorite", short: "Favorites", label: "Favorites", facet: true, matrix: false },
 ];
 const BUILTIN_TAIL: FieldDef[] = [
-	{ id: "group", short: "Gruppen", label: "Gruppen", facet: "more", matrix: true },
-	{ id: "year", short: "Jahr", label: "Jahr", facet: "more", matrix: true },
-	{ id: "inclusion", short: "Einschluss", label: "Einschluss", facet: true, matrix: false },
-	{ id: "tags", short: "Tags", label: "Zotero-Tags", facet: true, matrix: true },
+	{ id: "group", short: "Groups", label: "Groups", facet: "more", matrix: true },
+	{ id: "year", short: "Year", label: "Year", facet: "more", matrix: true },
+	{ id: "inclusion", short: "Inclusion", label: "Inclusion", facet: true, matrix: false },
+	{ id: "tags", short: "Tags", label: "Zotero tags", facet: true, matrix: true },
 ];
 const BUILTIN_ALIASES: Record<string, string> = {
 	thema: "topic",
@@ -36,6 +37,8 @@ const BUILTIN_ALIASES: Record<string, string> = {
 	groups: "group",
 	read_status: "reading",
 	lesestatus: "reading",
+	reading_status: "reading",
+	favoriten: "favorite",
 	jahr: "year",
 };
 
@@ -127,7 +130,8 @@ export function isOtherValue(v: string): boolean {
 }
 
 export const DERIVED_LABELS: Record<string, Record<string, string>> = {
-	inclusion: { included: "eingeschlossen", excluded: "ausgeschlossen" },
+	inclusion: { included: "included", excluded: "excluded" },
+	favorite: { favorite: "★ favorite" },
 };
 
 /**

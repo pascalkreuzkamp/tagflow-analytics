@@ -19,10 +19,10 @@ export function bucketOf(p: Paper, granularity: "month" | "year"): string | null
 }
 
 export function bucketLabel(b: string): string {
-	if (/^\d{4}-xx$/.test(b)) return `${b.slice(0, 4)} o. M.`;
+	if (/^\d{4}-xx$/.test(b)) return `${b.slice(0, 4)} n.m.`;
 	const m = /^(\d{4})-(\d{2})$/.exec(b);
 	if (!m) return b;
-	const names = ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"];
+	const names = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 	return `${names[Number(m[2]) - 1]} ${m[1].slice(2)}`;
 }
 

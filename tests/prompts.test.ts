@@ -111,7 +111,7 @@ describe("validation", () => {
 		expect(kinds).toContain("unknown:foo");
 		expect(kinds).toContain("evidence:D4_efficiency_method");
 		expect(kinds).toContain("missing:D1_model_class");
-		expect(issues.find((i) => i.field === "D4_efficiency_method" && i.kind === "value")?.message).toContain("„magic“");
+		expect(issues.find((i) => i.field === "D4_efficiency_method" && i.kind === "value")?.message).toContain('"magic"');
 	});
 
 	it("accepts other: …, no-information values and aliases", () => {
@@ -155,8 +155,8 @@ describe("validation", () => {
 describe("schema editing", () => {
 	it("checks field ids", () => {
 		expect(fieldIdError("D17_new", LWM_SCHEMA)).toBeNull();
-		expect(fieldIdError("D4_efficiency_method", LWM_SCHEMA)).toContain("gibt es schon");
-		expect(fieldIdError("evidence", LWM_SCHEMA)).toContain("reserviert");
+		expect(fieldIdError("D4_efficiency_method", LWM_SCHEMA)).toContain("already");
+		expect(fieldIdError("evidence", LWM_SCHEMA)).toContain("reserved");
 		expect(fieldIdError("1x", LWM_SCHEMA)).not.toBeNull();
 	});
 

@@ -42,14 +42,14 @@ export const SECTIONS = ["fields", "criteria", "groups", "gaps", "planned", "pre
 export type Section = (typeof SECTIONS)[number];
 
 const HEADINGS: Record<Section, string> = {
-	fields: "Felder",
-	criteria: "Ein- und Ausschlusskriterien",
-	groups: "Gruppen",
-	gaps: "Lücken",
-	planned: "Geplantes Paper",
-	presets: "Filter-Presets",
-	matrix: "Matrix-Presets",
-	weights: "Gewichte der Ähnlichkeit",
+	fields: "Fields",
+	criteria: "Inclusion and exclusion criteria",
+	groups: "Groups",
+	gaps: "Gaps",
+	planned: "Planned paper",
+	presets: "Filter presets",
+	matrix: "Matrix presets",
+	weights: "Similarity weights",
 };
 
 type Obj = Record<string, unknown>;
@@ -188,7 +188,7 @@ export function renderProjectNote(p: Project, yaml: Yaml, previous?: string, onl
 		const s = yaml.stringify(v);
 		return s.endsWith("\n") ? s : s + "\n";
 	};
-	let md = previous ?? `# ${p.name}\n\nProjektdefinition für TagFlow Research. Die YAML-Blöcke pflegt der Schema-Editor; Text außerhalb der Blöcke bleibt erhalten.\n`;
+	let md = previous ?? `# ${p.name}\n\nProject definition for TagFlow Research. The schema editor maintains the YAML blocks; text outside the blocks is kept.\n`;
 	let fm: Obj = {};
 	const m = FM_RE.exec(md);
 	if (m) {

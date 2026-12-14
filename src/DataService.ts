@@ -95,7 +95,7 @@ export class DataService {
 			try {
 				json = JSON.parse(await adapter.read(extractionPath));
 			} catch (e) {
-				problems.push(`Extraktionsdatei ist kein gültiges JSON: ${e instanceof Error ? e.message : String(e)}`);
+				problems.push(`Extraction file is not valid JSON: ${e instanceof Error ? e.message : String(e)}`);
 			}
 		}
 
@@ -113,12 +113,12 @@ export class DataService {
 			schema = project.schema;
 			config = project.config;
 			configPath = projectPath;
-			problems.push(...parsed.errors.map((e) => `Projekt: ${e}`));
+			problems.push(...parsed.errors.map((e) => `Project: ${e}`));
 		} else if (json) {
 			schema = inferLegacySchema(json);
 			applySchema(schema);
 		} else {
-			problems.push(`Weder Projektnotiz (${projectPath}) noch Extraktionsdatei gefunden.`);
+			problems.push(`Neither project note (${projectPath}) nor extraction file found.`);
 			this.state = null;
 			this.notify(null, problems);
 			return null;
@@ -146,6 +146,7 @@ export class DataService {
 			tagNamespaces: this.settings.tagFacet ? this.settings.tagNamespaces : [],
 		}, String((json as { metadata?: { version?: unknown } })?.metadata?.version ?? ""));
 		problems.push(...corpus.warnings);
+		this.applyFavorites(corpus, project?.name ?? "");
 
 		if (config) {
 			// from the project note
@@ -154,11 +155,11 @@ export class DataService {
 			this.lastConfigText = text;
 			const parsed = parseConfig(text);
 			config = parsed.config;
-			problems.push(...parsed.errors.map((e) => `Konfiguration: ${e}`));
+			problems.push(...parsed.errors.map((e) => `Config: ${e}`));
 		} else {
 			config = defaultConfig();
 		}
-		problems.push(...applyGroups(corpus, config.groups).map((e) => `Konfiguration: ${e}`));
+		problems.push(...applyGroups(corpus, config.groups).map((e) => `Config: ${e}`));
 
 		const citationsPath = normalizePath(resolveCitationsPath(this.settings));
 		let citations: Citations | null = null;
@@ -171,9 +172,9 @@ export class DataService {
 		const notes = new Map(parsedNotes.map((n) => [n.meta.zoteroKey, n]));
 		this.state = { corpus, config, citations, problems, configPath, citationsPath, project, schema, notes, legacy, pending: new Set(this.pendingEdits.keys()) };
 		console.info(
-			`TagFlow Research: ${corpus.papers.length} Paper geladen (${corpus.papers.filter((p) => p.included).length} eingeschlossen), ` +
-				`${corpus.withoutNote.length} ohne Notiz, Schema ${corpus.version || "?"}, ` +
-				`${citations ? citations.edges.length + " Zitatkanten" : "keine citations.json"}`
+			`TagFlow Research: ${corpus.papers.length} papers loaded (${corpus.papers.filter((p) => p.included).length} included), ` +
+				`${corpus.withoutNote.length} without note, schema ${corpus.version || "?"}, ` +
+				`${citations ? citations.edges.length + " citation edges" : "no citations.json"}`
 		);
 		if (problems.length) console.warn("TagFlow Research:", problems);
 		this.notify(this.state, problems);
@@ -291,9 +292,9 @@ export class DataService {
 		const p = normalizePath(path);
 		const forbidden = normalizePath(this.settings.extractionPath);
 		if (p === forbidden || this.isNote(p) || p.startsWith(normalizePath(this.settings.notesFolder) + "/")) {
-			throw new Error(`Schreiben verweigert: ${p}`);
+			throw new Error(`Write refused: ${p}`);
 		}
-		if (!/\.(json|csv|md)$/.test(p)) throw new Error(`Schreiben verweigert (Dateityp): ${p}`);
+		if (!/\.(json|csv|md)$/.test(p)) throw new Error(`Write refused (file type): ${p}`);
 	}
 
 	private async writeConfigFile(path: string, config: TagflowConfig) {
@@ -318,7 +319,37 @@ export class DataService {
 		} else await this.writeConfigFile(this.state.configPath, config);
 		this.state.config = config;
 		const errors = applyGroups(this.state.corpus, config.groups);
-		this.state.problems = this.state.problems.filter((p) => !p.startsWith("Konfiguration")).concat(errors);
+		this.state.problems = this.state.problems.filter((p) => !p.startsWith("Config")).concat(errors);
+		this.notify(this.state, []);
+	}
+
+	private favoriteSet(project: string): Set<string> {
+		return new Set(this.settings.favorites[project] ?? []);
+	}
+
+	private applyFavorites(corpus: Corpus, project: string) {
+		const fav = this.favoriteSet(project);
+		for (const p of corpus.papers) {
+			const v = fav.has(p.key) ? ["favorite"] : [];
+			p.raw.favorite = p.values.favorite = v;
+			p.match.favorite = new Set(v);
+		}
+	}
+
+	isFavorite(key: string): boolean {
+		return this.favoriteSet(this.state?.project?.name ?? "").has(key);
+	}
+
+	/** Mark or unmark a paper as favourite (stored in the plugin data, per project). */
+	async toggleFavorite(key: string): Promise<void> {
+		if (!this.state) return;
+		const project = this.state.project?.name ?? "";
+		const fav = this.favoriteSet(project);
+		if (fav.has(key)) fav.delete(key);
+		else fav.add(key);
+		this.settings.favorites = { ...this.settings.favorites, [project]: [...fav] };
+		await this.plugin.saveData(this.settings);
+		this.applyFavorites(this.state.corpus, project);
 		this.notify(this.state, []);
 	}
 
@@ -327,7 +358,7 @@ export class DataService {
 	 * schema version), then reload, since the schema changes the whole corpus.
 	 */
 	async saveProject(project: Project, sections: Section[]): Promise<void> {
-		if (!this.state?.project) throw new Error("Kein Projekt geladen.");
+		if (!this.state?.project) throw new Error("No project loaded.");
 		const path = this.state.configPath;
 		this.assertWritable(path);
 		const prev = (await this.app.vault.adapter.exists(path)) ? await this.app.vault.adapter.read(path) : undefined;
@@ -344,9 +375,9 @@ export class DataService {
 	async saveExtraction(key: string, record: ExtractionRecord): Promise<void> {
 		const s = this.state;
 		const p = s?.project;
-		if (!s || !p) throw new Error("Kein Projekt geladen.");
+		if (!s || !p) throw new Error("No project loaded.");
 		if (!this.settings.allowNetwork || !this.settings.zoteroApiKey) {
-			throw new Error("Zum Speichern in Zotero Netzwerkzugriff und API-Schlüssel freigeben (Einstellungen → Zotero und Netzwerk).");
+			throw new Error("To save to Zotero, allow network access and enter an API key (Settings → Zotero and network).");
 		}
 		const client = new ZoteroClient(this.settings.zoteroApiKey, p.library);
 		const html = extractionNoteHtml(p.name, record, p.schema, this.yaml);
@@ -357,11 +388,11 @@ export class DataService {
 			const remote = remoteYaml === null ? null : parseExtractionBlock(this.yaml.parse(remoteYaml)).record;
 			const base = this.pendingEdits.get(key) ?? (ex.record && !s.pending.has(key) ? ex.record : null);
 			if (!remote || !base || !sameRecord(remote, base)) {
-				throw new Error("Die Extraktionsnotiz wurde in Zotero geändert und ist noch nicht synchronisiert. Erst ZotFlow synchronisieren, dann erneut bearbeiten.");
+				throw new Error("The extraction note was changed in Zotero and is not synced yet. Sync ZotFlow first, then edit again.");
 			}
 			await client.updateNote(ex.noteKey, html, item.version);
 		} else {
-			if (s.pending.has(key) || this.created.has(key)) throw new Error("Die neue Extraktionsnotiz ist noch nicht synchronisiert. Erst ZotFlow synchronisieren.");
+			if (s.pending.has(key) || this.created.has(key)) throw new Error("The new extraction note is not synced yet. Sync ZotFlow first.");
 			const res = await client.createNotes([{ parentKey: key, html }]);
 			this.created.add(key);
 			if (res.failed.length) throw new Error(res.failed[0].message);

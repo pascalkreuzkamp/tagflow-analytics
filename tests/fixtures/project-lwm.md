@@ -9,9 +9,9 @@ description: Systematisches Mapping Review zu Kompression, Robustheit und Evalua
 ---
 # LWM - Mapping Review
 
-Projektdefinition für TagFlow Research. Die YAML-Blöcke pflegt der Schema-Editor; Text außerhalb der Blöcke bleibt erhalten.
+Project definition for TagFlow Research. The schema editor maintains the YAML blocks; text outside the blocks is kept.
 
-## Felder
+## Fields
 
 ```yaml tagflow-fields
 title:
@@ -290,14 +290,14 @@ schema_gaps:
   role: comment
 ```
 
-## Ein- und Ausschlusskriterien
+## Inclusion and exclusion criteria
 
 ```yaml tagflow-criteria
 include: []
 exclude: {}
 ```
 
-## Gruppen
+## Groups
 
 ```yaml tagflow-groups
 frozen_encoder:
@@ -370,7 +370,7 @@ code_available:
   eq: 'yes'
 ```
 
-## Lücken
+## Gaps
 
 ```yaml tagflow-gaps
 - id: RG1-PTQ
@@ -543,7 +543,7 @@ code_available:
     - FLSVPBBN
 ```
 
-## Geplantes Paper
+## Planned paper
 
 ```yaml tagflow-planned
 label: Geplantes Paper 1
@@ -588,7 +588,7 @@ values:
     - 'yes'
 ```
 
-## Filter-Presets
+## Filter presets
 
 ```yaml tagflow-presets
 weight_compression:
@@ -639,7 +639,7 @@ core_neighbours:
       - TAY9Q9MQ
 ```
 
-## Matrix-Presets
+## Matrix presets
 
 ```yaml tagflow-matrix
 - id: topic_x_features
@@ -724,7 +724,7 @@ core_neighbours:
     field: topic
 ```
 
-## Gewichte der Ähnlichkeit
+## Similarity weights
 
 ```yaml tagflow-weights
 D1: 1

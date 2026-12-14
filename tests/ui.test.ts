@@ -58,6 +58,7 @@ describe("UI smoke test (jsdom)", () => {
 		registerEvent: () => undefined,
 		register: () => undefined,
 		activateView: async () => undefined,
+		saveData: async () => undefined,
 	} as unknown as ConstructorParameters<typeof DataService>[0];
 	(plugin as unknown as { data: DataService }).data = new DataService(plugin);
 	const session = new Session(app as never, plugin);
@@ -100,8 +101,8 @@ describe("UI smoke test (jsdom)", () => {
 		expect(session.data().corpus.papers).toHaveLength(226);
 		expect(session.data().project?.name).toBe("LWM - Mapping Review");
 		expect(writes).toEqual([]);
-		expect(text()).toContain("226 von 226");
-		expect(session.data().problems.filter((p) => p.startsWith("Projekt") || p.startsWith("Konfiguration"))).toEqual([]);
+		expect(text()).toContain("226 of 226");
+		expect(session.data().problems.filter((p) => p.startsWith("Project") || p.startsWith("Config"))).toEqual([]);
 	});
 
 	it("Lücken-Karten zeigen RG2 = 0 und Kontext 6", () => {
@@ -110,22 +111,22 @@ describe("UI smoke test (jsdom)", () => {
 		const rg2 = cards.find((c) => c.textContent?.includes("RG2")) as HTMLElement;
 		const nums = [...rg2.querySelectorAll(".tf-gap-big")].map((e) => e.textContent);
 		expect(nums).toEqual(["0", "6"]);
-		expect(rg2.querySelector(".tf-gap-status")?.textContent).toBe("offen");
+		expect(rg2.querySelector(".tf-gap-status")?.textContent).toBe("open");
 	});
 
 	it("Facette: muss / darf nicht, Zähler", () => {
-		// groups sit in the collapsed "Weitere Felder" section
-		const groupsFacet = () => [...root().querySelectorAll(".tf-facet")].find((f) => f.textContent?.startsWith("Gruppen"));
+		// groups sit in the collapsed "More fields" section
+		const groupsFacet = () => [...root().querySelectorAll(".tf-facet")].find((f) => f.textContent?.startsWith("Groups"));
 		expect(groupsFacet()).toBeUndefined();
 		click(root().querySelector(".tf-more-head"));
 		click(groupsFacet()?.querySelector(".tf-facet-head"));
-		const facet = [...root().querySelectorAll(".tf-facet")].find((f) => f.textContent?.startsWith("Gruppen")) as HTMLElement;
+		const facet = [...root().querySelectorAll(".tf-facet")].find((f) => f.textContent?.startsWith("Groups")) as HTMLElement;
 		const value = [...facet.querySelectorAll(".tf-facet-value")].find((v) => v.textContent?.includes("Edge-Hardware")) as HTMLElement;
 		expect(value.querySelector(".tf-facet-count")?.textContent).toBe("10");
 		click(value);
 		expect(session.filtered()).toHaveLength(10);
-		expect(text()).toContain("10 von 226");
-		const facet2 = [...root().querySelectorAll(".tf-facet")].find((f) => f.textContent?.startsWith("Gruppen")) as HTMLElement;
+		expect(text()).toContain("10 of 226");
+		const facet2 = [...root().querySelectorAll(".tf-facet")].find((f) => f.textContent?.startsWith("Groups")) as HTMLElement;
 		const wc = [...facet2.querySelectorAll(".tf-facet-value")].find((v) => v.textContent?.includes("Gewichtskompression")) as HTMLElement;
 		expect(wc.querySelector(".tf-facet-count")?.textContent).toBe("4");
 		const v2 = [...facet2.querySelectorAll(".tf-facet-value")].find((v) => v.textContent?.includes("Edge-Hardware")) as HTMLElement;
@@ -146,7 +147,7 @@ describe("UI smoke test (jsdom)", () => {
 		expect(session.store.scope?.keys).toHaveLength(5);
 		expect(session.filtered()).toHaveLength(5);
 		session.store.setScope(null);
-		const exportBtn = [...root().querySelectorAll("button")].find((b) => b.textContent === "CSV speichern");
+		const exportBtn = [...root().querySelectorAll("button")].find((b) => b.textContent === "Save CSV");
 		click(exportBtn);
 		await new Promise((r) => setTimeout(r, 10));
 		expect(writes.some((w) => w.endsWith(".csv"))).toBe(true);
@@ -155,14 +156,14 @@ describe("UI smoke test (jsdom)", () => {
 	it("Lücke → In Matrix zeigen", () => {
 		click(root().querySelector('.tf-tab[data-tab="gaps"]'));
 		const rg6 = [...root().querySelectorAll(".tf-gap-card")].find((c) => c.textContent?.includes("RG6")) as HTMLElement;
-		click([...rg6.querySelectorAll("button")].find((b) => b.textContent === "In Matrix zeigen"));
+		click([...rg6.querySelectorAll("button")].find((b) => b.textContent === "Show in matrix"));
 		expect(root().querySelector(".tf-tab.is-active")?.textContent).toBe("Matrix");
 		expect(root().querySelector(".tf-matrix .tf-corner")?.textContent).toContain("D4");
 	});
 
 	it("Graph: alle Modi rendern", () => {
 		click(root().querySelector('.tf-tab[data-tab="graph"]'));
-		expect(root().querySelector(".tf-legend")?.textContent).toContain("Farbe = Thema");
+		expect(root().querySelector(".tf-legend")?.textContent).toContain("Colour = topic");
 		const sel = (label: string) =>
 			[...root().querySelectorAll(".tf-pane-graph .tf-field")].find((f) => f.textContent?.startsWith(label))?.querySelector("select") as HTMLSelectElement;
 		const set = (label: string, value: string) => {
@@ -170,14 +171,14 @@ describe("UI smoke test (jsdom)", () => {
 			s.value = value;
 			s.dispatchEvent(new Event("change"));
 		};
-		set("Modus", "cite");
-		expect(root().querySelector(".tf-legend")?.textContent).toContain("Keine Zitatdaten");
-		for (const [label, value] of [["Modus", "bipartite"], ["Modus", "sim"], ["Bubbles", "D4_efficiency_method"], ["Bubbles", "cluster"], ["Bubbles", "topic"], ["Farbe", "cluster"], ["Umriss", "weight_compression"], ["Außerhalb Filter", "remove"], ["Größe", "degree"]]) {
+		set("Mode", "cite");
+		expect(root().querySelector(".tf-legend")?.textContent).toContain("No citation data");
+		for (const [label, value] of [["Mode", "bipartite"], ["Mode", "sim"], ["Bubbles", "D4_efficiency_method"], ["Bubbles", "cluster"], ["Bubbles", "topic"], ["Colour", "cluster"], ["Outline", "weight_compression"], ["Outside filter", "remove"], ["Size", "degree"]]) {
 			set(label, value);
 		}
 		expect(session.clusters).not.toBeNull();
-		expect(root().querySelector(".tf-legend")?.textContent).toContain("Farbe = Cluster");
-		expect(root().querySelector(".tf-legend")?.textContent).toContain("Bubbles: Thema");
+		expect(root().querySelector(".tf-legend")?.textContent).toContain("Colour = cluster");
+		expect(root().querySelector(".tf-legend")?.textContent).toContain("Bubbles: Topic");
 	});
 
 	it("Hover-Karte zeigt Nachbarn und Gemeinsamkeiten", async () => {
@@ -187,7 +188,7 @@ describe("UI smoke test (jsdom)", () => {
 		root().querySelector(".tf-graph-canvas")?.dispatchEvent(new MouseEvent("mousemove", { bubbles: true, clientX: 50, clientY: 50 }));
 		const card = root().querySelector(".tf-hovercard") as HTMLElement;
 		expect(card.classList.contains("is-visible")).toBe(true);
-		expect(card.textContent).toContain("Verbunden mit");
+		expect(card.textContent).toContain("Connected to");
 		expect(card.textContent).toMatch(/D4 PTQ/);
 		FG.last.props.onNodeHover(null, null);
 	});
@@ -196,9 +197,9 @@ describe("UI smoke test (jsdom)", () => {
 		session.store.select("ZD8V43VJ");
 		const right = root().querySelector(".tf-right") as HTMLElement;
 		expect(right.textContent).toContain("What Must Quantization Preserve");
-		expect(right.textContent).toContain("Kernaussage");
+		expect(right.textContent).toContain("Key finding");
 		expect(right.textContent).toContain("Cluster");
-		expect(right.textContent).toContain("Markierungen (2)");
+		expect(right.textContent).toContain("Annotations (2)");
 		expect(right.querySelectorAll(".tf-anno")).toHaveLength(2);
 		expect(right.textContent).toContain("Kernargument für RG1.");
 		expect(right.textContent).toContain("Volltext-Screening: include");
@@ -210,7 +211,7 @@ describe("UI smoke test (jsdom)", () => {
 	it("Bearbeiten: Formular aus dem Schema, Speichern ohne Freigabe wird abgelehnt", async () => {
 		session.store.select("ZD8V43VJ");
 		const right = root().querySelector(".tf-right") as HTMLElement;
-		click([...right.querySelectorAll("button")].find((b) => b.textContent === "Bearbeiten"));
+		click([...right.querySelectorAll("button")].find((b) => b.textContent === "Edit"));
 		expect(right.querySelector(".tf-editor")).toBeTruthy();
 		const chip = [...right.querySelectorAll(".tf-ed-chip")].find((c) => c.textContent === "QAT") as HTMLElement;
 		click(chip);
@@ -218,10 +219,10 @@ describe("UI smoke test (jsdom)", () => {
 		session.store.setFilter({ facets: {}, modes: {}, search: "x" }, null);
 		expect(right.querySelector(".tf-editor"), "form survives other updates").toBeTruthy();
 		session.store.reset();
-		click([...right.querySelectorAll("button")].find((b) => b.textContent === "In Zotero speichern"));
+		click([...right.querySelectorAll("button")].find((b) => b.textContent === "Save to Zotero"));
 		await new Promise((r) => setTimeout(r, 0));
-		expect(right.textContent).toContain("Netzwerkzugriff");
-		click([...right.querySelectorAll("button")].find((b) => b.textContent === "Abbrechen"));
+		expect(right.textContent).toContain("network access");
+		click([...right.querySelectorAll("button")].find((b) => b.textContent === "Cancel"));
 		expect(right.querySelector(".tf-editor")).toBeNull();
 		session.store.select(null);
 	});
@@ -231,16 +232,16 @@ describe("UI smoke test (jsdom)", () => {
 		const rows = [...root().querySelectorAll(".tf-nb-row")].map((r) => (r as HTMLElement).dataset.key);
 		expect(rows).toHaveLength(15);
 		for (const k of ["ZD8V43VJ", "KRDETJVJ", "TSGKNPA2", "DQ3CMD8R"]) expect(rows).toContain(k);
-		expect(text()).toContain("Was kein Nachbar abdeckt");
+		expect(text()).toContain("What no neighbour covers");
 		expect(root().querySelectorAll(".tf-uncovered li").length).toBeGreaterThan(0);
 		session.store.setReference("KRDETJVJ");
-		expect(text()).toContain("nächste Arbeiten zu WM-Quant");
+		expect(text()).toContain("nearest papers to WM-Quant");
 	});
 
 	it("Lesen: Fortschritt und Vorschläge", () => {
 		click(root().querySelector('.tf-tab[data-tab="reading"]'));
-		expect(text()).toContain("gelesen");
-		expect(text()).toContain("Als Nächstes lesen");
+		expect(text()).toContain("read (");
+		expect(text()).toContain("Read next");
 		expect(root().querySelectorAll(".tf-suggest li").length).toBe(25);
 		expect(root().querySelectorAll(".tf-read-topics tr").length).toBeGreaterThan(3);
 	});
@@ -248,13 +249,30 @@ describe("UI smoke test (jsdom)", () => {
 	it("Zeit", () => {
 		click(root().querySelector('.tf-tab[data-tab="time"]'));
 		expect(root().querySelectorAll(".tf-chart rect").length).toBeGreaterThan(10);
-		expect(text()).toContain("Dynamik");
+		expect(text()).toContain("Momentum");
 		// bars and legend are coloured by topic index
 		const bars = [...root().querySelectorAll(".tf-chart rect.tf-bar-topic")];
 		expect(bars.length).toBeGreaterThan(10);
 		expect(bars.every((r) => r.getAttribute("data-topic-idx") !== null)).toBe(true);
 		expect(new Set(bars.map((r) => r.getAttribute("data-topic-idx"))).size).toBe(11);
 		expect(root().querySelectorAll(".tf-chart-legend [data-topic-idx]").length).toBe(11);
+	});
+
+	it("Favorites: star in the detail bar, facet and stored per project", async () => {
+		session.store.select("ZD8V43VJ");
+		const right = root().querySelector(".tf-right") as HTMLElement;
+		click([...right.querySelectorAll("button")].find((b) => b.textContent === "☆ Favorite"));
+		await new Promise((r) => setTimeout(r, 0));
+		expect(plugin.settings.favorites["LWM - Mapping Review"]).toEqual(["ZD8V43VJ"]);
+		const paper = session.data().corpus.byKey.get("ZD8V43VJ");
+		expect(paper?.values.favorite).toEqual(["favorite"]);
+		const facet = [...root().querySelectorAll(".tf-facet")].find((f) => f.textContent?.startsWith("Favorites")) as HTMLElement;
+		expect(facet).toBeTruthy();
+		const btn = [...(root().querySelector(".tf-right") as HTMLElement).querySelectorAll("button")].find((b) => b.textContent === "★ Favorite");
+		expect(btn).toBeTruthy();
+		click(btn);
+		await new Promise((r) => setTimeout(r, 0));
+		expect(plugin.settings.favorites["LWM - Mapping Review"]).toEqual([]);
 	});
 
 	const lastModal = () => modals[modals.length - 1].contentEl;
@@ -264,8 +282,8 @@ describe("UI smoke test (jsdom)", () => {
 		session.store.select("ZD8V43VJ");
 		const right = root().querySelector(".tf-right") as HTMLElement;
 		const links = right.querySelector(".tf-prompt-links") as HTMLElement;
-		expect(links.textContent).toContain("Extraktion");
-		click([...links.querySelectorAll("a")].find((a) => a.textContent === "Extraktion"));
+		expect(links.textContent).toContain("Extraction");
+		click([...links.querySelectorAll("a")].find((a) => a.textContent === "Extraction"));
 		const prompt = (lastModal().querySelector("textarea") as HTMLTextAreaElement).value;
 		expect(prompt).toContain("Zotero key: ZD8V43VJ");
 		expect(prompt).toContain("### D4_efficiency_method");
@@ -278,21 +296,21 @@ describe("UI smoke test (jsdom)", () => {
 		const tick = () => new Promise((r) => setTimeout(r, 0));
 		session.store.select("ZD8V43VJ");
 		const right = root().querySelector(".tf-right") as HTMLElement;
-		click(buttonIn(right, "Bearbeiten"));
-		click(buttonIn(right, "YAML einfügen"));
+		click(buttonIn(right, "Edit"));
+		click(buttonIn(right, "Paste YAML"));
 		const modal = lastModal();
 		const ta = modal.querySelector("textarea") as HTMLTextAreaElement;
 		ta.value = "```yaml\nproject: anderes Projekt\nD15_code: announced\n```";
-		click(buttonIn(modal, "Übernehmen"));
+		click(buttonIn(modal, "Apply"));
 		await tick();
 		expect(modal.textContent).toContain("anderes Projekt");
 		ta.value = "Antwort:\n```yaml\nschema_version: 1\nD15_code: announced\n```";
-		click(buttonIn(modal, "Übernehmen"));
+		click(buttonIn(modal, "Apply"));
 		await tick();
 		modal.remove();
 		const sel = [...right.querySelectorAll(".tf-ed-field")].find((f) => f.textContent?.startsWith("D15"))?.querySelector("select") as HTMLSelectElement;
 		expect(sel.value).toBe("announced");
-		click(buttonIn(right, "Abbrechen"));
+		click(buttonIn(right, "Cancel"));
 		session.store.select(null);
 	});
 
@@ -301,15 +319,15 @@ describe("UI smoke test (jsdom)", () => {
 		const pane = root().querySelector(".tf-pane-schema") as HTMLElement;
 		const project = session.data().project!;
 		expect(pane.querySelectorAll(".tf-schema-table tbody tr")).toHaveLength(project.schema.fields.length);
-		expect(pane.textContent).toContain(`Version ${project.schema.version}`);
-		expect(pane.textContent).toContain("Prüfung der Extraktionen");
+		expect(pane.textContent).toContain(`version ${project.schema.version}`);
+		expect(pane.textContent).toContain("Extraction checks");
 		const row = [...pane.querySelectorAll(".tf-schema-table tbody tr")].find((r) => r.querySelector("strong")?.textContent === "D15") as HTMLElement;
-		click(buttonIn(row, "Bearbeiten"));
+		click(buttonIn(row, "Edit"));
 		const modal = lastModal();
 		const input = [...modal.querySelectorAll(".tf-fm-table input")].find((i) => (i as HTMLInputElement).value === "announced") as HTMLInputElement;
 		input.value = "announced only";
 		input.dispatchEvent(new Event("input"));
-		click(buttonIn(modal, "Speichern"));
+		click(buttonIn(modal, "Save"));
 		await new Promise((r) => setTimeout(r, 20));
 		modal.remove();
 		expect(writes).toContain(PROJECT_NOTE);

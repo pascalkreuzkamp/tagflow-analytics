@@ -91,11 +91,11 @@ export class NeighborsTab implements Tab {
 			...[...state.corpus.papers]
 				.filter((p) => p.included)
 				.sort((a, b) => a.shortName.localeCompare(b.shortName))
-				.map((p) => ({ value: p.key, label: `${p.shortName} · ${p.key}`, group: "Korpus" })),
+				.map((p) => ({ value: p.key, label: `${p.shortName} · ${p.key}`, group: "Corpus" })),
 		];
-		select(labelled(bar, "Bezug"), options, ctx.store.reference, (v) => ctx.store.setReference(v), "tf-select-wide");
+		select(labelled(bar, "Reference"), options, ctx.store.reference, (v) => ctx.store.setReference(v), "tf-select-wide");
 		if (ctx.store.reference === PLANNED_KEY) {
-			button(bar, "Profil bearbeiten", () => {
+			button(bar, "Edit profile", () => {
 				new ProfileModal(ctx.app, state, async (planned) => {
 					await ctx.plugin.data.saveConfig({ ...state.config, planned_paper: planned });
 				}).open();
@@ -105,7 +105,7 @@ export class NeighborsTab implements Tab {
 			this.k = v;
 			this.render();
 		});
-		checkbox(bar, "nur Paper im Filter", this.onlyFiltered, (v) => {
+		checkbox(bar, "Only papers in filter", this.onlyFiltered, (v) => {
 			this.onlyFiltered = v;
 			this.render();
 		});
@@ -116,18 +116,18 @@ export class NeighborsTab implements Tab {
 
 		const sec = this.el.createDiv({ cls: "tf-section" });
 		const h = sec.createDiv({ cls: "tf-section-head" });
-		h.createEl("h4", { text: `${nb.length} nächste Arbeiten zu ${ref.label}` });
-		button(h, "Als Markdown kopieren", () => void this.copyTable(ref.label, cols, ref.profile, nb));
-		button(h, "Als Auswahl", () => ctx.store.setScope({ label: `Nachbarn von ${ref.label}`, keys: nb.map((n) => n.paper.key) }));
+		h.createEl("h4", { text: `${nb.length} nearest papers to ${ref.label}` });
+		button(h, "Copy as Markdown", () => void this.copyTable(ref.label, cols, ref.profile, nb));
+		button(h, "As selection", () => ctx.store.setScope({ label: `Neighbors of ${ref.label}`, keys: nb.map((n) => n.paper.key) }));
 		sec.createDiv({
 			cls: "tf-muted tf-small",
-			text: `Gewichtete Jaccard-Ähnlichkeit über ${ctx.similarity().fields.map((f) => `${FIELD_BY_ID.get(f.field)?.short ?? f.field} ${f.weight}`).join(", ")} (Gewichte in der Konfiguration). ✓ deckt ab · ◐ teilweise · ✗ nicht.`,
+			text: `Weighted Jaccard similarity over ${ctx.similarity().fields.map((f) => `${FIELD_BY_ID.get(f.field)?.short ?? f.field} ${f.weight}`).join(", ")} (weights in the configuration). ✓ covers · ◐ partly · ✗ not.`,
 		});
 
 		const wrap = sec.createDiv({ cls: "tf-table-wrap" });
 		const table = wrap.createEl("table", { cls: "tf-nb-table" });
 		const hr = table.createEl("thead").createEl("tr");
-		for (const t of ["#", "Paper", "Ähnl."]) hr.createEl("th", { text: t });
+		for (const t of ["#", "Paper", "Sim."]) hr.createEl("th", { text: t });
 		for (const c of cols) hr.createEl("th", { text: FIELD_BY_ID.get(c)?.short ?? c }).setAttr("title", FIELD_BY_ID.get(c)?.label ?? c);
 		const body = table.createEl("tbody");
 		const refRow = body.createEl("tr", { cls: "tf-nb-ref" });
@@ -151,7 +151,7 @@ export class NeighborsTab implements Tab {
 			for (const c of cols) {
 				const cov = coverage(ref.profile[c] ?? [], n.paper.values[c] ?? []);
 				const td = tr.createEl("td", { cls: `tf-cov is-${cov ?? "na"}`, text: cov ? COVERAGE_SYMBOL[cov] : "" });
-				const have = (n.paper.raw[c] ?? []).join("\n") || "nicht extrahiert";
+				const have = (n.paper.raw[c] ?? []).join("\n") || "not extracted";
 				setTooltip(td, `${FIELD_BY_ID.get(c)?.label ?? c}\n${have}`, { placement: "top" });
 			}
 			tr.addEventListener("click", (ev) => {
@@ -170,14 +170,14 @@ export class NeighborsTab implements Tab {
 		const papers = ctx.data().corpus.papers.filter((p) => p.included);
 		const sec = this.el.createDiv({ cls: "tf-section" });
 		const h = sec.createDiv({ cls: "tf-section-head" });
-		h.createEl("h4", { text: "Was kein Nachbar abdeckt" });
-		checkbox(h, "Tripel", this.triples, (v) => {
+		h.createEl("h4", { text: "What no neighbour covers" });
+		checkbox(h, "Triples", this.triples, (v) => {
 			this.triples = v;
 			this.render();
 		});
 		sec.createDiv({
 			cls: "tf-muted tf-small",
-			text: `Merkmalskombinationen von ${label}, die in keiner der ${papers.length} eingeschlossenen Arbeiten gemeinsam vorkommen. Häufige Einzelwerte, die nie zusammen auftreten, stehen oben.`,
+			text: `Feature combinations of ${label} that occur together in none of the ${papers.length} included papers. Frequent single values that never co-occur come first.`,
 		});
 		const vals = profileValues(profile, papers);
 		const res = uncoveredCombinations(vals, papers, this.triples);
@@ -185,12 +185,12 @@ export class NeighborsTab implements Tab {
 			`${FIELD_BY_ID.get(v.field)?.short ?? v.field} ${ctx.label(v.field, v.value)} (${v.count})`;
 		if (res.absent.length) {
 			const p = sec.createDiv({ cls: "tf-uncovered-absent" });
-			p.createEl("strong", { text: "Kommt im Korpus gar nicht vor: " });
+			p.createEl("strong", { text: "Not in the corpus at all: " });
 			p.appendText(res.absent.map(name).join(" · "));
 		}
 		const list = (title: string, items: ZeroCombination[], max: number) => {
 			if (items.length === 0) {
-				sec.createDiv({ cls: "tf-muted", text: `${title}: keine.` });
+				sec.createDiv({ cls: "tf-muted", text: `${title}: none.` });
 				return;
 			}
 			sec.createEl("h5", { text: `${title} (${items.length})` });
@@ -203,18 +203,18 @@ export class NeighborsTab implements Tab {
 					const sorted = [...it.values].sort((a, b) => b.count - a.count);
 					const keep = sorted.slice(0, sorted.length - 1);
 					const keys = papers.filter((p) => keep.every((v) => p.match[v.field]?.has(v.value))).map((p) => p.key);
-					ctx.store.setScope({ label: `${keep.map(name).join(" × ")} (ohne ${name(sorted[sorted.length - 1])})`, keys });
+					ctx.store.setScope({ label: `${keep.map(name).join(" × ")} (without ${name(sorted[sorted.length - 1])})`, keys });
 				});
 			}
-			if (items.length > max) sec.createDiv({ cls: "tf-muted tf-small", text: `… ${items.length - max} weitere` });
+			if (items.length > max) sec.createDiv({ cls: "tf-muted tf-small", text: `… ${items.length - max} more` });
 		};
-		list("Paare ohne gemeinsames Paper", res.pairs, 40);
-		if (this.triples) list("Tripel (alle Paare besetzt, das Tripel leer)", res.triples, 20);
-		sec.createDiv({ cls: "tf-muted tf-small", text: "Klick auf eine Zeile: Paper mit den häufigeren Werten als Auswahl." });
+		list("Pairs without a shared paper", res.pairs, 40);
+		if (this.triples) list("Triples (all pairs covered, the triple empty)", res.triples, 20);
+		sec.createDiv({ cls: "tf-muted tf-small", text: "Select a row to use papers with the more frequent values as selection." });
 	}
 
 	private async copyTable(label: string, cols: string[], profile: Record<string, string[]>, nb: Neighbor[]) {
-		const header = ["Key", "Paper", "Ähnl.", ...cols.map((c) => FIELD_BY_ID.get(c)?.short ?? c)];
+		const header = ["Key", "Paper", "Sim.", ...cols.map((c) => FIELD_BY_ID.get(c)?.short ?? c)];
 		const rows = nb.map((n) => [
 			`\`${n.paper.key}\``,
 			n.paper.shortName,
@@ -224,9 +224,9 @@ export class NeighborsTab implements Tab {
 				return cov ? COVERAGE_SYMBOL[cov] : "";
 			}),
 		]);
-		rows.unshift(["**Bezug**", `**${label}**`, "", ...cols.map((c) => (profile[c] ?? []).join(", "))]);
+		rows.unshift(["**Reference**", `**${label}**`, "", ...cols.map((c) => (profile[c] ?? []).join(", "))]);
 		await copyToClipboard(tableToMarkdown(header, rows));
-		new Notice("Vergleichstabelle kopiert");
+		new Notice("Comparison table copied");
 	}
 }
 

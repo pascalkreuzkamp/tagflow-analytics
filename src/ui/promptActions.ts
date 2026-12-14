@@ -25,9 +25,9 @@ export function checkRecord(project: Project, r: ExtractionRecord): Issue[] {
 	return validateRecord(r, project, { criteria: criteriaCodes(project) });
 }
 
-const HINT = "In deinen LLM-Chat kopieren und das PDF des Papers anhängen. Die Antwort (der YAML-Block) kommt über „Bearbeiten → YAML einfügen“ zurück.";
+const HINT = "Copy into your LLM chat and attach the PDF of the paper. Bring the answer (the YAML block) back with Edit → Paste YAML.";
 
-/** Links "Prompt: Extraktion · Nachtrag (n) · Screening" for one paper. */
+/** Links "Prompt: Extraction · Supplement (n) · Screening" for one paper. */
 export function renderPromptLinks(parent: HTMLElement, ctx: ViewContext, project: Project, p: Paper, record: ExtractionRecord | null) {
 	const row = parent.createDiv({ cls: "tf-prompt-links tf-small" });
 	row.createSpan({ cls: "tf-muted", text: "Prompt: " });
@@ -39,15 +39,15 @@ export function renderPromptLinks(parent: HTMLElement, ctx: ViewContext, project
 		});
 	};
 	const info = paperInfo(p);
-	link("Extraktion", `Extraktions-Prompt · ${p.shortName}`, () => extractionPrompt(project, info, today()));
+	link("Extraction", `Extraction prompt · ${p.shortName}`, () => extractionPrompt(project, info, today()));
 	const missing = record ? supplementFields(record, project.schema) : [];
 	if (record && missing.length) {
 		row.createSpan({ text: " · " });
-		link(`Nachtrag (${missing.length})`, `Nachtrag-Prompt · ${p.shortName}`, () => supplementPrompt(project, info, missing, today(), record.values));
+		link(`Supplement (${missing.length})`, `Supplement prompt · ${p.shortName}`, () => supplementPrompt(project, info, missing, today(), record.values));
 	}
 	if (project.criteria.include.length || project.criteria.exclude.length) {
 		row.createSpan({ text: " · " });
-		link("Screening", `Screening-Prompt · ${p.shortName}`, () => screeningPrompt(project, info));
+		link("Screening", `Screening prompt · ${p.shortName}`, () => screeningPrompt(project, info));
 	}
 }
 
@@ -57,7 +57,7 @@ export function renderIssues(parent: HTMLElement, issues: Issue[], open = false)
 	const errors = issues.filter((i) => i.level === "error").length;
 	const d = parent.createEl("details", { cls: "tf-issues-box" });
 	d.open = open;
-	d.createEl("summary", { text: `Prüfung: ${issues.length} Hinweis${issues.length === 1 ? "" : "e"}${errors ? `, ${errors} Fehler` : ""}` });
+	d.createEl("summary", { text: `Check: ${issues.length} issue${issues.length === 1 ? "" : "s"}${errors ? `, ${errors} error${errors === 1 ? "" : "s"}` : ""}` });
 	const ul = d.createEl("ul", { cls: "tf-issues" });
 	for (const i of issues) ul.createEl("li", { cls: i.level === "error" ? "is-error" : "", text: i.message });
 }

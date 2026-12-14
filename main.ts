@@ -23,21 +23,21 @@ export default class TagFlowPlugin extends Plugin {
 		this.registerView(VIEW_TYPE_PAPER, (leaf) => new PaperView(leaf, this));
 		// Page preview of paper notes when hovering papers (with the modifier key).
 		this.registerHoverLinkSource(VIEW_TYPE_RESEARCH, { display: "TagFlow Research", defaultMod: true });
-		this.addRibbonIcon("git-merge", "TagFlow Research öffnen", () => this.activateView());
+		this.addRibbonIcon("git-merge", "Open TagFlow Research", () => this.activateView());
 		// Stable command id from 1.x, kept on purpose.
 		this.addCommand({
 			id: "open-tagflow-graph",
-			name: "TagFlow Research öffnen",
+			name: "Open TagFlow Research",
 			callback: () => this.activateView(),
 		});
 		this.addCommand({
 			id: "reload-research-data",
-			name: "Daten neu laden",
+			name: "Reload data",
 			callback: () => void this.data.reload(),
 		});
 		this.addCommand({
 			id: "push-extractions-to-zotero",
-			name: "Extraktionen nach Zotero übertragen",
+			name: "Push extractions to Zotero",
 			callback: async () => {
 				await this.data.ensureLoaded();
 				new ImportModal(this.app, this).open();

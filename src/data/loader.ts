@@ -197,6 +197,7 @@ export function buildProjectCorpus(entries: SourceEntry[], schema: ProjectSchema
 		raw.inclusion = values.inclusion = [included ? "included" : "excluded"];
 		raw.tags = values.tags = tagValues(note, opts.tagNamespaces ?? []);
 		raw.reading = values.reading = [note?.readStatus ?? NO_STATUS];
+		raw.favorite = values.favorite = [];
 
 		const date = note ? parseNoteDate(note.date, note.year) : { year: null, month: null };
 		raw.year = values.year = date.year ? [String(date.year)] : [];

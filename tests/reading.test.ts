@@ -33,7 +33,7 @@ describe("Lesestatus (Reading List+)", () => {
 		expect(readingState(p("New"), cfg)).toBe("open");
 		expect(readingState(p(), cfg)).toBe("open");
 		expect(statusLabel("Read")).toBe("📗 Read");
-		expect(statusLabel(NO_STATUS)).toContain("ohne Status");
+		expect(statusLabel(NO_STATUS)).toContain("no status");
 	});
 
 	it("Facette und Vorschläge auf dem Korpus", () => {

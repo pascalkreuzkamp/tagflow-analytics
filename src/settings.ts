@@ -36,6 +36,8 @@ export interface TagFlowSettings {
 	allowNetwork: boolean;
 	/** Zotero API key with write access, entered by the user. */
 	zoteroApiKey: string;
+	/** Favourite papers (Zotero keys) per project name. */
+	favorites: Record<string, string[]>;
 }
 
 const REVIEW_DIR =
@@ -62,6 +64,7 @@ export const DEFAULT_SETTINGS: TagFlowSettings = {
 	readSkip: ["Not Reading"],
 	allowNetwork: false,
 	zoteroApiKey: "",
+	favorites: {},
 };
 
 /** Keep only known keys (old 1.x data.json contains obsolete fields) and validate ranges. */
@@ -92,6 +95,12 @@ export function sanitizeSettings(raw: unknown): TagFlowSettings {
 	if (typeof src.tagFacet === "boolean") out.tagFacet = src.tagFacet;
 	if (typeof src.allowNetwork === "boolean") out.allowNetwork = src.allowNetwork;
 	str("zoteroApiKey");
+	if (src.favorites && typeof src.favorites === "object" && !Array.isArray(src.favorites)) {
+		out.favorites = {};
+		for (const [k, v] of Object.entries(src.favorites as Record<string, unknown>)) {
+			if (Array.isArray(v)) out.favorites[k] = v.filter((x): x is string => typeof x === "string");
+		}
+	}
 	num("thinThreshold", 0, 50);
 	num("graphK", 1, 30);
 	num("graphMinSimilarity", 0, 1);

@@ -167,10 +167,10 @@ export function yamlBlockOf(text: string): string | null {
 export function findExtraction(body: SourceNoteBody, project: string, yaml: Yaml): ExtractionNote | null {
 	const wanted = (NOTE_TITLE_PREFIX + project).toLowerCase();
 	const all = body.regions.filter((r) => r.title.toLowerCase() === wanted);
-	const dupNote = all.length > 1 ? [`${all.length} Extraktionsnotizen (${all.map((r) => r.key).join(", ")}), verwendet wird ${all[0].key}`] : [];
+	const dupNote = all.length > 1 ? [`${all.length} extraction notes (${all.map((r) => r.key).join(", ")}), using ${all[0].key}`] : [];
 	for (const r of all) {
 		const block = yamlBlockOf(r.text);
-		if (block === null) return { record: null, noteKey: r.key, line: r.line, errors: ["Extraktionsnotiz ohne YAML-Block"] };
+		if (block === null) return { record: null, noteKey: r.key, line: r.line, errors: ["extraction note without YAML block"] };
 		let raw: unknown;
 		try {
 			raw = yaml.parse(block);

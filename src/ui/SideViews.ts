@@ -12,9 +12,9 @@ function placeholder(root: HTMLElement, session: Session) {
 	root.empty();
 	const box = root.createDiv({ cls: "tf-empty" });
 	if (session.problems.length && !session.state) {
-		box.createEl("h4", { text: "TagFlow: Daten nicht verfügbar" });
+		box.createEl("h4", { text: "TagFlow: data not available" });
 		for (const p of session.problems) box.createDiv({ text: p });
-	} else box.setText("Daten werden geladen …");
+	} else box.setText("Loading data …");
 }
 
 /** Left sidebar: facet filter of the active project. */

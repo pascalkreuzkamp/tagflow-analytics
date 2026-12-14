@@ -36,15 +36,15 @@ export class TimelineTab implements Tab {
 		this.el.empty();
 		const bar = this.el.createDiv({ cls: "tf-toolbar" });
 		const dims = FIELDS.filter((f) => f.matrix && f.id !== "year").map((f) => ({ value: f.id, label: fieldLabel(f.id) }));
-		select(labelled(bar, "Aufteilen nach"), dims, this.field, (v) => {
+		select(labelled(bar, "Split by"), dims, this.field, (v) => {
 			this.field = v;
 			this.render();
 		});
 		select(
-			labelled(bar, "Raster"),
+			labelled(bar, "Grain"),
 			[
-				{ value: "month", label: "Monat" },
-				{ value: "year", label: "Jahr" },
+				{ value: "month", label: "Month" },
+				{ value: "year", label: "Year" },
 			],
 			this.granularity,
 			(v) => {
@@ -62,14 +62,14 @@ export class TimelineTab implements Tab {
 				this.render();
 			}
 		);
-		checkbox(bar, `nur ${MAX_SERIES} häufigste Werte`, this.hideSmall, (v) => {
+		checkbox(bar, `only the ${MAX_SERIES} most frequent values`, this.hideSmall, (v) => {
 			this.hideSmall = v;
 			this.render();
 		});
 		this.el.createDiv({
 			cls: "tf-note",
 			text:
-				"Datum aus der Papernotiz (sonst Jahr, Balken „o. M.“). Fast alle Arbeiten sind von 2025 und 2026; Preprint-Daten geben oft die erste arXiv-Version an und können ungenau sein.",
+				"Date from the paper note (otherwise the year, bar \"n.m.\" for no month). Preprint dates often give the first arXiv version and can be imprecise.",
 		});
 
 		const papers = ctx.filtered();
@@ -84,10 +84,10 @@ export class TimelineTab implements Tab {
 		const older = papers.filter((p) => p.year !== null && p.year < this.fromYear).length;
 		this.el.createDiv({
 			cls: "tf-muted tf-small",
-			text: `${papers.length} Paper im Filter · ${older} vor ${this.fromYear} ausgeblendet · ${t.undated} ohne Datum · ${t.yearOnly} nur mit Jahr`,
+			text: `${papers.length} papers in filter · ${older} before ${this.fromYear} hidden · ${t.undated} undated · ${t.yearOnly} year only`,
 		});
 		if (t.buckets.length === 0) {
-			this.el.createDiv({ cls: "tf-empty", text: "Keine datierten Paper im Filter." });
+			this.el.createDiv({ cls: "tf-empty", text: "No dated papers in the filter." });
 			return;
 		}
 		this.renderChart(t);
@@ -168,10 +168,10 @@ export class TimelineTab implements Tab {
 		const recent = new Set(months.slice(-this.recentMonths));
 		const since = bucketLabel(months[Math.max(0, months.length - this.recentMonths)]);
 		const sec = this.el.createDiv({ cls: "tf-section" });
-		sec.createEl("h5", { text: `Dynamik: Arbeiten seit ${since} (letzte ${this.recentMonths} Monate mit Datum)` });
+		sec.createEl("h5", { text: `Momentum: papers since ${since} (last ${this.recentMonths} dated months)` });
 		const table = sec.createEl("table", { cls: "tf-kv tf-recent" });
 		const hr = table.createEl("tr");
-		for (const h of ["Wert", `seit ${since}`, "gesamt", "Anteil neu"]) hr.createEl("th", { text: h });
+		for (const h of ["Value", `since ${since}`, "total", "share new"]) hr.createEl("th", { text: h });
 		const rows = t.series.map((s, si) => {
 			const total = t.counts[si].reduce((a, b) => a + b, 0);
 			const fresh = t.buckets.reduce((a, b, bi) => a + (recent.has(b) ? t.counts[si][bi] : 0), 0);

@@ -56,7 +56,7 @@ describe("Speichern in Zotero", () => {
 		const other = { ...current, values: { ...current.values, D4_efficiency_method: ["pruning"] } };
 		requests.length = 0;
 		setResponder(() => ({ status: 200, json: { version: 9, data: { note: extractionNoteHtml(PROJECT, other, LWM_SCHEMA, testYaml) } } }));
-		await expect(ds.saveExtraction("ZD8V43VJ", current)).rejects.toThrow(/geändert/);
+		await expect(ds.saveExtraction("ZD8V43VJ", current)).rejects.toThrow(/was changed/);
 		expect(requests.some((r) => r.method === "PATCH")).toBe(false);
 	});
 
@@ -69,6 +69,6 @@ describe("Speichern in Zotero", () => {
 		const rec = lwmEntries().find((e) => e.key === "ZD8V43VJ")!.record!;
 		await ds.saveExtraction("ZD8V43VJ", rec);
 		expect(requests.filter((r) => r.method === "POST")).toHaveLength(1);
-		await expect(ds.saveExtraction("ZD8V43VJ", rec)).rejects.toThrow(/noch nicht synchronisiert/);
+		await expect(ds.saveExtraction("ZD8V43VJ", rec)).rejects.toThrow(/not synced yet/);
 	});
 });

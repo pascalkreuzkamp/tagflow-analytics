@@ -80,7 +80,7 @@ export function topicChip(parent: HTMLElement, p: Paper): HTMLElement {
 	if (p.topicIndex >= 0) el.dataset.topicIdx = String(p.topicIndex % 12);
 	el.dataset.axis = p.axisFamily;
 	if (!p.included) el.addClass("is-excluded");
-	el.setAttr("title", p.topic || "kein Thema");
+	el.setAttr("title", p.topic || "no topic");
 	return el;
 }
 
@@ -154,6 +154,14 @@ export function paperLine(ctx: ViewContext, parent: HTMLElement, p: Paper, extra
 	const row = parent.createDiv({ cls: "tf-paper-line" });
 	if (!p.included) row.addClass("is-excluded");
 	if (ctx.store.selected === p.key) row.addClass("is-selected");
+	const fav = p.values.favorite?.length > 0;
+	const star = row.createSpan({ cls: "tf-fav-star", text: fav ? "★" : "☆" });
+	star.toggleClass("is-fav", fav);
+	star.setAttr("title", fav ? "Remove from favorites" : "Mark as favorite");
+	star.addEventListener("click", (ev) => {
+		ev.stopPropagation();
+		void ctx.plugin.data.toggleFavorite(p.key);
+	});
 	topicChip(row, p);
 	const st = row.createSpan({ cls: "tf-read-icon", text: p.readStatus ? READING_ICONS[p.readStatus] ?? "•" : "" });
 	if (p.readStatus) st.setAttr("title", `${p.readStatus}${p.readStatusDate ? " · " + p.readStatusDate.slice(0, 10) : ""}`);
@@ -162,7 +170,7 @@ export function paperLine(ctx: ViewContext, parent: HTMLElement, p: Paper, extra
 	row.createSpan({ cls: "tf-paper-key", text: p.key });
 	row.createSpan({ cls: "tf-paper-year", text: p.year ? String(p.year) : "" });
 	if (extra) row.createSpan({ cls: "tf-paper-extra", text: extra });
-	if (!p.note) row.createSpan({ cls: "tf-chip tf-chip-warn", text: "ohne Notiz" });
+	if (!p.note) row.createSpan({ cls: "tf-chip tf-chip-warn", text: "no note" });
 	row.addEventListener("click", (ev) => {
 		if ((ev.ctrlKey || ev.metaKey) && p.note) ctx.openNote(p, true);
 		else ctx.store.select(p.key);

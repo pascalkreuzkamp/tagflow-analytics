@@ -70,7 +70,7 @@ describe("Lücken-Cockpit", () => {
 	const res = new Map(evaluateGaps(config.gaps, corpus.papers, config.groups, corpus.byKey).map((r) => [r.gap.id, r]));
 	const ks = (id: string, which: "hits" | "context") => (res.get(id)?.[which] ?? []).map((p) => p.key).sort();
 	it("RG2 = 0, Kontext 6", () => {
-		expect(res.get("RG2")?.status).toBe("offen");
+		expect(res.get("RG2")?.status).toBe("open");
 		expect(ks("RG2", "hits")).toEqual([]);
 		expect(ks("RG2", "context")).toEqual(["5NA3HNRL", "6CYZ2NEQ", "EVNDEFFN", "KMTJPMLD", "PQSULQRJ", "RNC6ALPI"]);
 	});
@@ -80,13 +80,13 @@ describe("Lücken-Cockpit", () => {
 	});
 	it("RG1 je Methode", () => {
 		expect(res.get("RG1-PTQ")?.hits).toHaveLength(12);
-		expect(res.get("RG1-PTQ")?.status).toBe("besetzt");
-		expect(res.get("RG1-pruning")?.status).toBe("dünn");
-		expect(res.get("RG1-QAT")?.status).toBe("offen");
+		expect(res.get("RG1-PTQ")?.status).toBe("covered");
+		expect(res.get("RG1-pruning")?.status).toBe("thin");
+		expect(res.get("RG1-QAT")?.status).toBe("open");
 	});
 	it("RG5 = Ebene A ∧ Kompression, manuelle Karten", () => {
 		expect(res.get("RG5")?.context).toHaveLength(7);
-		expect(res.get("Z2")?.status).toBe("manuell");
+		expect(res.get("Z2")?.status).toBe("manual");
 		expect(ks("Z2", "hits")).toEqual(["FLSVPBBN"]);
 		expect(res.get("RG3")?.missing).toEqual([]);
 	});

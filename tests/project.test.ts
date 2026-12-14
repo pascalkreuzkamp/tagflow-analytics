@@ -41,7 +41,7 @@ describe("Projektnotiz", () => {
 		expect(back.project.config.gaps.map((g) => g.id)).toEqual(p.config.gaps.map((g) => g.id));
 		expect(back.project.config.matrix_presets).toHaveLength(p.config.matrix_presets.length);
 		expect(back.project.collection).toBe(p.collection);
-		const edited = md.replace("## Lücken", "Eigene Notiz zwischen den Blöcken.\n\n## Lücken");
+		const edited = md.replace("## Gaps", "Eigene Notiz zwischen den Blöcken.\n\n## Gaps");
 		const again = renderProjectNote({ ...p, config: { ...p.config, gaps: p.config.gaps.slice(0, 2) } }, testYaml, edited, ["gaps"]);
 		expect(again).toContain("Eigene Notiz zwischen den Blöcken.");
 		expect(parseProjectNote(again, testYaml).project.config.gaps).toHaveLength(2);

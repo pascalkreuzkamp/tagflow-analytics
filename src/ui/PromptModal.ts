@@ -20,7 +20,7 @@ export class PromptModal extends Modal {
 			});
 			window.setTimeout(() => t.inputEl.focus(), 0);
 		});
-		new Setting(this.contentEl).addButton((b) => b.setButtonText("Speichern").setCta().onClick(() => void submit()));
+		new Setting(this.contentEl).addButton((b) => b.setButtonText("Save").setCta().onClick(() => void submit()));
 	}
 
 	onClose() {
@@ -36,10 +36,10 @@ export class ConfirmModal extends Modal {
 	onOpen() {
 		this.titleEl.setText(this.question);
 		new Setting(this.contentEl)
-			.addButton((b) => b.setButtonText("Abbrechen").onClick(() => this.close()))
+			.addButton((b) => b.setButtonText("Cancel").onClick(() => this.close()))
 			.addButton((b) =>
 				b
-					.setButtonText("Löschen")
+					.setButtonText("Delete")
 					.setWarning()
 					.onClick(async () => {
 						this.close();

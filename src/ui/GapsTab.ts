@@ -4,11 +4,11 @@ import { ViewContext, button, checkbox, paperLine } from "./common";
 import type { Tab, UpdateReason } from "./ResearchView";
 
 const STATUS_LABEL: Record<string, string> = {
-	offen: "offen",
-	"dünn": "dünn",
-	besetzt: "besetzt",
-	manuell: "manuell",
-	fehler: "Fehler",
+	open: "open",
+	thin: "thin",
+	covered: "covered",
+	manual: "manual",
+	error: "error",
 };
 
 /** One card per research gap; status computed live from the config queries. */
@@ -38,26 +38,26 @@ export class GapsTab implements Tab {
 		this.el.empty();
 		const bar = this.el.createDiv({ cls: "tf-toolbar" });
 		const base = this.useFilter ? ctx.filteredNoScope() : state.corpus.papers.filter((p) => p.included);
-		checkbox(bar, "Globalen Filter anwenden", this.useFilter, (v) => {
+		checkbox(bar, "Apply global filter", this.useFilter, (v) => {
 			this.useFilter = v;
 			this.render();
 		});
 		bar.createSpan({
 			cls: "tf-muted",
-			text: `Grundmenge: ${base.length} Paper · Definitionen in ${state.configPath.split("/").pop()} (gaps)`,
+			text: `Base set: ${base.length} papers · definitions in ${state.configPath.split("/").pop()} (gaps)`,
 		});
 
 		const results = evaluateGaps(state.config.gaps, base, state.config.groups, state.corpus.byKey);
 		const grid = this.el.createDiv({ cls: "tf-gap-grid" });
 		for (const r of results) this.renderCard(grid, r, base.length);
-		if (results.length === 0) this.el.createDiv({ cls: "tf-empty", text: "Keine Lücken in der Konfiguration definiert." });
+		if (results.length === 0) this.el.createDiv({ cls: "tf-empty", text: "No gaps defined in the configuration." });
 		this.el.scrollTop = scroll;
 	}
 
 	private renderCard(parent: HTMLElement, r: GapResult, baseN: number) {
 		const { ctx } = this;
 		const g = r.gap;
-		const card = parent.createDiv({ cls: `tf-gap-card is-${r.status === "dünn" ? "thin" : r.status}` });
+		const card = parent.createDiv({ cls: `tf-gap-card is-${r.status}` });
 		const head = card.createDiv({ cls: "tf-gap-head" });
 		head.createSpan({ cls: "tf-gap-status", text: STATUS_LABEL[r.status] });
 		head.createEl("h4", { text: g.title });
@@ -68,18 +68,18 @@ export class GapsTab implements Tab {
 		if (g.query) {
 			const a = nums.createDiv({ cls: "tf-gap-num" });
 			a.createDiv({ cls: "tf-gap-big", text: `${r.hits.length}` });
-			a.createDiv({ cls: "tf-muted", text: `Treffer / ${baseN}` });
+			a.createDiv({ cls: "tf-muted", text: `hits / ${baseN}` });
 		}
 		if (r.context) {
 			const b = nums.createDiv({ cls: "tf-gap-num is-context" });
 			b.createDiv({ cls: "tf-gap-big", text: `${r.context.length}` });
-			b.createDiv({ cls: "tf-muted", text: `angrenzend besetzt${g.context_label ? ": " + g.context_label : ""}` });
+			b.createDiv({ cls: "tf-muted", text: `adjacent covered${g.context_label ? ": " + g.context_label : ""}` });
 		}
 		if (g.thresholds && g.query) {
-			nums.createDiv({ cls: "tf-muted tf-small", text: `offen ≤ ${g.thresholds.open}, dünn ≤ ${g.thresholds.thin}` });
+			nums.createDiv({ cls: "tf-muted tf-small", text: `open ≤ ${g.thresholds.open}, thin ≤ ${g.thresholds.thin}` });
 		}
 		if (g.note) card.createDiv({ cls: "tf-gap-note", text: g.note });
-		if (r.missing.length) card.createDiv({ cls: "tf-chip tf-chip-warn", text: `nicht im Korpus: ${r.missing.join(", ")}` });
+		if (r.missing.length) card.createDiv({ cls: "tf-chip tf-chip-warn", text: `not in corpus: ${r.missing.join(", ")}` });
 
 		const list = (title: string, papers: Paper[], id: string) => {
 			if (papers.length === 0) return;
@@ -96,20 +96,20 @@ export class GapsTab implements Tab {
 			}
 			const sorted = [...papers].sort((a, b) => (b.year ?? 0) - (a.year ?? 0) || a.shortName.localeCompare(b.shortName));
 			for (const p of open ? sorted : sorted.slice(0, 6)) paperLine(ctx, box, p);
-			if (!open) box.createDiv({ cls: "tf-muted tf-small", text: `… ${papers.length - 6} weitere (Klick auf Überschrift)` });
+			if (!open) box.createDiv({ cls: "tf-muted tf-small", text: `… ${papers.length - 6} more (select the heading)` });
 		};
-		if (g.query) list("Treffer", r.hits, `${g.id}:hits`);
+		if (g.query) list("Hits", r.hits, `${g.id}:hits`);
 		const hitKeys = new Set(r.hits.map((p) => p.key));
-		if (r.context) list("Angrenzend", r.context.filter((p) => !hitKeys.has(p.key)), `${g.id}:ctx`);
-		if (r.listed.length) list(g.query ? "Genannt im Mapping Review" : "Paper", r.listed, `${g.id}:listed`);
+		if (r.context) list("Adjacent", r.context.filter((p) => !hitKeys.has(p.key)), `${g.id}:ctx`);
+		if (r.listed.length) list(g.query ? "Listed in the project note" : "Papers", r.listed, `${g.id}:listed`);
 
 		const actions = card.createDiv({ cls: "tf-gap-actions" });
-		if (g.matrix?.preset) button(actions, "In Matrix zeigen", () => ctx.openMatrixPreset(g.matrix?.preset ?? "", g.matrix?.filter));
+		if (g.matrix?.preset) button(actions, "Show in matrix", () => ctx.openMatrixPreset(g.matrix?.preset ?? "", g.matrix?.filter));
 		const hits = g.query ? r.hits : r.listed;
-		if (hits.length) button(actions, "Treffer als Auswahl", () => ctx.store.setScope({ label: `${g.id} Treffer`, keys: hits.map((p) => p.key) }));
+		if (hits.length) button(actions, "Hits as selection", () => ctx.store.setScope({ label: `${g.id} hits`, keys: hits.map((p) => p.key) }));
 		if (r.context?.length) {
-			button(actions, "Angrenzende als Auswahl", () =>
-				ctx.store.setScope({ label: `${g.id} angrenzend`, keys: (r.context ?? []).map((p) => p.key) })
+			button(actions, "Adjacent as selection", () =>
+				ctx.store.setScope({ label: `${g.id} adjacent`, keys: (r.context ?? []).map((p) => p.key) })
 			);
 		}
 	}

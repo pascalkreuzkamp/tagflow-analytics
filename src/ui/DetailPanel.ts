@@ -36,16 +36,16 @@ export class DetailPanel {
 		const { store } = this.ctx;
 		const papers = [...this.ctx.filtered()];
 		const head = this.root.createDiv({ cls: "tf-detail-head" });
-		head.createEl("h4", { text: store.scope ? store.scope.label : "Paper im Filter" });
+		head.createEl("h4", { text: store.scope ? store.scope.label : "Papers in filter" });
 		head.createSpan({ cls: "tf-muted", text: `${papers.length}` });
 		const ref = store.reference;
 		const sim = this.ctx.similarity();
 		const refIdx = ref === PLANNED_KEY ? 0 : sim.matrix.index.get(ref);
 		const opts: { value: string; label: string }[] = [
-			{ value: "year", label: "Jahr (neu zuerst)" },
-			{ value: "topic", label: "Thema" },
-			{ value: "title", label: "Titel" },
-			{ value: "similarity", label: "Ähnlichkeit zum Bezug" },
+			{ value: "year", label: "Year (newest first)" },
+			{ value: "topic", label: "Topic" },
+			{ value: "title", label: "Title" },
+			{ value: "similarity", label: "Similarity to reference" },
 		];
 		select(head, opts, this.sort, (v) => {
 			this.sort = v as SortKey;
@@ -64,19 +64,19 @@ export class DetailPanel {
 		papers.sort(by[this.sort]);
 		if (this.sort === "similarity") {
 			const refName = ref === PLANNED_KEY ? this.ctx.data().config.planned_paper.label : ref;
-			this.root.createDiv({ cls: "tf-muted tf-small", text: `Bezug: ${refName} (Reiter Nachbarn)` });
+			this.root.createDiv({ cls: "tf-muted tf-small", text: `Reference: ${refName} (Neighbors tab)` });
 		}
 		const list = this.root.createDiv({ cls: "tf-paper-list" });
 		for (const p of papers.slice(0, this.limit)) {
 			paperLine(this.ctx, list, p, this.sort === "similarity" ? simOf(p.key).toFixed(2) : undefined);
 		}
 		if (papers.length > this.limit) {
-			button(this.root, `${papers.length - this.limit} weitere zeigen`, () => {
+			button(this.root, `${papers.length - this.limit} more`, () => {
 				this.limit += 200;
 				this.update();
 			});
 		}
-		if (papers.length === 0) this.root.createDiv({ cls: "tf-empty", text: "Kein Paper im Filter." });
+		if (papers.length === 0) this.root.createDiv({ cls: "tf-empty", text: "No papers in the filter." });
 	}
 
 	private renderDetail(p: Paper) {
@@ -84,11 +84,11 @@ export class DetailPanel {
 		const state = ctx.data();
 		const parsed = state.notes.get(p.key);
 		const bar = this.root.createDiv({ cls: "tf-detail-bar" });
-		button(bar, "← Liste", () => {
+		button(bar, "← List", () => {
 			this.editing = null;
 			ctx.store.select(null);
 		});
-		if (p.note) button(bar, "Notiz", (ev) => ctx.openNote(p, ev.ctrlKey || ev.metaKey));
+		if (p.note) button(bar, "Note", (ev) => ctx.openNote(p, ev.ctrlKey || ev.metaKey));
 		const pdf = parsed?.body.attachments.find((a) => /\.pdf$/i.test(a.name)) ?? parsed?.body.attachments[0];
 		if (pdf) button(bar, "PDF", () => window.open(pdf.link));
 		const doi = p.note?.doi ? `https://doi.org/${p.note.doi.replace(/^https?:\/\/(dx\.)?doi\.org\//, "")}` : "";
@@ -96,7 +96,10 @@ export class DetailPanel {
 		if (link) button(bar, doi ? "DOI" : "URL", () => window.open(link, "_blank"));
 		const zlink = zoteroLink(state.project?.library ?? "", p.key);
 		if (zlink) button(bar, "Zotero", () => window.open(zlink));
-		button(bar, "Ähnliche", () => {
+		const fav = p.values.favorite?.length > 0;
+		const favBtn = button(bar, fav ? "★ Favorite" : "☆ Favorite", () => void ctx.plugin.data.toggleFavorite(p.key));
+		favBtn.toggleClass("is-fav", fav);
+		button(bar, "Similar", () => {
 			ctx.store.setReference(p.key);
 			ctx.switchTab("neighbors");
 		});
@@ -109,23 +112,23 @@ export class DetailPanel {
 		const meta = card.createDiv({ cls: "tf-detail-meta" });
 		if (p.note?.creators.length) meta.createDiv({ text: p.note.creators.join("; ") });
 		meta.createDiv({ text: [yearLabel(p), p.venue, p.reviewStatus].filter(Boolean).join(" · ") });
-		meta.createDiv({ cls: "tf-muted", text: `${p.key}${p.note?.citationKey ? " · @" + p.note.citationKey : ""} · ${p.topic || "kein Thema"}` });
+		meta.createDiv({ cls: "tf-muted", text: `${p.key}${p.note?.citationKey ? " · @" + p.note.citationKey : ""} · ${p.topic || "no topic"}` });
 		meta.createDiv({
 			cls: "tf-read-status",
-			text: `Lesestatus: ${p.readStatus ? valueLabel(state, "reading", p.readStatus) : "kein Status"}${p.readStatusDate ? " (seit " + p.readStatusDate.slice(0, 10) + ")" : ""}`,
+			text: `Reading status: ${p.readStatus ? valueLabel(state, "reading", p.readStatus) : "no status"}${p.readStatusDate ? " (since " + p.readStatusDate.slice(0, 10) + ")" : ""}`,
 		});
 		const flags = card.createDiv({ cls: "tf-chips" });
-		if (!p.included) flags.createSpan({ cls: "tf-chip tf-chip-warn", text: `ausgeschlossen${p.exclusionCriterion ? ": " + p.exclusionCriterion : ""}` });
-		if (!p.note) flags.createSpan({ cls: "tf-chip tf-chip-warn", text: "ohne ZotFlow-Notiz" });
-		if (!p.extracted) flags.createSpan({ cls: "tf-chip tf-chip-warn", text: "nicht extrahiert" });
-		if (state.pending.has(p.key)) flags.createSpan({ cls: "tf-chip tf-chip-warn", text: "in Zotero gespeichert, noch nicht synchronisiert" });
+		if (!p.included) flags.createSpan({ cls: "tf-chip tf-chip-warn", text: `excluded${p.exclusionCriterion ? ": " + p.exclusionCriterion : ""}` });
+		if (!p.note) flags.createSpan({ cls: "tf-chip tf-chip-warn", text: "no ZotFlow note" });
+		if (!p.extracted) flags.createSpan({ cls: "tf-chip tf-chip-warn", text: "not extracted" });
+		if (state.pending.has(p.key)) flags.createSpan({ cls: "tf-chip tf-chip-warn", text: "saved to Zotero, not yet synced" });
 		for (const g of p.values.group) flags.createSpan({ cls: "tf-chip", text: valueLabel(state, "group", g) });
 
 		const clusters = ctx.clusters;
 		const c = clusters?.byKey.get(p.key);
 		if (clusters && c !== undefined) {
 			const box = this.root.createEl("details", { cls: "tf-cluster-box" });
-			box.createEl("summary", { text: `Cluster ${c + 1} (${clusters.size(c)} Paper): typische Merkmale` });
+			box.createEl("summary", { text: `Cluster ${c + 1} (${clusters.size(c)} papers): typical features` });
 			const ul = box.createEl("ul");
 			for (const f of clusters.profile(c)) {
 				ul.createEl("li", {
@@ -135,7 +138,7 @@ export class DetailPanel {
 		}
 
 		if (p.keyFinding && this.editing !== p.key) {
-			this.root.createEl("h5", { text: "Kernaussage" });
+			this.root.createEl("h5", { text: "Key finding" });
 			this.root.createDiv({ cls: "tf-key-finding", text: p.keyFinding });
 		}
 
@@ -150,16 +153,16 @@ export class DetailPanel {
 		const state = ctx.data();
 		const sec = this.root.createDiv({ cls: "tf-section" });
 		const head = sec.createDiv({ cls: "tf-section-head" });
-		head.createEl("h5", { text: "Extrahierte Daten" });
+		head.createEl("h5", { text: "Extracted data" });
 		const project = state.project;
 		const base = state.notes.get(p.key)?.extraction?.record ?? state.legacy.find((e) => e.key === p.key)?.record ?? null;
 		if (project && this.editing !== p.key) {
-			button(head, base ? "Bearbeiten" : "Extraktion anlegen", () => {
+			button(head, base ? "Edit" : "Add extraction", () => {
 				this.editing = p.key;
 				this.update();
 			});
 			const ex = state.notes.get(p.key)?.extraction;
-			if (ex && p.note) button(head, "In Notiz", () => ctx.openNote(p, false, ex.line));
+			if (ex && p.note) button(head, "In note", () => ctx.openNote(p, false, ex.line));
 			renderPromptLinks(sec, ctx, project, p, base);
 			if (base && base.schemaVersion !== null) renderIssues(sec, checkRecord(project, base));
 		}
@@ -172,7 +175,7 @@ export class DetailPanel {
 				async (r) => {
 					await ctx.plugin.data.saveExtraction(p.key, r);
 					this.editing = null;
-					new Notice("TagFlow: in Zotero gespeichert. ZotFlow synchronisiert …");
+					new Notice("TagFlow: saved to Zotero. Syncing ZotFlow …");
 				},
 				() => {
 					this.editing = null;
@@ -188,11 +191,11 @@ export class DetailPanel {
 			tr.createEl("th", { text: k });
 			const td = tr.createEl("td");
 			if (v) td.setText(v);
-			else td.createSpan({ cls: "tf-muted", text: "nicht extrahiert" });
+			else td.createSpan({ cls: "tf-muted", text: "not extracted" });
 			const ev = evidenceKey ? p.evidence[evidenceKey] : undefined;
 			if (ev) {
 				const d = td.createEl("details", { cls: "tf-evidence" });
-				d.createEl("summary", { text: "Beleg" });
+				d.createEl("summary", { text: "Evidence" });
 				d.createDiv({ text: ev });
 			}
 		};
@@ -215,12 +218,12 @@ export class DetailPanel {
 		const other = Object.entries(p.evidence).filter(([k]) => !shown.has(k));
 		if (other.length) {
 			const d = sec.createEl("details", { cls: "tf-evidence" });
-			d.createEl("summary", { text: `Weitere Belege (${other.length})` });
+			d.createEl("summary", { text: `More evidence (${other.length})` });
 			for (const [k, v] of other) d.createDiv({ text: `${k}: ${v}` });
 		}
 		if (p.comment) {
 			const f = activeSchema().fields.find((x) => x.role === "comment");
-			sec.createEl("h6", { text: f?.label ?? "Kommentar" });
+			sec.createEl("h6", { text: f?.label ?? "Comment" });
 			sec.createDiv({ cls: "tf-small", text: p.comment });
 		}
 	}
@@ -228,9 +231,9 @@ export class DetailPanel {
 	private renderAnnotations(p: Paper, all: Annotation[]) {
 		const sec = this.root.createEl("details", { cls: "tf-section tf-annotations" });
 		sec.open = all.length > 0;
-		sec.createEl("summary", { text: `Markierungen (${all.length})` });
+		sec.createEl("summary", { text: `Annotations (${all.length})` });
 		if (!all.length) {
-			sec.createDiv({ cls: "tf-muted tf-small", text: "Keine Markierungen im PDF." });
+			sec.createDiv({ cls: "tf-muted tf-small", text: "No annotations in the PDF." });
 			return;
 		}
 		const colors = [...new Set(all.map((a) => a.color))];
@@ -246,9 +249,9 @@ export class DetailPanel {
 				const item = list.createDiv({ cls: "tf-anno" });
 				item.style.setProperty("--tf-anno-color", a.color);
 				const top = item.createDiv({ cls: "tf-anno-top" });
-				top.createSpan({ cls: "tf-muted", text: `S. ${a.page || "?"} · ${a.type}` });
+				top.createSpan({ cls: "tf-muted", text: `p. ${a.page || "?"} · ${a.type}` });
 				if (p.note) {
-					const inNote = top.createEl("a", { cls: "tf-link", text: "in Notiz" });
+					const inNote = top.createEl("a", { cls: "tf-link", text: "in note" });
 					inNote.addEventListener("click", (ev) => {
 						ev.stopPropagation();
 						this.ctx.openNote(p, false, a.line);
@@ -259,11 +262,11 @@ export class DetailPanel {
 				if (a.tags.length) item.createDiv({ cls: "tf-muted tf-small", text: a.tags.map((t) => "#" + t).join(" ") });
 				if (a.link) {
 					item.addClass("is-link");
-					item.setAttr("title", "Im ZotFlow-Reader öffnen");
+					item.setAttr("title", "Open in ZotFlow reader");
 					item.addEventListener("click", () => window.open(a.link));
 				}
 			}
-			if (!shown.length) list.createDiv({ cls: "tf-muted tf-small", text: "Keine Markierung passt zum Filter." });
+			if (!shown.length) list.createDiv({ cls: "tf-muted tf-small", text: "No annotation matches the filter." });
 		};
 		for (const col of colors) {
 			const chip = filter.createSpan({ cls: "tf-chip tf-anno-swatch" });
@@ -278,7 +281,7 @@ export class DetailPanel {
 			});
 		}
 		if (tags.length) {
-			select(filter, [{ value: "", label: "alle Tags" }, ...tags.map((t) => ({ value: t, label: "#" + t }))], this.annoTag, (v) => {
+			select(filter, [{ value: "", label: "all tags" }, ...tags.map((t) => ({ value: t, label: "#" + t }))], this.annoTag, (v) => {
 				this.annoTag = v;
 				draw();
 			});
@@ -289,13 +292,13 @@ export class DetailPanel {
 	private renderChildNotes(p: Paper, regions: NoteRegion[]) {
 		if (!regions.length) return;
 		const sec = this.root.createEl("details", { cls: "tf-section" });
-		sec.createEl("summary", { text: `Notizen (${regions.length})` });
+		sec.createEl("summary", { text: `Notes (${regions.length})` });
 		for (const r of regions) {
 			const d = sec.createEl("details", { cls: "tf-child-note" });
 			d.createEl("summary", { text: r.title || r.key });
 			d.createDiv({ cls: "tf-small tf-prewrap", text: r.text.replace(/^\s*(\*\*|__)?[^\n]*(\*\*|__)?\n+/, "").trim() });
 			if (p.note) {
-				const a = d.createEl("a", { cls: "tf-link", text: "in Notiz bearbeiten" });
+				const a = d.createEl("a", { cls: "tf-link", text: "edit in note" });
 				a.addEventListener("click", () => this.ctx.openNote(p, false, r.line));
 			}
 		}
@@ -308,8 +311,8 @@ export class DetailPanel {
 		const out = cit.edges.filter((e) => e.from === p.key).map((e) => byKey.get(e.to)).filter((x): x is Paper => !!x);
 		const inc = cit.edges.filter((e) => e.to === p.key).map((e) => byKey.get(e.from)).filter((x): x is Paper => !!x);
 		const sec = this.root.createEl("details", { cls: "tf-section" });
-		sec.createEl("summary", { text: `Zitate im Korpus (zitiert ${out.length} · zitiert von ${inc.length})` });
-		for (const [title, list] of [["zitiert", out], ["zitiert von", inc]] as const) {
+		sec.createEl("summary", { text: `Citations in corpus (cites ${out.length} · cited by ${inc.length})` });
+		for (const [title, list] of [["zitiert", out], ["cited by", inc]] as const) {
 			if (!list.length) continue;
 			sec.createEl("h6", { text: title });
 			const box = sec.createDiv({ cls: "tf-paper-list" });

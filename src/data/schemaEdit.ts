@@ -11,9 +11,9 @@ const BUILTIN_IDS = ["topic", "reading", "group", "year", "inclusion", "tags"];
 
 /** Error message for a new field id, or null if it can be used. */
 export function fieldIdError(id: string, schema: ProjectSchema): string | null {
-	if (!ID_RE.test(id)) return "Nur Buchstaben, Ziffern und _, beginnend mit einem Buchstaben.";
-	if (RESERVED_KEYS.includes(id) || BUILTIN_IDS.includes(id)) return `„${id}“ ist reserviert.`;
-	if (schema.fields.some((f) => f.id === id)) return `Ein Feld „${id}“ gibt es schon.`;
+	if (!ID_RE.test(id)) return "Use letters, digits and _, starting with a letter.";
+	if (RESERVED_KEYS.includes(id) || BUILTIN_IDS.includes(id)) return `"${id}" is reserved.`;
+	if (schema.fields.some((f) => f.id === id)) return `A field "${id}" already exists.`;
 	return null;
 }
 

@@ -30,7 +30,7 @@ export interface Paper {
 	extracted: boolean;
 	title: string;
 	shortName: string;
-	/** Full cluster string, e.g. "E1 Kompression und Hardware". */
+	/** Full cluster string, e.g. "E1 Compression and hardware". */
 	topic: string;
 	/** Topic code, e.g. "E1". Empty if no cluster. */
 	topicCode: string;

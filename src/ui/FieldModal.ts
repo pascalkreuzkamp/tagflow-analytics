@@ -3,17 +3,17 @@ import { FacetLevel, FieldType, ProjectSchema, SchemaField, makeField } from "..
 import { ValueRow, applyValueRows, fieldIdError, isStructuralChange, putField } from "../data/schemaEdit";
 
 const TYPES: { value: FieldType; label: string }[] = [
-	{ value: "multi", label: "Mehrfachauswahl" },
-	{ value: "single", label: "Einfachauswahl" },
+	{ value: "multi", label: "Multiple choice" },
+	{ value: "single", label: "Single choice" },
 	{ value: "text", label: "Text" },
-	{ value: "number", label: "Zahl" },
-	{ value: "object", label: "Objekt (Schlüssel)" },
+	{ value: "number", label: "Number" },
+	{ value: "object", label: "Object (keys)" },
 ];
 
 const FACETS: { value: string; label: string }[] = [
-	{ value: "true", label: "oben im Filter" },
-	{ value: "more", label: "unter „Weitere Felder“" },
-	{ value: "false", label: "kein Filter" },
+	{ value: "true", label: "top of filter" },
+	{ value: "more", label: "under \"More fields\"" },
+	{ value: "false", label: "no filter" },
 ];
 
 const facetOf = (v: string): FacetLevel => (v === "more" ? "more" : v === "true");
@@ -44,7 +44,7 @@ export class FieldModal extends Modal {
 	}
 
 	onOpen() {
-		this.titleEl.setText(this.field ? `Feld ${this.field.short} bearbeiten` : "Neues Feld");
+		this.titleEl.setText(this.field ? `Edit field ${this.field.short}` : "New field");
 		this.modalEl.addClass("tf-field-modal");
 		this.render();
 	}
@@ -86,34 +86,34 @@ export class FieldModal extends Modal {
 		const c = this.contentEl;
 		c.empty();
 		const d = this.draft;
-		this.input(c, "ID (Schlüssel im YAML-Block)", d.id, (v) => (d.id = v.trim()), { disabled: !!this.field, placeholder: "z. B. D17_energy" });
-		this.input(c, "Kürzel", d.short === d.id ? "" : d.short, (v) => (d.short = v.trim()), { placeholder: "z. B. D17" });
-		this.input(c, "Bezeichnung", d.label === d.id ? "" : d.label, (v) => (d.label = v.trim()));
-		this.choice(c, "Typ", TYPES, d.type, (v) => {
+		this.input(c, "ID (key in the YAML block)", d.id, (v) => (d.id = v.trim()), { disabled: !!this.field, placeholder: "e.g. D17_energy" });
+		this.input(c, "Short name", d.short === d.id ? "" : d.short, (v) => (d.short = v.trim()), { placeholder: "z. B. D17" });
+		this.input(c, "Label", d.label === d.id ? "" : d.label, (v) => (d.label = v.trim()));
+		this.choice(c, "Type", TYPES, d.type, (v) => {
 			d.type = v as FieldType;
 			this.render();
 		});
-		this.input(c, "Frage im Extraktions-Prompt", d.prompt, (v) => (d.prompt = v.trim()), { area: true });
+		this.input(c, "Question in the extraction prompt", d.prompt, (v) => (d.prompt = v.trim()), { area: true });
 
 		if (d.type === "single" || d.type === "multi") this.renderValues(c);
 		if (d.type === "object") {
-			this.input(c, "Schlüssel (je Zeile „schlüssel: Bezeichnung“)", this.keysText, (v) => (this.keysText = v), { area: true });
+			this.input(c, "Keys (one \"key: label\" per line)", this.keysText, (v) => (this.keysText = v), { area: true });
 		}
 		if (d.type !== "text") {
-			this.input(c, "Werte für „keine Angabe“ (mit Komma)", d.nulls.join(", "), (v) => (d.nulls = v.split(",").map((x) => x.trim()).filter(Boolean)));
+			this.input(c, "Values for \"not reported\" (comma-separated)", d.nulls.join(", "), (v) => (d.nulls = v.split(",").map((x) => x.trim()).filter(Boolean)));
 		}
 
 		this.choice(c, "Filter", FACETS, String(d.facet), (v) => (d.facet = facetOf(v)));
 		const flags = c.createDiv({ cls: "tf-fm-flags" });
-		this.flag(flags, "in Matrix und Graph wählbar", d.matrix, (v) => (d.matrix = v));
-		this.flag(flags, "Beleg verlangen", d.evidence, (v) => (d.evidence = v));
-		this.flag(flags, "im Prompt abfragen", d.ask, (v) => (d.ask = v));
-		this.flag(flags, "Schema-Version erhöhen, wenn sich Typ, Werte oder Schlüssel ändern", this.bump, (v) => (this.bump = v));
+		this.flag(flags, "selectable in matrix and graph", d.matrix, (v) => (d.matrix = v));
+		this.flag(flags, "Require evidence", d.evidence, (v) => (d.evidence = v));
+		this.flag(flags, "Ask in prompt", d.ask, (v) => (d.ask = v));
+		this.flag(flags, "Bump schema version when type, values or keys change", this.bump, (v) => (this.bump = v));
 
 		const err = c.createDiv({ cls: "tf-fm-error" });
 		const bar = c.createDiv({ cls: "tf-ed-bar" });
-		const save = bar.createEl("button", { cls: "mod-cta", text: "Speichern" });
-		bar.createEl("button", { text: "Abbrechen" }).addEventListener("click", () => this.close());
+		const save = bar.createEl("button", { cls: "mod-cta", text: "Save" });
+		bar.createEl("button", { text: "Cancel" }).addEventListener("click", () => this.close());
 		save.addEventListener("click", async () => {
 			const res = this.result();
 			if (typeof res === "string") {
@@ -133,20 +133,20 @@ export class FieldModal extends Modal {
 
 	private renderValues(c: HTMLElement) {
 		const box = c.createDiv({ cls: "tf-fm-values" });
-		box.createEl("label", { text: "Werte (Umbenennen legt einen Alias an, bestehende Notizen zählen weiter)" });
+		box.createEl("label", { text: "Values (renaming adds an alias, existing notes keep counting)" });
 		const table = box.createEl("table", { cls: "tf-fm-table" });
 		this.rows.forEach((r, i) => {
 			const tr = table.createEl("tr");
 			const v = tr.createEl("td").createEl("input", { type: "text" });
 			v.value = r.value;
 			v.addEventListener("input", () => (r.value = v.value));
-			const desc = tr.createEl("td").createEl("input", { type: "text", placeholder: "Beschreibung für den Prompt" });
+			const desc = tr.createEl("td").createEl("input", { type: "text", placeholder: "Description for the prompt" });
 			desc.value = r.description;
 			desc.addEventListener("input", () => (r.description = desc.value));
 			const n = r.from && this.field ? this.usage(this.field.id, r.from) : 0;
-			tr.createEl("td", { cls: "tf-muted tf-small", text: n ? `${n} Paper` : "" });
+			tr.createEl("td", { cls: "tf-muted tf-small", text: n ? `${n} papers` : "" });
 			const del = tr.createEl("td").createEl("button", { text: "×", cls: "tf-btn" });
-			del.setAttr("title", n ? `Entfernen: ${n} Paper behalten den Wert, er gilt dann als „nicht im Schema“` : "Entfernen");
+			del.setAttr("title", n ? `Remove: ${n} papers keep the value, it then counts as "not in schema"` : "Remove");
 			del.addEventListener("click", () => {
 				this.rows.splice(i, 1);
 				this.render();
@@ -158,7 +158,7 @@ export class FieldModal extends Modal {
 				this.render();
 			});
 		});
-		box.createEl("button", { text: "+ Wert", cls: "tf-btn" }).addEventListener("click", () => {
+		box.createEl("button", { text: "+ Value", cls: "tf-btn" }).addEventListener("click", () => {
 			this.rows.push({ from: "", value: "", description: "" });
 			this.render();
 		});
@@ -173,7 +173,7 @@ export class FieldModal extends Modal {
 		}
 		const short = d.short || d.id;
 		const clash = this.schema.fields.find((f) => f.id !== this.field?.id && f.short.toLowerCase() === short.toLowerCase());
-		if (clash) return `Kürzel „${short}“ hat schon ${clash.id}.`;
+		if (clash) return `Short name "${short}" is already used by ${clash.id}.`;
 		let f: SchemaField = { ...d, short, label: d.label || short };
 		if (d.type === "single" || d.type === "multi") f = { ...f, ...applyValueRows(this.field ?? d, this.rows) };
 		else f = { ...f, values: [], descriptions: {} };

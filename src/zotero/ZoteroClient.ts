@@ -25,7 +25,7 @@ export class ZoteroClient {
 
 	constructor(private apiKey: string, library: string) {
 		const p = libraryPrefix(library);
-		if (!p) throw new Error(`Unbekannte Bibliothek „${library}“ (erwartet group:<id> oder user:<id>)`);
+		if (!p) throw new Error(`Unknown library "${library}" (expected group:<id> or user:<id>)`);
 		this.prefix = p;
 	}
 
@@ -36,7 +36,7 @@ export class ZoteroClient {
 	/** Check the key: returns the access it has for this library. */
 	async checkAccess(): Promise<{ read: boolean; write: boolean }> {
 		const r = await requestUrl({ url: `${API}/keys/current`, headers: this.headers(), throw: false });
-		if (r.status !== 200) throw new Error(`API-Schlüssel ungültig (HTTP ${r.status})`);
+		if (r.status !== 200) throw new Error(`API key invalid (HTTP ${r.status})`);
 		const access = (r.json as { access?: Record<string, unknown> }).access ?? {};
 		const [kind, id] = this.prefix.split("/");
 		if (kind === "users") {
@@ -83,7 +83,7 @@ export class ZoteroClient {
 
 	async getItem(key: string): Promise<{ version: number; data: Record<string, unknown> }> {
 		const r = await requestUrl({ url: `${API}/${this.prefix}/items/${key}`, headers: this.headers(), throw: false });
-		if (r.status !== 200) throw new Error(`Item ${key} nicht lesbar (HTTP ${r.status})`);
+		if (r.status !== 200) throw new Error(`Item ${key} not readable (HTTP ${r.status})`);
 		const j = r.json as { version: number; data: Record<string, unknown> };
 		return { version: j.version, data: j.data };
 	}
@@ -97,8 +97,8 @@ export class ZoteroClient {
 			body: JSON.stringify({ note: html }),
 			throw: false,
 		});
-		if (r.status === 412) throw new ZoteroConflict(`Notiz ${key} wurde inzwischen geändert`);
-		if (r.status !== 204) throw new Error(`Notiz ${key} nicht gespeichert (HTTP ${r.status}: ${r.text.slice(0, 200)})`);
+		if (r.status === 412) throw new ZoteroConflict(`Note ${key} was changed in the meantime`);
+		if (r.status !== 204) throw new Error(`Note ${key} not saved (HTTP ${r.status}: ${r.text.slice(0, 200)})`);
 		return Number(r.headers["last-modified-version"] ?? version);
 	}
 }
