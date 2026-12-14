@@ -1198,3 +1198,24 @@
 	color: var(--text-muted);
 	padding-left: calc(2.4em + var(--size-4-2));
 }
+
+/* ---------- sidebars (3.0) ---------- */
+.tagflow-research.tf-side.view-content {
+	display: block;
+	overflow: hidden;
+	padding: 0;
+}
+
+.tagflow-research.tf-side .tf-left,
+.tagflow-research.tf-side .tf-right {
+	border: 0;
+	height: 100%;
+	overflow: auto;
+}
+
+.tagflow-research .tf-project-bar {
+	display: flex;
+	align-items: center;
+	gap: var(--size-4-2);
+	flex-wrap: wrap;
+}

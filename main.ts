@@ -4,17 +4,23 @@ import { TagFlowSettingTab } from "./src/ui/SettingsTab";
 import { ImportModal } from "./src/ui/ImportModal";
 import { DataService } from "./src/DataService";
 import { ResearchView, VIEW_TYPE_RESEARCH } from "./src/ui/ResearchView";
+import { FilterView, PaperView, VIEW_TYPE_FILTER, VIEW_TYPE_PAPER } from "./src/ui/SideViews";
+import { Session } from "./src/ui/Session";
 
 export default class TagFlowPlugin extends Plugin {
 	settings: TagFlowSettings = DEFAULT_SETTINGS;
 	data!: DataService;
+	session!: Session;
 	private reloadTimer: number | null = null;
 
 	async onload() {
 		this.settings = sanitizeSettings(await this.loadData());
 		// Data is loaded lazily when the view opens.
 		this.data = new DataService(this);
+		this.session = new Session(this.app, this);
 		this.registerView(VIEW_TYPE_RESEARCH, (leaf) => new ResearchView(leaf, this));
+		this.registerView(VIEW_TYPE_FILTER, (leaf) => new FilterView(leaf, this));
+		this.registerView(VIEW_TYPE_PAPER, (leaf) => new PaperView(leaf, this));
 		// Page preview of paper notes when hovering papers (with the modifier key).
 		this.registerHoverLinkSource(VIEW_TYPE_RESEARCH, { display: "TagFlow Research", defaultMod: true });
 		this.addRibbonIcon("git-merge", "TagFlow Research öffnen", () => this.activateView());
@@ -48,6 +54,18 @@ export default class TagFlowPlugin extends Plugin {
 			await leaf.setViewState({ type: VIEW_TYPE_RESEARCH, active: true });
 		}
 		workspace.revealLeaf(leaf);
+		await this.ensureSideViews();
+	}
+
+	/** Open filter (left) and paper view (right) once, if they are not open anywhere. */
+	async ensureSideViews() {
+		const { workspace } = this.app;
+		if (!workspace.getLeavesOfType(VIEW_TYPE_FILTER).length) {
+			await workspace.getLeftLeaf(false)?.setViewState({ type: VIEW_TYPE_FILTER, active: true });
+		}
+		if (!workspace.getLeavesOfType(VIEW_TYPE_PAPER).length) {
+			await workspace.getRightLeaf(false)?.setViewState({ type: VIEW_TYPE_PAPER, active: true });
+		}
 	}
 
 	async saveSettings() {

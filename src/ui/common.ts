@@ -36,7 +36,7 @@ export interface ViewContext {
 	/** Similarity over all loaded papers plus the planned paper (index 0). */
 	similarity(): SimModel;
 	label(field: string, value: string): string;
-	openNote(p: Paper, newLeaf?: boolean): void;
+	openNote(p: Paper, newLeaf?: boolean, line?: number): void;
 	hoverNote(ev: MouseEvent, target: HTMLElement, p: Paper): void;
 	switchTab(id: TabId): void;
 	openMatrixPreset(presetId: string, filter?: Record<string, FacetState>): void;

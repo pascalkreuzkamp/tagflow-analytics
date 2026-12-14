@@ -1,18 +1,15 @@
-import { ItemView, ViewStateResult, WorkspaceLeaf } from "obsidian";
+import { ItemView, TFile, ViewStateResult, WorkspaceLeaf } from "obsidian";
 import type TagFlowPlugin from "../../main";
-import type { DataState } from "../DataService";
-import { SimilarityMatrix, paperItem, profileItem, resolveWeights } from "../analysis/similarity";
-import { PLANNED_KEY, Store, filterPapers } from "../data/store";
-import type { FacetState, Paper } from "../types";
-import { ClusterInfo, SimModel, TabId, VIEW_TYPE_RESEARCH, ViewContext, valueLabel } from "./common";
-import { DetailPanel } from "./DetailPanel";
-import { FilterPanel } from "./FilterPanel";
+import type { FacetState } from "../types";
+import { TabId, VIEW_TYPE_RESEARCH } from "./common";
 import { GapsTab } from "./GapsTab";
 import { GraphTab } from "./GraphTab";
 import { MatrixTab } from "./MatrixTab";
 import { NeighborsTab } from "./NeighborsTab";
 import { TimelineTab } from "./TimelineTab";
 import { ReadingTab } from "./ReadingTab";
+import type { Session } from "./Session";
+import { isProjectNote } from "../data/project";
 
 export { VIEW_TYPE_RESEARCH };
 
@@ -33,24 +30,23 @@ const TABS: { id: TabId; label: string }[] = [
 	{ id: "time", label: "Zeit" },
 ];
 
-export class ResearchView extends ItemView implements ViewContext {
-	store = new Store();
-	clusters: ClusterInfo | null = null;
-	private state: DataState | null = null;
+/** Centre view: project bar and the analysis tabs. Filter and paper live in the sidebars. */
+export class ResearchView extends ItemView {
 	private activeTab: TabId = "gaps";
 	private tabs = new Map<TabId, { tab: Tab; el: HTMLElement }>();
-	private filterPanel: FilterPanel | null = null;
-	private detailPanel: DetailPanel | null = null;
 	private tabBar!: HTMLElement;
 	private tabBody!: HTMLElement;
 	private banner!: HTMLElement;
-	private cache: { filtered?: Paper[]; noScope?: Paper[]; sim?: SimModel } = {};
 	private built = false;
 	/** Tabs whose data changed while hidden; refreshed when shown. */
 	private stale = new Set<TabId>();
 
 	constructor(leaf: WorkspaceLeaf, readonly plugin: TagFlowPlugin) {
 		super(leaf);
+	}
+
+	get session(): Session {
+		return this.plugin.session;
 	}
 
 	getViewType() {
@@ -83,33 +79,20 @@ export class ResearchView extends ItemView implements ViewContext {
 		root.empty();
 		root.addClass("tagflow-research");
 		root.createDiv({ cls: "tf-empty", text: "Daten werden geladen …" });
-		this.register(this.plugin.data.subscribe((s) => this.onData(s)));
-		this.register(
-			this.plugin.data.onFailure((problems) => {
-				this.state = null;
-				this.built = false;
-				this.destroyTabs();
-				root.empty();
-				const box = root.createDiv({ cls: "tf-empty" });
-				box.createEl("h4", { text: "TagFlow Research: Daten nicht verfügbar" });
-				for (const p of problems) box.createDiv({ text: p });
-				box.createDiv({ cls: "tf-muted", text: "Pfade unter Einstellungen → TagFlow Research prüfen." });
-			})
-		);
-		const offs = [
-			this.store.on("filter", () => this.onStore("filter")),
-			this.store.on("selection", () => this.onStore("selection")),
-			this.store.on("reference", () => this.onStore("reference")),
-		];
-		this.register(() => offs.forEach((f) => f()));
-		const s = await this.plugin.data.ensureLoaded();
-		if (s && !this.built) this.onData(s);
+		const s = this.session;
+		s.research = this;
+		this.register(() => {
+			if (s.research === this) s.research = null;
+		});
+		this.register(s.on("data", () => this.onData()));
+		this.register(s.on("failure", () => this.onFailure()));
+		for (const r of ["filter", "selection", "reference"] as const) this.register(s.on(r, () => this.tabs.get(this.activeTab)?.tab.update(r)));
+		const st = await this.plugin.data.ensureLoaded();
+		if (st && !this.built) this.onData();
 	}
 
 	async onClose() {
 		this.destroyTabs();
-		this.filterPanel?.destroy();
-		this.store.clearListeners();
 	}
 
 	private destroyTabs() {
@@ -117,110 +100,48 @@ export class ResearchView extends ItemView implements ViewContext {
 		this.tabs.clear();
 	}
 
-	/* ---------- ViewContext ---------- */
-
-	data(): DataState {
-		if (!this.state) throw new Error("TagFlow: no data");
-		return this.state;
-	}
-
-	filtered(): Paper[] {
-		if (!this.cache.filtered) this.cache.filtered = filterPapers(this.data().corpus.papers, this.store.filter, this.store.scope);
-		return this.cache.filtered;
-	}
-
-	filteredNoScope(): Paper[] {
-		if (!this.cache.noScope) this.cache.noScope = filterPapers(this.data().corpus.papers, this.store.filter, null);
-		return this.cache.noScope;
-	}
-
-	similarity(): SimModel {
-		if (!this.cache.sim) {
-			const st = this.data();
-			const fields = resolveWeights(st.config.similarity.weights);
-			const items = [profileItem(PLANNED_KEY, st.config.planned_paper, fields), ...st.corpus.papers.map((p) => paperItem(p, fields))];
-			this.cache.sim = { matrix: new SimilarityMatrix(items, fields), fields };
-		}
-		return this.cache.sim;
-	}
-
-	label(field: string, value: string): string {
-		return valueLabel(this.state, field, value);
-	}
-
-	openNote(p: Paper, newLeaf = false): void {
-		if (!p.note) return;
-		void this.app.workspace.openLinkText(p.note.path, "", newLeaf);
-	}
-
-	hoverNote(ev: MouseEvent, target: HTMLElement, p: Paper): void {
-		if (!p.note) return;
-		this.app.workspace.trigger("hover-link", {
-			event: ev,
-			source: VIEW_TYPE_RESEARCH,
-			hoverParent: this,
-			targetEl: target,
-			linktext: p.note.path,
-			sourcePath: "",
-		});
+	private onFailure() {
+		this.built = false;
+		this.destroyTabs();
+		const root = this.contentEl;
+		root.empty();
+		const box = root.createDiv({ cls: "tf-empty" });
+		box.createEl("h4", { text: "TagFlow Research: Daten nicht verfügbar" });
+		for (const p of this.session.problems) box.createDiv({ text: p });
+		box.createDiv({ cls: "tf-muted", text: "Pfade unter Einstellungen → TagFlow Research prüfen." });
 	}
 
 	switchTab(id: TabId): void {
 		this.activeTab = id;
 		this.tabBar?.querySelectorAll(".tf-tab").forEach((el) => el.toggleClass("is-active", (el as HTMLElement).dataset.tab === id));
 		for (const [tid, t] of this.tabs) t.el.toggle(tid === id);
-		this.ensureTab(id).tab.update("show");
+		if (this.built) this.ensureTab(id).tab.update("show");
 		this.app.workspace.requestSaveLayout();
 	}
 
 	openMatrixPreset(presetId: string, filter?: Record<string, FacetState>): void {
+		const store = this.session.store;
 		const m = this.ensureTab("matrix").tab as MatrixTab;
 		if (filter && Object.keys(filter).length) {
-			this.store.setFilter({ ...this.store.filter, facets: { ...this.store.filter.facets, ...filter } }, this.store.scope);
+			store.setFilter({ ...store.filter, facets: { ...store.filter.facets, ...filter } }, store.scope);
 		}
 		m.applyPreset(presetId);
 		this.switchTab("matrix");
 	}
 
-	refreshDetail(): void {
-		this.detailPanel?.update();
-	}
-
-	/* ---------- updates ---------- */
-
-	private onData(s: DataState) {
-		this.state = s;
-		this.cache = {};
-		// keys that disappeared on reload
-		if (this.store.selected && !s.corpus.byKey.has(this.store.selected)) this.store.selected = null;
-		if (this.store.reference !== PLANNED_KEY && !s.corpus.byKey.has(this.store.reference)) this.store.reference = PLANNED_KEY;
+	private onData() {
 		if (!this.built) this.build();
 		this.renderBanner();
-		this.filterPanel?.update();
-		this.detailPanel?.update();
 		for (const [id, t] of this.tabs) {
 			if (id === this.activeTab) t.tab.update("data");
 			else this.stale.add(id);
 		}
 	}
 
-	private onStore(reason: "filter" | "selection" | "reference") {
-		if (!this.state) return;
-		if (reason === "filter") {
-			this.cache.filtered = undefined;
-			this.cache.noScope = undefined;
-			this.filterPanel?.update();
-		}
-		this.detailPanel?.update();
-		this.tabs.get(this.activeTab)?.tab.update(reason);
-	}
-
 	private build() {
 		const root = this.contentEl;
 		root.empty();
-		const left = root.createDiv({ cls: "tf-col tf-left" });
 		const main = root.createDiv({ cls: "tf-col tf-main" });
-		const right = root.createDiv({ cls: "tf-col tf-right" });
 		this.banner = main.createDiv({ cls: "tf-banner" });
 		this.tabBar = main.createDiv({ cls: "tf-tabs" });
 		for (const t of TABS) {
@@ -229,9 +150,6 @@ export class ResearchView extends ItemView implements ViewContext {
 			b.addEventListener("click", () => this.switchTab(t.id));
 		}
 		this.tabBody = main.createDiv({ cls: "tf-tab-body" });
-		this.filterPanel = new FilterPanel(this, left);
-		this.filterPanel.mount();
-		this.detailPanel = new DetailPanel(this, right);
 		this.built = true;
 		this.switchTab(this.activeTab);
 	}
@@ -240,13 +158,14 @@ export class ResearchView extends ItemView implements ViewContext {
 		let t = this.tabs.get(id);
 		if (!t) {
 			const el = this.tabBody.createDiv({ cls: `tf-tab-pane tf-pane-${id}` });
+			const ctx = this.session;
 			const tab: Tab =
-				id === "gaps" ? new GapsTab(this) :
-				id === "matrix" ? new MatrixTab(this) :
-				id === "graph" ? new GraphTab(this) :
-				id === "neighbors" ? new NeighborsTab(this) :
-				id === "reading" ? new ReadingTab(this) :
-				new TimelineTab(this);
+				id === "gaps" ? new GapsTab(ctx) :
+				id === "matrix" ? new MatrixTab(ctx) :
+				id === "graph" ? new GraphTab(ctx) :
+				id === "neighbors" ? new NeighborsTab(ctx) :
+				id === "reading" ? new ReadingTab(ctx) :
+				new TimelineTab(ctx);
 			tab.mount(el);
 			t = { tab, el };
 			this.tabs.set(id, t);
@@ -256,16 +175,39 @@ export class ResearchView extends ItemView implements ViewContext {
 		return t;
 	}
 
+	/** Project notes in the vault (frontmatter tagflow-project: true). */
+	private projectNotes(): TFile[] {
+		return this.app.vault.getMarkdownFiles().filter((f) => isProjectNote(this.app.metadataCache.getFileCache(f)?.frontmatter as Record<string, unknown> | undefined));
+	}
+
 	private renderBanner() {
 		this.banner.empty();
-		const s = this.state;
+		const s = this.session.state;
 		if (!s) return;
 		const c = s.corpus;
-		const info = this.banner.createDiv({ cls: "tf-banner-info" });
+		const bar = this.banner.createDiv({ cls: "tf-project-bar" });
+		const projects = this.projectNotes();
+		const current = this.plugin.settings.projectPath;
+		if (projects.length > 1) {
+			const sel = bar.createEl("select", { cls: "dropdown" });
+			for (const f of projects) sel.createEl("option", { value: f.path, text: f.basename }).selected = f.path === current;
+			sel.addEventListener("change", () => {
+				this.plugin.settings.projectPath = sel.value;
+				void this.plugin.saveSettings();
+			});
+		} else {
+			bar.createEl("strong", { text: s.project?.name ?? "ohne Projektnotiz" });
+		}
+		if (s.project) {
+			const link = bar.createEl("a", { cls: "tf-link", text: "Projektnotiz" });
+			link.addEventListener("click", () => void this.app.workspace.openLinkText(this.plugin.settings.projectPath, "", false));
+		}
+		const info = bar.createDiv({ cls: "tf-banner-info" });
 		const incl = c.papers.filter((p) => p.included).length;
+		const fromNotes = c.papers.filter((p) => s.notes.get(p.key)?.extraction?.record).length;
 		info.setText(
 			`${incl} eingeschlossene Paper${c.papers.length > incl ? ` + ${c.papers.length - incl} ausgeschlossene` : ""} · ` +
-				`${c.withoutNote.length} ohne Notiz · Schema ${c.version || "?"} · ` +
+				`${fromNotes} mit Extraktionsnotiz · ${c.withoutNote.length} ohne ZotFlow-Notiz · ` +
 				(s.citations ? `${s.citations.edges.length} Zitatkanten` : "keine Zitatdaten")
 		);
 		if (s.problems.length) {

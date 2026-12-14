@@ -4,6 +4,8 @@ import { installDomHelpers } from "./mocks/obsidian";
 import { DataService } from "../src/DataService";
 import { DEFAULT_SETTINGS } from "../src/settings";
 import { ResearchView } from "../src/ui/ResearchView";
+import { FilterView, PaperView } from "../src/ui/SideViews";
+import { Session } from "../src/ui/Session";
 import { readFixture } from "./helpers";
 
 const EXTRACTION = DEFAULT_SETTINGS.extractionPath;
@@ -45,8 +47,16 @@ describe("UI smoke test (jsdom)", () => {
 		[PROJECT_NOTE, readFixture("project-lwm.md")],
 	]);
 	const { app, writes } = makeApp(files);
-	const plugin = { app, settings: { ...DEFAULT_SETTINGS }, registerEvent: () => undefined } as unknown as ConstructorParameters<typeof DataService>[0];
+	const plugin = {
+		app,
+		settings: { ...DEFAULT_SETTINGS },
+		registerEvent: () => undefined,
+		register: () => undefined,
+		activateView: async () => undefined,
+	} as unknown as ConstructorParameters<typeof DataService>[0];
 	(plugin as unknown as { data: DataService }).data = new DataService(plugin);
+	const session = new Session(app as never, plugin);
+	(plugin as unknown as { session: Session }).session = session;
 	let view: ResearchView;
 	const errors: unknown[] = [];
 
@@ -58,11 +68,15 @@ describe("UI smoke test (jsdom)", () => {
 			disconnect() {}
 		};
 		(navigator as unknown as { clipboard: unknown }).clipboard = { writeText: async () => undefined };
+		const filterView = new FilterView({ app } as never, plugin as never);
 		view = new ResearchView({ app } as never, plugin as never);
+		const paperView = new PaperView({ app } as never, plugin as never);
+		await filterView.onOpen();
 		await view.onOpen();
+		await paperView.onOpen();
 	});
 
-	const root = () => view.contentEl;
+	const root = () => document.body;
 	const text = () => root().textContent ?? "";
 	const click = (el: Element | null | undefined) => {
 		expect(el, "element to click").toBeTruthy();
@@ -70,11 +84,11 @@ describe("UI smoke test (jsdom)", () => {
 	};
 
 	it("lädt Daten und Projektnotiz", () => {
-		expect(view.data().corpus.papers).toHaveLength(226);
-		expect(view.data().project?.name).toBe("LWM - Mapping Review");
+		expect(session.data().corpus.papers).toHaveLength(226);
+		expect(session.data().project?.name).toBe("LWM - Mapping Review");
 		expect(writes).toEqual([]);
 		expect(text()).toContain("226 von 226");
-		expect(view.data().problems.filter((p) => p.startsWith("Projekt") || p.startsWith("Konfiguration"))).toEqual([]);
+		expect(session.data().problems.filter((p) => p.startsWith("Projekt") || p.startsWith("Konfiguration"))).toEqual([]);
 	});
 
 	it("Lücken-Karten zeigen RG2 = 0 und Kontext 6", () => {
@@ -91,16 +105,16 @@ describe("UI smoke test (jsdom)", () => {
 		const value = [...facet.querySelectorAll(".tf-facet-value")].find((v) => v.textContent?.includes("Edge-Hardware")) as HTMLElement;
 		expect(value.querySelector(".tf-facet-count")?.textContent).toBe("10");
 		click(value);
-		expect(view.filtered()).toHaveLength(10);
+		expect(session.filtered()).toHaveLength(10);
 		expect(text()).toContain("10 von 226");
 		const facet2 = [...root().querySelectorAll(".tf-facet")].find((f) => f.textContent?.startsWith("Gruppen")) as HTMLElement;
 		const wc = [...facet2.querySelectorAll(".tf-facet-value")].find((v) => v.textContent?.includes("Gewichtskompression")) as HTMLElement;
 		expect(wc.querySelector(".tf-facet-count")?.textContent).toBe("4");
 		const v2 = [...facet2.querySelectorAll(".tf-facet-value")].find((v) => v.textContent?.includes("Edge-Hardware")) as HTMLElement;
 		click(v2); // → darf nicht
-		expect(view.filtered()).toHaveLength(216);
-		view.store.reset();
-		expect(view.filtered()).toHaveLength(226);
+		expect(session.filtered()).toHaveLength(216);
+		session.store.reset();
+		expect(session.filtered()).toHaveLength(226);
 	});
 
 	it("Matrix: Tabelle 3.2, Zellklick, Export", async () => {
@@ -111,9 +125,9 @@ describe("UI smoke test (jsdom)", () => {
 		expect(e1).toEqual(["16", "11", "14", "5", "5", "2", "3", "10", "8", "2", "5"]);
 		expect(root().querySelectorAll(".tf-cell.is-gap").length).toBeGreaterThan(5);
 		click(rows[0].querySelectorAll(".tf-cell")[3]); // E1 × Edge
-		expect(view.store.scope?.keys).toHaveLength(5);
-		expect(view.filtered()).toHaveLength(5);
-		view.store.setScope(null);
+		expect(session.store.scope?.keys).toHaveLength(5);
+		expect(session.filtered()).toHaveLength(5);
+		session.store.setScope(null);
 		const exportBtn = [...root().querySelectorAll("button")].find((b) => b.textContent === "CSV speichern");
 		click(exportBtn);
 		await new Promise((r) => setTimeout(r, 10));
@@ -143,7 +157,7 @@ describe("UI smoke test (jsdom)", () => {
 		for (const [label, value] of [["Modus", "bipartite"], ["Modus", "sim"], ["Bubbles", "D4_efficiency_method"], ["Bubbles", "cluster"], ["Bubbles", "topic"], ["Farbe", "cluster"], ["Umriss", "weight_compression"], ["Außerhalb Filter", "remove"], ["Größe", "degree"]]) {
 			set(label, value);
 		}
-		expect(view.clusters).not.toBeNull();
+		expect(session.clusters).not.toBeNull();
 		expect(root().querySelector(".tf-legend")?.textContent).toContain("Farbe = Cluster");
 		expect(root().querySelector(".tf-legend")?.textContent).toContain("Bubbles: Thema");
 	});
@@ -161,12 +175,12 @@ describe("UI smoke test (jsdom)", () => {
 	});
 
 	it("Detail eines Papers mit Cluster", () => {
-		view.store.select("ZD8V43VJ");
+		session.store.select("ZD8V43VJ");
 		const right = root().querySelector(".tf-right") as HTMLElement;
 		expect(right.textContent).toContain("What Must Quantization Preserve");
 		expect(right.textContent).toContain("Kernaussage");
 		expect(right.textContent).toContain("Cluster");
-		view.store.select(null);
+		session.store.select(null);
 	});
 
 	it("Nachbarn: Vergleichstabelle und Lückenpaare", () => {
@@ -176,7 +190,7 @@ describe("UI smoke test (jsdom)", () => {
 		for (const k of ["ZD8V43VJ", "KRDETJVJ", "TSGKNPA2", "DQ3CMD8R"]) expect(rows).toContain(k);
 		expect(text()).toContain("Was kein Nachbar abdeckt");
 		expect(root().querySelectorAll(".tf-uncovered li").length).toBeGreaterThan(0);
-		view.store.setReference("KRDETJVJ");
+		session.store.setReference("KRDETJVJ");
 		expect(text()).toContain("nächste Arbeiten zu WM-Quant");
 	});
 
