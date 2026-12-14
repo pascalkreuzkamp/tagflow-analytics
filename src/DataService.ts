@@ -2,7 +2,7 @@ import { Notice, TAbstractFile, TFile, debounce, normalizePath, parseYaml, strin
 import type TagFlowPlugin from "../main";
 import { Citations, parseCitations } from "./data/citations";
 import { defaultConfig, parseConfig, serializeConfig } from "./data/config";
-import { inferLegacySchema, legacyEntries } from "./data/extraction";
+import { LegacyEntry, inferLegacySchema, legacyEntries } from "./data/extraction";
 import { applySchema } from "./data/fields";
 import { buildProjectCorpus, noteMetaFromFrontmatter } from "./data/loader";
 import { Project, Yaml, parseProjectNote, renderProjectNote } from "./data/project";
@@ -21,6 +21,8 @@ export interface DataState {
 	schema: ProjectSchema;
 	/** Parsed ZotFlow notes by Zotero key (annotations, child notes, extraction block). */
 	notes: Map<string, ParsedNote>;
+	/** Papers of the legacy extraction JSON (transition only). */
+	legacy: LegacyEntry[];
 	/** Messages about missing files, invalid config entries and the like. */
 	problems: string[];
 	configPath: string;
@@ -113,7 +115,8 @@ export class DataService {
 		}
 
 		const parsedNotes = await this.readNotes(project?.name ?? "");
-		const assembled = assembleEntries(parsedNotes, json ? legacyEntries(json, project?.name ?? "") : [], {
+		const legacy = json ? legacyEntries(json, project?.name ?? "", project?.schema.version ?? 1) : [];
+		const assembled = assembleEntries(parsedNotes, legacy, {
 			collection: project?.collection ?? "",
 			subcollectionTopic: (project?.subcollectionsAs ?? "topic") === "topic",
 		});
@@ -147,7 +150,7 @@ export class DataService {
 		}
 
 		const notes = new Map(parsedNotes.map((n) => [n.meta.zoteroKey, n]));
-		this.state = { corpus, config, citations, problems, configPath, citationsPath, project, schema, notes };
+		this.state = { corpus, config, citations, problems, configPath, citationsPath, project, schema, notes, legacy };
 		console.info(
 			`TagFlow Research: ${corpus.papers.length} Paper geladen (${corpus.papers.filter((p) => p.included).length} eingeschlossen), ` +
 				`${corpus.withoutNote.length} ohne Notiz, Schema ${corpus.version || "?"}, ` +

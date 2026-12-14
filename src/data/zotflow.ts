@@ -132,16 +132,32 @@ export function parseSourceNoteBody(md: string): SourceNoteBody {
 	return { regions, annotations };
 }
 
+/**
+ * YAML text of a child note: a fenced block (any or no language), else an
+ * indented code block, else everything after the title line.
+ */
+export function yamlBlockOf(text: string): string | null {
+	const fenced = /^(```|~~~)[^\n]*\n([\s\S]*?)^\1/m.exec(text);
+	if (fenced) return fenced[2];
+	const lines = text.split("\n");
+	const first = lines.findIndex((l) => l.trim() !== "");
+	const rest = lines.slice(first + 1);
+	const indented = rest.filter((l) => l.trim() !== "");
+	if (indented.length && indented.every((l) => /^( {4}|\t)/.test(l))) return rest.map((l) => l.replace(/^( {4}|\t)/, "")).join("\n");
+	const plain = rest.join("\n").trim();
+	return plain ? plain : null;
+}
+
 /** The TagFlow extraction block of a project inside the note regions, or null. */
 export function findExtraction(body: SourceNoteBody, project: string, yaml: Yaml): ExtractionNote | null {
 	const wanted = (NOTE_TITLE_PREFIX + project).toLowerCase();
 	for (const r of body.regions) {
 		if (r.title.toLowerCase() !== wanted) continue;
-		const m = /```ya?ml[^\n]*\n([\s\S]*?)```/.exec(r.text);
-		if (!m) return { record: null, noteKey: r.key, line: r.line, errors: ["Extraktionsnotiz ohne YAML-Block"] };
+		const block = yamlBlockOf(r.text);
+		if (block === null) return { record: null, noteKey: r.key, line: r.line, errors: ["Extraktionsnotiz ohne YAML-Block"] };
 		let raw: unknown;
 		try {
-			raw = yaml.parse(m[1]);
+			raw = yaml.parse(block);
 		} catch (e) {
 			return { record: null, noteKey: r.key, line: r.line, errors: [`YAML: ${e instanceof Error ? e.message : String(e)}`] };
 		}

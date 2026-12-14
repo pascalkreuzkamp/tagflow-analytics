@@ -82,3 +82,15 @@ describe("Papers aus Notizen zusammensetzen", () => {
 		expect(entries).toEqual([]);
 	});
 });
+
+import { yamlBlockOf } from "../src/data/zotflow";
+describe("YAML-Block in verschiedenen Markdown-Formen", () => {
+	const y = "project: P\nD4:\n  - PTQ\n";
+	it.each([
+		["```yaml\n" + y + "```", y],
+		["```\n" + y + "```", y],
+		["    project: P\n    D4:\n      - PTQ", "project: P\nD4:\n  - PTQ"],
+	])("%#", (code, want) => {
+		expect(yamlBlockOf("**TagFlow · P**\n\n" + code)?.trim()).toBe(want.trim());
+	});
+});

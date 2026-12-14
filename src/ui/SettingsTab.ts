@@ -1,4 +1,5 @@
-import { App, PluginSettingTab, Setting } from "obsidian";
+import { App, Notice, PluginSettingTab, Setting } from "obsidian";
+import { ZoteroClient } from "../zotero/ZoteroClient";
 import type TagFlowPlugin from "../../main";
 import { DEFAULT_SETTINGS, resolveCitationsPath, resolveConfigPath } from "../settings";
 
@@ -14,11 +15,20 @@ export class TagFlowSettingTab extends PluginSettingTab {
 
 		new Setting(containerEl).setName("Datenquellen").setHeading();
 		new Setting(containerEl)
-			.setName("Extraktionsdatei")
-			.setDesc("Pfad der extraction_all.json im Vault. Wird nur gelesen, nie geschrieben.")
+			.setName("Projektnotiz")
+			.setDesc("Notiz mit Schema, Lücken und Presets des aktiven Projekts.")
 			.addText((t) =>
-				t.setPlaceholder(DEFAULT_SETTINGS.extractionPath).setValue(s.extractionPath).onChange(async (v) => {
-					s.extractionPath = v.trim() || DEFAULT_SETTINGS.extractionPath;
+				t.setPlaceholder(DEFAULT_SETTINGS.projectPath).setValue(s.projectPath).onChange(async (v) => {
+					s.projectPath = v.trim();
+					await this.plugin.saveSettings();
+				})
+			);
+		new Setting(containerEl)
+			.setName("Alte Extraktionsdatei (Übergang)")
+			.setDesc("extraction_all.json für Paper, die noch keine Extraktionsnotiz in Zotero haben. Wird nur gelesen. Leer = nicht verwenden.")
+			.addText((t) =>
+				t.setValue(s.extractionPath).onChange(async (v) => {
+					s.extractionPath = v.trim();
 					await this.plugin.saveSettings();
 				})
 			);
@@ -147,6 +157,45 @@ export class TagFlowSettingTab extends PluginSettingTab {
 				t.setValue(s.tagNamespaces.join(", ")).onChange(async (v) => {
 					s.tagNamespaces = v.split(",").map((x) => x.trim().replace(/^#/, "").replace(/\/$/, "")).filter(Boolean);
 					await this.plugin.saveSettings();
+				})
+			);
+
+		new Setting(containerEl).setName("Zotero und Netzwerk").setHeading();
+		containerEl.createEl("p", {
+			cls: "setting-item-description",
+			text:
+				"Ohne Freigabe arbeitet TagFlow vollständig offline. Mit Freigabe schreibt es Extraktionsnotizen über die Zotero Web API (api.zotero.org) in deine Bibliothek. " +
+				"Gesendet werden nur die Notizinhalte und Zotero-Keys der betroffenen Paper. Der Schlüssel liegt unverschlüsselt in den Plugin-Einstellungen dieses Vaults.",
+		});
+		new Setting(containerEl)
+			.setName("Netzwerkzugriff erlauben")
+			.addToggle((t) =>
+				t.setValue(s.allowNetwork).onChange(async (v) => {
+					s.allowNetwork = v;
+					await this.plugin.saveSettings();
+				})
+			);
+		new Setting(containerEl)
+			.setName("Zotero-API-Schlüssel")
+			.setDesc("Unter zotero.org → Settings → Security anlegen, mit Schreibrecht für die Bibliothek des Projekts.")
+			.addText((t) => {
+				t.inputEl.type = "password";
+				t.setValue(s.zoteroApiKey).onChange(async (v) => {
+					s.zoteroApiKey = v.trim();
+					await this.plugin.saveSettings();
+				});
+			})
+			.addButton((b) =>
+				b.setButtonText("Prüfen").onClick(async () => {
+					const lib = this.plugin.data.state?.project?.library;
+					if (!s.allowNetwork) return new Notice("Netzwerkzugriff ist nicht freigegeben.");
+					if (!lib) return new Notice("Kein Projekt geladen.");
+					try {
+						const a = await new ZoteroClient(s.zoteroApiKey, lib).checkAccess();
+						new Notice(a.write ? `Schlüssel gültig, Schreibrecht für ${lib}.` : a.read ? `Nur Leserecht für ${lib}.` : `Kein Zugriff auf ${lib}.`);
+					} catch (e) {
+						new Notice(e instanceof Error ? e.message : String(e));
+					}
 				})
 			);
 	}

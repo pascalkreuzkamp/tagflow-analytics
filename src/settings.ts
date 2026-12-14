@@ -1,7 +1,7 @@
 export interface TagFlowSettings {
 	/** Vault path of the project note (schema, gaps, presets). */
 	projectPath: string;
-	/** Vault path of extraction_all.json (main data source, read only). */
+	/** Vault path of the legacy extraction_all.json (read only; fallback until notes exist; "" = none). */
 	extractionPath: string;
 	/** Vault folder with the ZotFlow paper notes (read only). */
 	notesFolder: string;
@@ -32,6 +32,10 @@ export interface TagFlowSettings {
 	readDone: string[];
 	readActive: string[];
 	readSkip: string[];
+	/** Opt-in for network access (Zotero Web API, citation sources). Off by default. */
+	allowNetwork: boolean;
+	/** Zotero API key with write access, entered by the user. */
+	zoteroApiKey: string;
 }
 
 const REVIEW_DIR =
@@ -56,6 +60,8 @@ export const DEFAULT_SETTINGS: TagFlowSettings = {
 	readDone: ["Read"],
 	readActive: ["Reading", "Skimmed", "To Summarize"],
 	readSkip: ["Not Reading"],
+	allowNetwork: false,
+	zoteroApiKey: "",
 };
 
 /** Keep only known keys (old 1.x data.json contains obsolete fields) and validate ranges. */
@@ -84,6 +90,8 @@ export function sanitizeSettings(raw: unknown): TagFlowSettings {
 	}
 	if (typeof src.showExcluded === "boolean") out.showExcluded = src.showExcluded;
 	if (typeof src.tagFacet === "boolean") out.tagFacet = src.tagFacet;
+	if (typeof src.allowNetwork === "boolean") out.allowNetwork = src.allowNetwork;
+	str("zoteroApiKey");
 	num("thinThreshold", 0, 50);
 	num("graphK", 1, 30);
 	num("graphMinSimilarity", 0, 1);
@@ -93,7 +101,6 @@ export function sanitizeSettings(raw: unknown): TagFlowSettings {
 	if (Array.isArray(src.tagNamespaces)) {
 		out.tagNamespaces = src.tagNamespaces.filter((x): x is string => typeof x === "string" && x.trim() !== "").map((x) => x.trim());
 	}
-	if (!out.extractionPath) out.extractionPath = DEFAULT_SETTINGS.extractionPath;
 	return out;
 }
 

@@ -1,6 +1,7 @@
 import { Plugin, WorkspaceLeaf } from "obsidian";
 import { DEFAULT_SETTINGS, TagFlowSettings, sanitizeSettings } from "./src/settings";
 import { TagFlowSettingTab } from "./src/ui/SettingsTab";
+import { ImportModal } from "./src/ui/ImportModal";
 import { DataService } from "./src/DataService";
 import { ResearchView, VIEW_TYPE_RESEARCH } from "./src/ui/ResearchView";
 
@@ -27,6 +28,14 @@ export default class TagFlowPlugin extends Plugin {
 			id: "reload-research-data",
 			name: "Daten neu laden",
 			callback: () => void this.data.reload(),
+		});
+		this.addCommand({
+			id: "push-extractions-to-zotero",
+			name: "Extraktionen nach Zotero übertragen",
+			callback: async () => {
+				await this.data.ensureLoaded();
+				new ImportModal(this.app, this).open();
+			},
 		});
 		this.addSettingTab(new TagFlowSettingTab(this.app, this));
 	}
