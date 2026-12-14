@@ -16,7 +16,7 @@ export function lwmProject(): Project {
 		subcollectionsAs: "topic",
 		description: "Systematisches Mapping Review zu Kompression, Robustheit und Evaluation latenter World Models für die Planung.",
 		schema: LWM_SCHEMA,
-		criteria: { include: [], exclude: [] },
+		criteria: { include: [], exclude: [], rules: [] },
 		config: lwmConfig(),
 	};
 }

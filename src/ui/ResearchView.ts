@@ -8,6 +8,7 @@ import { MatrixTab } from "./MatrixTab";
 import { NeighborsTab } from "./NeighborsTab";
 import { TimelineTab } from "./TimelineTab";
 import { ReadingTab } from "./ReadingTab";
+import { SchemaTab } from "./SchemaTab";
 import type { Session } from "./Session";
 import { isProjectNote } from "../data/project";
 
@@ -28,6 +29,7 @@ const TABS: { id: TabId; label: string }[] = [
 	{ id: "neighbors", label: "Nachbarn" },
 	{ id: "reading", label: "Lesen" },
 	{ id: "time", label: "Zeit" },
+	{ id: "schema", label: "Schema" },
 ];
 
 /** Centre view: project bar and the analysis tabs. Filter and paper live in the sidebars. */
@@ -165,6 +167,7 @@ export class ResearchView extends ItemView {
 				id === "graph" ? new GraphTab(ctx) :
 				id === "neighbors" ? new NeighborsTab(ctx) :
 				id === "reading" ? new ReadingTab(ctx) :
+				id === "schema" ? new SchemaTab(ctx) :
 				new TimelineTab(ctx);
 			tab.mount(el);
 			t = { tab, el };

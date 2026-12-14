@@ -16,8 +16,11 @@ export interface Yaml {
 }
 
 export interface ScreeningCriteria {
+	/** Inclusion criteria; "IC1: text" keeps its code. */
 	include: string[];
 	exclude: { id: string; text: string }[];
+	/** Decision rules for borderline cases, id → text. */
+	rules: { id: string; text: string }[];
 }
 
 export interface Project {
@@ -85,6 +88,24 @@ export function readBlocks(md: string, yaml: Yaml): { frontmatter: Obj; blocks: 
 	return { frontmatter, blocks, errors };
 }
 
+/** The criteria block: include list, exclude and rules as maps (id → text) or lists. */
+export function parseCriteria(raw: unknown): ScreeningCriteria {
+	const cr = isObj(raw) ? raw : {};
+	const entries = (v: unknown, prefix: string) =>
+		isObj(v)
+			? Object.entries(v).map(([id, text]) => ({ id, text: str(text) }))
+			: Array.isArray(v)
+			? v.map((t, i) => ({ id: `${prefix}${i + 1}`, text: str(t) }))
+			: [];
+	return {
+		include: Array.isArray(cr.include)
+			? cr.include.map(str).filter(Boolean)
+			: entries(cr.include, "IC").map((e) => `${e.id}: ${e.text}`),
+		exclude: entries(cr.exclude, "EC"),
+		rules: entries(cr.rules, "R"),
+	};
+}
+
 export function isProjectNote(frontmatter: Obj | undefined): boolean {
 	return !!frontmatter && frontmatter["tagflow-project"] === true;
 }
@@ -96,15 +117,7 @@ export function parseProjectNote(md: string, yaml: Yaml, fallbackName = ""): { p
 	errors.push(...se);
 	// Config entries are validated against the fields of this project.
 	applySchema(schema);
-	const cr = isObj(blocks.criteria) ? blocks.criteria : {};
-	const criteria: ScreeningCriteria = {
-		include: Array.isArray(cr.include) ? cr.include.map(str).filter(Boolean) : [],
-		exclude: isObj(cr.exclude)
-			? Object.entries(cr.exclude).map(([id, text]) => ({ id, text: str(text) }))
-			: Array.isArray(cr.exclude)
-			? cr.exclude.map((t, i) => ({ id: `E${i + 1}`, text: str(t) }))
-			: [],
-	};
+	const criteria = parseCriteria(blocks.criteria);
 	const raw: Obj = {};
 	if (blocks.groups !== undefined) raw.groups = blocks.groups ?? {};
 	if (blocks.gaps !== undefined) raw.gaps = blocks.gaps ?? [];
@@ -141,6 +154,7 @@ export function projectBlocks(p: Project): Record<Section, unknown> {
 		criteria: {
 			include: p.criteria.include,
 			exclude: Object.fromEntries(p.criteria.exclude.map((e) => [e.id, e.text])),
+			...(p.criteria.rules.length ? { rules: Object.fromEntries(p.criteria.rules.map((r) => [r.id, r.text])) } : {}),
 		},
 		groups: p.config.groups,
 		gaps: p.config.gaps,

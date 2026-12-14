@@ -5,6 +5,7 @@ import { Notice } from "obsidian";
 import { ViewContext, button, paperLine, select, topicChip, valueLabel, yearLabel } from "./common";
 import { Annotation, NoteRegion, otherRegions } from "../data/zotflow";
 import { ExtractionEditor, emptyRecord } from "./ExtractionEditor";
+import { checkRecord, renderIssues, renderPromptLinks } from "./promptActions";
 
 type SortKey = "year" | "topic" | "title" | "similarity";
 
@@ -159,12 +160,14 @@ export class DetailPanel {
 			});
 			const ex = state.notes.get(p.key)?.extraction;
 			if (ex && p.note) button(head, "In Notiz", () => ctx.openNote(p, false, ex.line));
+			renderPromptLinks(sec, ctx, project, p, base);
+			if (base && base.schemaVersion !== null) renderIssues(sec, checkRecord(project, base));
 		}
 		if (project && this.editing === p.key) {
 			const box = sec.createDiv();
 			new ExtractionEditor(
 				box,
-				project.schema,
+				{ app: ctx.app, yaml: ctx.plugin.data.yaml, project },
 				base ?? emptyRecord(project.name, project.schema),
 				async (r) => {
 					await ctx.plugin.data.saveExtraction(p.key, r);

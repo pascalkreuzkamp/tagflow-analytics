@@ -9,7 +9,7 @@ import { runZotflowSync } from "./zotero/sync";
 import { parseExtractionBlock } from "./data/extraction";
 import { applySchema } from "./data/fields";
 import { buildProjectCorpus, noteMetaFromFrontmatter } from "./data/loader";
-import { Project, Yaml, parseProjectNote, renderProjectNote } from "./data/project";
+import { Project, Section, Yaml, parseProjectNote, renderProjectNote } from "./data/project";
 import type { ProjectSchema } from "./data/schema";
 import { ParsedNote, assembleEntries, findExtraction, membership, parseSourceNoteBody } from "./data/zotflow";
 import { applyGroups } from "./data/query";
@@ -320,6 +320,21 @@ export class DataService {
 		const errors = applyGroups(this.state.corpus, config.groups);
 		this.state.problems = this.state.problems.filter((p) => !p.startsWith("Konfiguration")).concat(errors);
 		this.notify(this.state, []);
+	}
+
+	/**
+	 * Save schema and/or criteria of the project note (frontmatter follows the
+	 * schema version), then reload, since the schema changes the whole corpus.
+	 */
+	async saveProject(project: Project, sections: Section[]): Promise<void> {
+		if (!this.state?.project) throw new Error("Kein Projekt geladen.");
+		const path = this.state.configPath;
+		this.assertWritable(path);
+		const prev = (await this.app.vault.adapter.exists(path)) ? await this.app.vault.adapter.read(path) : undefined;
+		const text = renderProjectNote(project, this.yaml, prev, sections);
+		this.lastProjectText = text;
+		await this.app.vault.adapter.write(path, text);
+		await this.reload();
 	}
 
 	/**

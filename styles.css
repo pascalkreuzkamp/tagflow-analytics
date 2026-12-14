@@ -1352,3 +1352,44 @@
 .tagflow-research .tf-more-head .tf-facet-title {
 	color: var(--text-muted);
 }
+
+/* M6: prompts, checks, schema editor */
+.tagflow-research .tf-num { text-align: right; font-variant-numeric: tabular-nums; }
+.tagflow-research .tf-nowrap { white-space: nowrap; }
+.tagflow-research .tf-warn { color: var(--text-warning); }
+
+.tagflow-research .tf-prompt-links { margin: var(--size-2-2) 0; }
+.tagflow-research .tf-prompt-links a { color: var(--text-accent); }
+
+.tf-issues-box { margin: var(--size-2-2) 0; font-size: var(--font-ui-small); }
+.tf-issues-box summary { color: var(--text-warning); cursor: pointer; }
+.tf-issues { margin: var(--size-2-1) 0; padding-left: var(--size-4-4); font-size: var(--font-ui-small); }
+.tf-issues li.is-error { color: var(--text-error); }
+
+.tf-text-modal { width: min(820px, 92vw); }
+.tf-text-modal .tf-text-area {
+	width: 100%;
+	font-family: var(--font-monospace);
+	font-size: var(--font-ui-smaller);
+	margin: var(--size-2-3) 0;
+}
+
+.tf-field-modal { width: min(760px, 94vw); }
+.tf-field-modal .tf-fm-row { display: flex; flex-direction: column; gap: var(--size-2-1); margin-bottom: var(--size-2-3); }
+.tf-field-modal .tf-fm-row label,
+.tf-field-modal .tf-fm-values > label { font-size: var(--font-ui-small); color: var(--text-muted); }
+.tf-field-modal .tf-fm-area { min-height: 3.5em; width: 100%; }
+.tf-field-modal .tf-fm-table { width: 100%; border-collapse: collapse; margin: var(--size-2-2) 0; }
+.tf-field-modal .tf-fm-table td { padding: 2px 4px; }
+.tf-field-modal .tf-fm-table input[type="text"] { width: 100%; }
+.tf-field-modal .tf-fm-flags { display: flex; flex-wrap: wrap; gap: var(--size-2-3) var(--size-4-4); margin: var(--size-2-3) 0; }
+.tf-field-modal .tf-fm-error { color: var(--text-error); min-height: 1.2em; }
+
+.tagflow-research .tf-schema-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--size-2-3); }
+.tagflow-research .tf-schema-table { border-collapse: collapse; font-size: var(--font-ui-small); margin: var(--size-2-3) 0; }
+.tagflow-research .tf-schema-table th,
+.tagflow-research .tf-schema-table td { padding: 3px 6px; border-bottom: 1px solid var(--background-modifier-border); text-align: left; }
+.tagflow-research .tf-schema-table th { color: var(--text-muted); font-weight: var(--font-semibold); }
+.tagflow-research .tf-weights { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--size-2-2) var(--size-4-4); margin: var(--size-2-3) 0; }
+.tagflow-research .tf-weight { display: flex; justify-content: space-between; align-items: center; gap: var(--size-2-3); font-size: var(--font-ui-small); }
+.tagflow-research .tf-weight input { width: 5em; }

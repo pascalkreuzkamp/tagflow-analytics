@@ -41,6 +41,10 @@ export interface SchemaField {
 	role: FieldRole | null;
 	/** Ask for an evidence quote in the prompt. */
 	evidence: boolean;
+	/** Part of the extraction prompt; false for fields the user fills (e.g. the search source). */
+	ask: boolean;
+	/** Schema version in which the field was added or its values last changed. */
+	since: number;
 }
 
 export interface ProjectSchema {
@@ -106,6 +110,8 @@ export function makeField(id: string, partial: Partial<SchemaField> = {}): Schem
 		prompt: partial.prompt ?? "",
 		role: partial.role ?? null,
 		evidence: partial.evidence ?? type !== "text",
+		ask: partial.ask ?? true,
+		since: partial.since ?? 1,
 	};
 }
 
@@ -154,6 +160,8 @@ export function parseSchema(raw: unknown, version = 1): { schema: ProjectSchema;
 				prompt: str(d.prompt),
 				role: ROLES.includes(role) ? role : null,
 				evidence: bool(d.evidence),
+				ask: bool(d.ask),
+				since: Number.isInteger(d.since) && (d.since as number) > 0 ? (d.since as number) : undefined,
 			})
 		);
 		seen.add(id);
@@ -189,6 +197,8 @@ export function schemaToObject(schema: ProjectSchema): Record<string, Obj> {
 		if (f.facet !== def.facet) o.facet = f.facet;
 		if (f.matrix !== def.matrix) o.matrix = f.matrix;
 		if (f.evidence !== def.evidence) o.evidence = f.evidence;
+		if (f.ask !== def.ask) o.ask = f.ask;
+		if (f.since !== def.since) o.since = f.since;
 		if (f.prompt) o.prompt = f.prompt;
 		out[f.id] = o;
 	}

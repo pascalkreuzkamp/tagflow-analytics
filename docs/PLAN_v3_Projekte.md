@@ -73,6 +73,12 @@ evidence:
 
 Frontmatter: `tagflow-project: true`, `library`, `collection`, `subcollections_as`, `schema_version`. Abschnitte mit je einem YAML-Block: `fields`, `gaps`, `planned_paper`, `groups`, `presets`, `matrix_presets`, `weights`, `criteria` (Ein-/Ausschluss für den Screening-Prompt). Prosa daneben ist erlaubt und bleibt beim Speichern erhalten.
 
+### Felddefinition (Block `tagflow-fields`)
+
+Je Feld: `short`, `label`, `type` (`single`, `multi`, `text`, `number`, `object`), `values` (Liste oder Map Wert → Beschreibung), `null`, `keys` (bei `object`), `codes`, `aliases` (alter Wert → neuer Wert), `prompt` (Frage im Extraktions-Prompt), `evidence` (Beleg verlangen), `ask` (im Prompt abfragen, Standard `true`), `facet` (`true` oben im Filter, `more` unter „Weitere Felder“, `false` kein Filter), `matrix`, `role`, `since` (Schema-Version der letzten Änderung von Typ, Werten oder Schlüsseln; Paper mit älterer `schema_version` bekommen einen Nachtrag-Prompt).
+
+Kriterien (Block `tagflow-criteria`): `include` (Liste „IC1: …“), `exclude` (Map Code → Text), `rules` (Map Code → Text).
+
 ### ZotFlow-Vorlage
 
 Frontmatter zusätzlich `extra` (schon eingerichtet) und `collections: {{ item.itemPaths | json }}`.

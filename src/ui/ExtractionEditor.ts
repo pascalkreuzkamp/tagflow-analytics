@@ -1,5 +1,10 @@
+import type { App } from "obsidian";
 import type { ExtractionRecord } from "../data/extraction";
+import type { Project, Yaml } from "../data/project";
 import type { ProjectSchema, SchemaField } from "../data/schema";
+import { mergeRecord, parsePastedExtraction } from "../data/validate";
+import { checkRecord, renderIssues } from "./promptActions";
+import { PasteModal } from "./TextModal";
 
 type Obj = Record<string, unknown>;
 const isObj = (v: unknown): v is Obj => !!v && typeof v === "object" && !Array.isArray(v);
@@ -12,15 +17,34 @@ const list = (v: unknown): string[] => (Array.isArray(v) ? v.map(str).filter(Boo
  */
 export class ExtractionEditor {
 	private draft: ExtractionRecord;
+	private schema: ProjectSchema;
 
 	constructor(
 		private root: HTMLElement,
-		private schema: ProjectSchema,
+		private env: { app: App; yaml: Yaml; project: Project },
 		base: ExtractionRecord,
 		private onSave: (r: ExtractionRecord) => Promise<void>,
 		private onCancel: () => void
 	) {
+		this.schema = env.project.schema;
 		this.draft = JSON.parse(JSON.stringify(base)) as ExtractionRecord;
+	}
+
+	/** Paste an LLM answer: its fields replace those of the draft. */
+	paste() {
+		new PasteModal(
+			this.env.app,
+			"YAML einfügen",
+			"Antwort des LLM einfügen (der ```yaml-Block reicht). Felder aus der Antwort ersetzen die im Formular; gespeichert wird erst mit „In Zotero speichern“.",
+			(text) => {
+				const { record, errors, full } = parsePastedExtraction(text, this.env.yaml);
+				if (!record) return errors;
+				if (record.project && record.project !== this.env.project.name) return [`Die Antwort gehört zu Projekt „${record.project}“.`];
+				this.draft = mergeRecord(this.draft, record, full);
+				this.render();
+				return [];
+			}
+		).open();
 	}
 
 	render() {
@@ -28,6 +52,9 @@ export class ExtractionEditor {
 		root.empty();
 		root.addClass("tf-editor");
 		const d = this.draft;
+		const top = root.createDiv({ cls: "tf-ed-bar" });
+		top.createEl("button", { text: "YAML einfügen" }).addEventListener("click", () => this.paste());
+		renderIssues(root, checkRecord(this.env.project, this.result()), true);
 		const inc = root.createDiv({ cls: "tf-ed-row" });
 		const cb = inc.createEl("input", { type: "checkbox" });
 		cb.checked = d.included;

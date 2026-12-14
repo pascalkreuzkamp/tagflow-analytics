@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { beforeAll, describe, expect, it } from "vitest";
-import { installDomHelpers } from "./mocks/obsidian";
+import { Modal, installDomHelpers } from "./mocks/obsidian";
 import { DataService } from "../src/DataService";
 import { DEFAULT_SETTINGS } from "../src/settings";
 import { ResearchView } from "../src/ui/ResearchView";
@@ -65,8 +65,16 @@ describe("UI smoke test (jsdom)", () => {
 	let view: ResearchView;
 	const errors: unknown[] = [];
 
+	const modals: Modal[] = [];
 	beforeAll(async () => {
 		installDomHelpers();
+		// modals render into the document so the test can click in them
+		const open = Modal.prototype.open;
+		Modal.prototype.open = function (this: Modal) {
+			modals.push(this);
+			document.body.appendChild(this.contentEl);
+			open.call(this);
+		};
 		window.addEventListener("error", (e) => errors.push(e.error));
 		(globalThis as unknown as { ResizeObserver: unknown }).ResizeObserver = class {
 			observe() {}
@@ -247,6 +255,72 @@ describe("UI smoke test (jsdom)", () => {
 		expect(bars.every((r) => r.getAttribute("data-topic-idx") !== null)).toBe(true);
 		expect(new Set(bars.map((r) => r.getAttribute("data-topic-idx"))).size).toBe(11);
 		expect(root().querySelectorAll(".tf-chart-legend [data-topic-idx]").length).toBe(11);
+	});
+
+	const lastModal = () => modals[modals.length - 1].contentEl;
+	const buttonIn = (el: Element, label: string) => [...el.querySelectorAll("button")].find((b) => b.textContent === label);
+
+	it("Paper: Prompt-Links und Prüfung", () => {
+		session.store.select("ZD8V43VJ");
+		const right = root().querySelector(".tf-right") as HTMLElement;
+		const links = right.querySelector(".tf-prompt-links") as HTMLElement;
+		expect(links.textContent).toContain("Extraktion");
+		click([...links.querySelectorAll("a")].find((a) => a.textContent === "Extraktion"));
+		const prompt = (lastModal().querySelector("textarea") as HTMLTextAreaElement).value;
+		expect(prompt).toContain("Zotero key: ZD8V43VJ");
+		expect(prompt).toContain("### D4_efficiency_method");
+		expect(prompt).toContain("## Answer template");
+		lastModal().remove();
+		session.store.select(null);
+	});
+
+	it("Bearbeiten: YAML einfügen übernimmt Felder in das Formular", async () => {
+		const tick = () => new Promise((r) => setTimeout(r, 0));
+		session.store.select("ZD8V43VJ");
+		const right = root().querySelector(".tf-right") as HTMLElement;
+		click(buttonIn(right, "Bearbeiten"));
+		click(buttonIn(right, "YAML einfügen"));
+		const modal = lastModal();
+		const ta = modal.querySelector("textarea") as HTMLTextAreaElement;
+		ta.value = "```yaml\nproject: anderes Projekt\nD15_code: announced\n```";
+		click(buttonIn(modal, "Übernehmen"));
+		await tick();
+		expect(modal.textContent).toContain("anderes Projekt");
+		ta.value = "Antwort:\n```yaml\nschema_version: 1\nD15_code: announced\n```";
+		click(buttonIn(modal, "Übernehmen"));
+		await tick();
+		modal.remove();
+		const sel = [...right.querySelectorAll(".tf-ed-field")].find((f) => f.textContent?.startsWith("D15"))?.querySelector("select") as HTMLSelectElement;
+		expect(sel.value).toBe("announced");
+		click(buttonIn(right, "Abbrechen"));
+		session.store.select(null);
+	});
+
+	it("Schema: Tabelle, Prüfung, Feld umbenennen legt Alias an und erhöht die Version", async () => {
+		click(root().querySelector('.tf-tab[data-tab="schema"]'));
+		const pane = root().querySelector(".tf-pane-schema") as HTMLElement;
+		const project = session.data().project!;
+		expect(pane.querySelectorAll(".tf-schema-table tbody tr")).toHaveLength(project.schema.fields.length);
+		expect(pane.textContent).toContain(`Version ${project.schema.version}`);
+		expect(pane.textContent).toContain("Prüfung der Extraktionen");
+		const row = [...pane.querySelectorAll(".tf-schema-table tbody tr")].find((r) => r.querySelector("strong")?.textContent === "D15") as HTMLElement;
+		click(buttonIn(row, "Bearbeiten"));
+		const modal = lastModal();
+		const input = [...modal.querySelectorAll(".tf-fm-table input")].find((i) => (i as HTMLInputElement).value === "announced") as HTMLInputElement;
+		input.value = "announced only";
+		input.dispatchEvent(new Event("input"));
+		click(buttonIn(modal, "Speichern"));
+		await new Promise((r) => setTimeout(r, 20));
+		modal.remove();
+		expect(writes).toContain(PROJECT_NOTE);
+		const note = files.get(PROJECT_NOTE) as string;
+		expect(note).toContain("schema-version: 2");
+		expect(note).toMatch(/aliases:\n\s+announced: announced only/);
+		const s = session.data();
+		expect(s.project?.schema.version).toBe(2);
+		expect(s.project?.schema.fields.find((f) => f.short === "D15")?.since).toBe(2);
+		// existing values count under the new name
+		expect(s.corpus.papers.filter((p) => p.raw.D15_code?.includes("announced only")).length).toBe(29);
 	});
 
 	it("schreibt nie in die Extraktion", () => {
