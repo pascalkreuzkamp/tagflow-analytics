@@ -120,3 +120,16 @@ describe("Anhänge", () => {
 		]);
 	});
 });
+
+describe("renamed collections", () => {
+	it("names the collections next to a collection no note is in", async () => {
+		const { collectionPathsOf, missingCollectionHint } = await import("../src/data/zotflow");
+		const seen = new Set(collectionPathsOf(["My Library/R/06/03 By Topic/E1 x/", "My Library/R/06/03 By Topic/", "My Library/R/06/01 Foundations/", "My Library/R/06/"]));
+		expect(seen.has("R/06/03 By Topic")).toBe(true);
+		expect(missingCollectionHint("R/06/03 By Topic", seen)).toBeNull();
+		expect(missingCollectionHint("R/06/03 Korpus nach Thema", seen)).toBe(
+			'No ZotFlow note is in the collection "R/06/03 Korpus nach Thema". Collections in "R/06": R/06/01 Foundations, R/06/03 By Topic. If it was renamed in Zotero, change it in the project note.'
+		);
+		expect(missingCollectionHint("anything", new Set())).toBeNull();
+	});
+});

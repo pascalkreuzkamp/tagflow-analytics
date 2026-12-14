@@ -26,7 +26,7 @@ import { applySchema } from "./data/fields";
 import { buildProjectCorpus, noteMetaFromFrontmatter } from "./data/loader";
 import { Project, Section, Yaml, parseProjectNote, renderProjectNote } from "./data/project";
 import type { ProjectSchema } from "./data/schema";
-import { ParsedNote, assembleEntries, findExtraction, membership, parseSourceNoteBody } from "./data/zotflow";
+import { ParsedNote, assembleEntries, collectionPathsOf, findExtraction, membership, missingCollectionHint, parseSourceNoteBody } from "./data/zotflow";
 import { applyGroups } from "./data/query";
 import { resolveCitationsPath, resolveConfigPath } from "./settings";
 import type { Corpus, NoteMeta, TagflowConfig } from "./types";
@@ -82,6 +82,8 @@ export class DataService {
 	/** Works added to Zotero in this session, hidden until ZotFlow brought their notes. */
 	readonly addedWorks = new Set<string>();
 	private lastCitationsText: string | null = null;
+	/** Collection paths found in the notes of the last load. */
+	private seenCollections = new Set<string>();
 	readonly yaml: Yaml = { parse: (s) => parseYaml(s), stringify: (v) => stringifyYaml(v) };
 
 	constructor(private plugin: TagFlowPlugin) {}
@@ -171,6 +173,13 @@ export class DataService {
 			context: this.settings.showExcluded ? project?.context ?? [] : [],
 		});
 		problems.push(...assembled.problems);
+		if (project) {
+			const hints = [
+				missingCollectionHint(project.collection, this.seenCollections),
+				...(project.context ?? []).map((c) => missingCollectionHint(c.collection, this.seenCollections, `context collection (${c.label})`)),
+			];
+			problems.push(...hints.filter((h): h is string => h !== null));
+		}
 		const entries = assembled.entries;
 		const corpus = buildProjectCorpus(entries, schema, {
 			includeExcluded: this.settings.showExcluded,
@@ -252,6 +261,7 @@ export class DataService {
 		const prefix = folder === "/" || folder === "" ? "" : folder + "/";
 		const out: ParsedNote[] = [];
 		const library: LibraryEntry[] = [];
+		const seen = new Set<string>();
 		for (const f of this.app.vault.getMarkdownFiles()) {
 			if (prefix && !f.path.startsWith(prefix)) continue;
 			let fm = this.app.metadataCache.getFileCache(f)?.frontmatter as Record<string, unknown> | undefined;
@@ -263,12 +273,14 @@ export class DataService {
 			}
 			const meta = noteMetaFromFrontmatter(f.path, fm, this.settings.readStatusField);
 			if (meta) library.push(libraryEntry(meta));
+			for (const c of collectionPathsOf(meta?.collections ?? [])) seen.add(c);
 			if (!meta || !wanted(meta)) continue;
 			text = text ?? (await this.app.vault.cachedRead(f));
 			const body = parseSourceNoteBody(text);
 			out.push({ meta, body, extraction: project ? findExtraction(body, project, this.yaml) : null });
 		}
 		this.libraryEntries = library;
+		this.seenCollections = seen;
 		return out;
 	}
 

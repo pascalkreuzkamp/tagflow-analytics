@@ -209,6 +209,24 @@ export function membership(paths: string[], collection: string): string | null {
 	return found;
 }
 
+/** Collection paths without the library part ("Lib/a/b/" → "a/b"), as the project note writes them. */
+export function collectionPathsOf(paths: string[]): string[] {
+	return paths.map((p) => p.split("/").filter(Boolean).slice(1).join("/")).filter(Boolean);
+}
+
+/**
+ * Message for a project collection no note is in (renamed or moved in
+ * Zotero), naming the collections that do exist next to it. Null if fine.
+ */
+export function missingCollectionHint(collection: string, seen: Set<string>, what = "collection"): string | null {
+	const want = collection.replace(/^\/+|\/+$/g, "");
+	if (!want || seen.size === 0 || seen.has(want)) return null;
+	const parent = want.includes("/") ? want.slice(0, want.lastIndexOf("/")) : "";
+	const siblings = [...seen].filter((s) => (parent ? s.startsWith(parent + "/") && !s.slice(parent.length + 1).includes("/") : !s.includes("/"))).sort();
+	const there = siblings.length ? ` Collections in "${parent || "the library"}": ${siblings.join(", ")}.` : "";
+	return `No ZotFlow note is in the ${what} "${want}".${there} If it was renamed in Zotero, change it in the project note.`;
+}
+
 /** A ZotFlow note with its parsed body. */
 export interface ParsedNote {
 	meta: NoteMeta;
