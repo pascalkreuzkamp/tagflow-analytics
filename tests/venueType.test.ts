@@ -19,6 +19,12 @@ describe("venue type", () => {
 		[{ venue: "arXiv", reviewStatus: "peer-reviewed" }, "unknown"],
 		[{ venue: "", publication: "Knowledge-Based Systems", itemType: "journalArticle" }, "journal"],
 		[{ itemType: "conferencePaper" }, "conference"],
+		// Zotero knows the published version, the extraction read the arXiv PDF
+		[{ venue: "arXiv", publication: "2026 IEEE International Conference on Robotics and Automation (ICRA)", itemType: "conferencePaper", reviewStatus: "preprint" }, "conference"],
+		[{ venue: "arXiv", publication: "Association for Computing Machinery", itemType: "conferencePaper", reviewStatus: "preprint" }, "conference"],
+		[{ venue: "Preprint (arXiv:2602.01780v4)", publication: "ML Research Press", itemType: "conferencePaper", reviewStatus: "preprint" }, "conference"],
+		[{ venue: "arXiv", publication: "Advanced Robotics", itemType: "journalArticle", reviewStatus: "preprint" }, "journal"],
+		[{ venue: "arXiv:2611.1v1", publication: "arXiv", itemType: "journalArticle", reviewStatus: "preprint" }, "preprint"],
 		[{ itemType: "thesis" }, "other"],
 		[{}, "unknown"],
 	] as const)("%j → %s", (input, want) => {

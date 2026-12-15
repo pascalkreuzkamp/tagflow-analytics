@@ -53,22 +53,32 @@ const ITEM_TYPES: Record<string, VenueType> = {
 };
 
 /**
- * The extracted venue decides first, then Zotero's publication. The review
- * status breaks ties with the preprint server: an arXiv paper the extraction
- * calls a preprint stays one (a conference template is no acceptance), one it
- * marks as peer-reviewed is "unknown" (published, venue not named). Zotero's item type is the last resort: "journalArticle" counts
- * only with a publication that is no preprint server.
+ * Order of evidence:
+ * 1. "submitted to" / "under review" in the extracted venue: preprint.
+ * 2. A journal, conference, workshop or other venue the extraction names.
+ *    An arXiv venue of a paper the extraction calls a preprint counts as
+ *    preprint here (a conference template in the PDF is no acceptance).
+ * 3. The same from Zotero's publication; then Zotero's item type
+ *    "conferencePaper". Zotero often knows the published version while the
+ *    extraction read the arXiv PDF, so this beats a preprint hint.
+ * 4. A preprint hint: preprint, or "unknown" if the extraction says
+ *    peer-reviewed (published, venue not named).
+ * 5. "journalArticle" with a publication that is no preprint server: journal.
  */
 export function venueType(v: VenueInput): VenueType {
-	const fromVenue = typeOfText(v.venue ?? "");
-	const fromPub = typeOfText(v.publication ?? "");
-	const peer = /^peer[- ]?reviewed$/i.test((v.reviewStatus ?? "").trim());
-	const t = fromVenue ?? fromPub;
-	const onServer = [v.venue ?? "", v.publication ?? ""].some((x) => SERVER.test(x) || PREPRINT.test(x));
-	if (/^preprint$/i.test((v.reviewStatus ?? "").trim()) && onServer && t !== "workshop") return "preprint";
-	if (t === "preprint" && peer && !NOT_YET.test(v.venue ?? "")) return fromPub && fromPub !== "preprint" ? fromPub : "unknown";
-	if (t) return t;
-	const it = v.itemType ?? "";
-	if (it === "journalArticle") return (v.publication ?? "").trim() ? "journal" : "unknown";
-	return ITEM_TYPES[it] ?? "unknown";
+	const venue = v.venue ?? "";
+	const pub = v.publication ?? "";
+	const review = (v.reviewStatus ?? "").trim().toLowerCase();
+	if (NOT_YET.test(venue)) return "preprint";
+	const onServer = (x: string) => SERVER.test(x) || PREPRINT.test(x);
+	let fromVenue = typeOfText(venue);
+	if (review === "preprint" && onServer(venue) && fromVenue !== "workshop") fromVenue = "preprint";
+	const fromPub = typeOfText(pub);
+	const published = (t: VenueType | null) => t !== null && t !== "preprint";
+	if (published(fromVenue)) return fromVenue as VenueType;
+	if (published(fromPub)) return fromPub as VenueType;
+	if (v.itemType === "conferencePaper") return "conference";
+	if (fromVenue === "preprint" || fromPub === "preprint") return /^peer[- ]?reviewed$/.test(review) ? "unknown" : "preprint";
+	if (v.itemType === "journalArticle") return pub.trim() ? "journal" : "unknown";
+	return ITEM_TYPES[v.itemType ?? ""] ?? "unknown";
 }
