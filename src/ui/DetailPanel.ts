@@ -114,7 +114,8 @@ export class DetailPanel {
 		head.createEl("h3", { text: p.title });
 		const meta = card.createDiv({ cls: "tf-detail-meta" });
 		if (p.note?.creators.length) meta.createDiv({ text: p.note.creators.join("; ") });
-		meta.createDiv({ text: [yearLabel(p), p.venue, p.reviewStatus].filter(Boolean).join(" · ") });
+		const vt = p.values.venue_type?.[0];
+		meta.createDiv({ text: [yearLabel(p), p.venue, vt && vt !== "unknown" ? vt : "", p.reviewStatus].filter(Boolean).join(" · ") });
 		meta.createDiv({ cls: "tf-muted", text: `${p.key}${p.note?.citationKey ? " · @" + p.note.citationKey : ""} · ${p.topic || "no topic"}` });
 		meta.createDiv({
 			cls: "tf-read-status",

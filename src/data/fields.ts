@@ -29,6 +29,7 @@ const BUILTIN_TAIL: FieldDef[] = [
 	{ id: "year", short: "Year", label: "Year", facet: "more", matrix: true },
 	{ id: "inclusion", short: "Inclusion", label: "Inclusion", facet: true, matrix: false },
 	{ id: "tags", short: "Tags", label: "Zotero tags", facet: true, matrix: true },
+	{ id: "venue_type", short: "Venue type", label: "Venue type", facet: true, matrix: true },
 	{ id: "ai", short: "AI", label: "AI style", facet: true, matrix: true },
 ];
 const BUILTIN_ALIASES: Record<string, string> = {
@@ -41,6 +42,10 @@ const BUILTIN_ALIASES: Record<string, string> = {
 	reading_status: "reading",
 	favoriten: "favorite",
 	jahr: "year",
+	"venue type": "venue_type",
+	venuetype: "venue_type",
+	"venue-type": "venue_type",
+	publikationstyp: "venue_type",
 	ki: "ai",
 	ai_style: "ai",
 	ai_screening: "ai",

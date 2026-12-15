@@ -3,6 +3,7 @@ import { NO_STATUS, READING_STATUSES, readStatusFromFrontmatter } from "../analy
 import { OTHER, isInformative, isOtherValue } from "./fields";
 import type { ExtractionRecord } from "./extraction";
 import { AI_FIELD, AI_LEVELS, AI_NONE } from "./aiScreening";
+import { VENUE_TYPES, VENUE_TYPE_FIELD, venueType } from "./venueType";
 import { ProjectSchema, SchemaField, codeOf, fieldRole } from "./schema";
 
 export interface LoadOptions {
@@ -214,6 +215,10 @@ export function buildProjectCorpus(entries: SourceEntry[], schema: ProjectSchema
 		if (code) match.topic.add(code);
 
 		const one = (id: string | undefined) => (id ? text[id] || (raw[id] ?? [])[0] || "" : "");
+		raw[VENUE_TYPE_FIELD] = values[VENUE_TYPE_FIELD] = [
+			venueType({ venue: one(venueId), publication: note?.publication, itemType: note?.itemType, reviewStatus: one(statusId) }),
+		];
+		match[VENUE_TYPE_FIELD] = new Set(values[VENUE_TYPE_FIELD]);
 		const title = one(titleId) || note?.title || key;
 		const keyFinding = one(findingId);
 		const evidence = { ...(rec?.evidence ?? {}) };
@@ -264,6 +269,7 @@ export function buildProjectCorpus(entries: SourceEntry[], schema: ProjectSchema
 	order.tags = [...new Set(papers.flatMap((p) => p.values.tags))].sort();
 	const seenStatus = new Set(papers.map((p) => p.values.reading[0]));
 	const seenAi = new Set(papers.map((p) => p.values[AI_FIELD][0]));
+	order[VENUE_TYPE_FIELD] = VENUE_TYPES.filter((t) => papers.some((p) => p.values[VENUE_TYPE_FIELD][0] === t));
 	order[AI_FIELD] = [...AI_LEVELS, ...[...seenAi].filter((l) => !AI_LEVELS.includes(l) && l !== AI_NONE).sort(), AI_NONE];
 	order.reading = [...READING_STATUSES, ...[...seenStatus].filter((s) => !READING_STATUSES.includes(s) && s !== NO_STATUS).sort(), NO_STATUS];
 
@@ -297,6 +303,7 @@ export function noteMetaFromFrontmatter(path: string, fm: Record<string, unknown
 		doi: asStr(fm.doi),
 		url: asStr(fm.url),
 		publication: asStr(fm.publication),
+		itemType: asStr(fm.itemType),
 		tags: toList(fm.tags),
 		...(() => {
 			const r = readStatusFromFrontmatter(fm, readStatusField);

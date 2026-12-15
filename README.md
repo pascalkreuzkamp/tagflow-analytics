@@ -90,6 +90,10 @@ Each paper's extraction is a child note in Zotero titled **TagFlow · \<project\
 - paste an LLM answer to the extraction prompt, or
 - run **Push extractions to Zotero** for a batch, with a dry run first.
 
+### Venue type
+
+Every paper gets a **Venue type**: journal, conference, workshop, preprint, other or unknown. TagFlow derives it from the extracted venue, then from Zotero's publication and item type. "Submitted to …" and "under review" count as preprint. For an arXiv paper the extracted review status decides: a preprint stays a preprint, a peer-reviewed paper whose venue is not named is "unknown". Venue type is a facet, a matrix dimension and a code-block column and filter (`filter: {venue type: [journal, conference]}`).
+
 ### AI style screening
 
 A paper can carry an estimate of how much its prose resembles LLM-written text, produced by an external script and stored as `ai_screening` in its extraction note (score 0–1, level `low`/`medium`/`high`, corpus percentile, sub-signals and matched markers). **Add AI screening to extraction notes** reads a JSON file from the vault, either the script output (`{"KEY": {"score": …, "level": …}}`) or an extraction file with `papers[].ai_style_signals`, shows how many notes change and writes only that section. Then:

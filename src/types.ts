@@ -11,6 +11,8 @@ export interface NoteMeta {
 	doi: string;
 	url: string;
 	publication: string;
+	/** Zotero item type (journalArticle, conferencePaper, preprint …), "" if the template does not write it. */
+	itemType?: string;
 	/** Raw frontmatter tags, e.g. "#topic/E1". */
 	tags: string[];
 	/** Reading status (Reading List+), from frontmatter `read_status` or the Zotero Extra field. */
