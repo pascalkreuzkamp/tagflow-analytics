@@ -4,11 +4,12 @@
  * extraction_all.json into blocks and infers a schema from it. Pure module.
  */
 import { ProjectSchema, SchemaField, makeField } from "./schema";
+import { AiScreening, aiScreeningToObject, parseAiScreening } from "./aiScreening";
 
 export const NOTE_TITLE_PREFIX = "TagFlow · ";
 
 /** Reserved keys of a block; every other key is a field value. */
-export const RESERVED_KEYS = ["project", "schema_version", "extracted", "included", "exclusion_criterion", "evidence"];
+export const RESERVED_KEYS = ["project", "schema_version", "extracted", "included", "exclusion_criterion", "evidence", "ai_screening"];
 
 export interface ExtractionRecord {
 	project: string;
@@ -19,6 +20,8 @@ export interface ExtractionRecord {
 	/** Field id → raw value (string, list or object) as written. */
 	values: Record<string, unknown>;
 	evidence: Record<string, string>;
+	/** AI style screening (external script), null if none. */
+	aiScreening?: AiScreening | null;
 }
 
 type Obj = Record<string, unknown>;
@@ -44,6 +47,7 @@ export function parseExtractionBlock(raw: unknown): { record: ExtractionRecord |
 			exclusionCriterion: str(raw.exclusion_criterion) || null,
 			values,
 			evidence,
+			aiScreening: parseAiScreening(raw.ai_screening),
 		},
 		errors,
 	};
@@ -61,6 +65,7 @@ export function extractionToObject(r: ExtractionRecord, schema?: ProjectSchema):
 		o[k] = r.values[k];
 	}
 	if (Object.keys(r.evidence).length) o.evidence = { ...r.evidence };
+	if (r.aiScreening) o.ai_screening = aiScreeningToObject(r.aiScreening);
 	return o;
 }
 
@@ -102,6 +107,7 @@ export function legacyEntries(json: unknown, project: string, schemaVersion = 1)
 				exclusionCriterion: str(item.exclusion_criterion) || null,
 				values,
 				evidence,
+				aiScreening: parseAiScreening(item.ai_style_signals ?? item.ai_screening),
 			},
 		});
 	}
@@ -165,5 +171,6 @@ export function stableJson(v: unknown): string {
 }
 
 export function sameRecord(a: ExtractionRecord, b: ExtractionRecord): boolean {
-	return stableJson(a) === stableJson(b);
+	const norm = (r: ExtractionRecord) => ({ ...r, aiScreening: r.aiScreening ?? null });
+	return stableJson(norm(a)) === stableJson(norm(b));
 }

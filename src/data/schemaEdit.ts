@@ -7,7 +7,7 @@ import { RESERVED_KEYS } from "./extraction";
 import { ProjectSchema, SchemaField, makeField } from "./schema";
 
 const ID_RE = /^[A-Za-z][A-Za-z0-9_]*$/;
-const BUILTIN_IDS = ["topic", "reading", "group", "year", "inclusion", "tags"];
+const BUILTIN_IDS = ["topic", "reading", "group", "year", "inclusion", "tags", "ai"];
 
 /** Error message for a new field id, or null if it can be used. */
 export function fieldIdError(id: string, schema: ProjectSchema): string | null {

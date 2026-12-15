@@ -1,6 +1,7 @@
 import { FIELD_BY_ID, activeSchema, fieldLabel } from "../data/fields";
 import { PLANNED_KEY } from "../data/store";
 import type { Paper } from "../types";
+import { aiLabel } from "../data/aiScreening";
 import { Notice } from "obsidian";
 import { ViewContext, button, paperLine, select, topicChip, valueLabel, yearLabel } from "./common";
 import { Annotation, NoteRegion, otherRegions } from "../data/zotflow";
@@ -119,6 +120,17 @@ export class DetailPanel {
 			cls: "tf-read-status",
 			text: `Reading status: ${p.readStatus ? valueLabel(state, "reading", p.readStatus) : "no status"}${p.readStatusDate ? " (since " + p.readStatusDate.slice(0, 10) + ")" : ""}`,
 		});
+		if (p.ai) {
+			const ai = p.ai;
+			const box = meta.createEl("details", { cls: "tf-ai-box" });
+			const sum = box.createEl("summary", { text: "AI style:" });
+			const badge = sum.createSpan({ cls: "tf-ai-badge", text: aiLabel(ai) });
+			badge.dataset.level = ai.level;
+			const ul = box.createEl("ul");
+			if (ai.markers.length) ul.createEl("li", { text: `Markers: ${ai.markers.join(", ")}` });
+			for (const [k, v] of Object.entries(ai.signals)) ul.createEl("li", { text: `${k.replace(/_/g, " ")}: ${v}` });
+			if (ai.words !== null) ul.createEl("li", { text: `Words analysed: ${ai.words}` });
+		}
 		const flags = card.createDiv({ cls: "tf-chips" });
 		if (p.context) flags.createSpan({ cls: "tf-chip", text: `context: ${p.context}` });
 		else if (!p.included) flags.createSpan({ cls: "tf-chip tf-chip-warn", text: `excluded${p.exclusionCriterion ? ": " + p.exclusionCriterion : ""}` });

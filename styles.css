@@ -1467,3 +1467,31 @@ a.tf-work-title:hover { text-decoration: underline; }
 	max-width: 220px;
 	font-size: var(--font-ui-smaller);
 }
+
+/* ---------- AI style screening ---------- */
+.tagflow-research,
+.tf-block {
+	--tf-ai-high: var(--color-red);
+	--tf-ai-medium: var(--color-orange);
+	--tf-ai-low: var(--color-green);
+	--tf-ai-none: var(--background-modifier-border-hover);
+}
+.tagflow-research .tf-ai-swatch[data-level="high"],
+.tagflow-research .tf-ai-badge[data-level="high"] { --tf-ai: var(--tf-ai-high); }
+.tagflow-research .tf-ai-swatch[data-level="medium"],
+.tagflow-research .tf-ai-badge[data-level="medium"] { --tf-ai: var(--tf-ai-medium); }
+.tagflow-research .tf-ai-swatch[data-level="low"],
+.tagflow-research .tf-ai-badge[data-level="low"] { --tf-ai: var(--tf-ai-low); }
+.tagflow-research .tf-ai-swatch[data-level="none"] { --tf-ai: var(--tf-ai-none); }
+.tagflow-research .tf-ai-swatch { background: var(--tf-ai); }
+.tagflow-research .tf-ai-box summary { cursor: pointer; }
+.tagflow-research .tf-ai-badge {
+	display: inline-block;
+	padding: 0 6px;
+	border-radius: var(--radius-s);
+	border: 1px solid var(--tf-ai);
+	color: var(--text-normal);
+	font-size: var(--font-ui-smaller);
+	margin-left: 4px;
+}
+.tagflow-research .tf-ai-box ul { margin: 4px 0; padding-left: 18px; font-size: var(--font-ui-smaller); }

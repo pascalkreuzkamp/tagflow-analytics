@@ -2,6 +2,7 @@ import { Notice, Plugin, WorkspaceLeaf } from "obsidian";
 import { DEFAULT_SETTINGS, TagFlowSettings, sanitizeSettings } from "./src/settings";
 import { TagFlowSettingTab } from "./src/ui/SettingsTab";
 import { ImportModal } from "./src/ui/ImportModal";
+import { AiScreeningModal } from "./src/ui/AiScreeningModal";
 import { AddPaperModal } from "./src/ui/AddPaperModal";
 import { DataService } from "./src/DataService";
 import { ResearchView, VIEW_TYPE_RESEARCH } from "./src/ui/ResearchView";
@@ -51,6 +52,14 @@ export default class TagFlowPlugin extends Plugin {
 			callback: async () => {
 				await this.data.ensureLoaded();
 				new ImportModal(this.app, this).open();
+			},
+		});
+		this.addCommand({
+			id: "add-ai-screening",
+			name: "Add AI screening to extraction notes",
+			callback: async () => {
+				await this.data.ensureLoaded();
+				new AiScreeningModal(this.app, this).open();
 			},
 		});
 		this.addCommand({

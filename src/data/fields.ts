@@ -29,6 +29,7 @@ const BUILTIN_TAIL: FieldDef[] = [
 	{ id: "year", short: "Year", label: "Year", facet: "more", matrix: true },
 	{ id: "inclusion", short: "Inclusion", label: "Inclusion", facet: true, matrix: false },
 	{ id: "tags", short: "Tags", label: "Zotero tags", facet: true, matrix: true },
+	{ id: "ai", short: "AI", label: "AI style", facet: true, matrix: true },
 ];
 const BUILTIN_ALIASES: Record<string, string> = {
 	thema: "topic",
@@ -40,6 +41,9 @@ const BUILTIN_ALIASES: Record<string, string> = {
 	reading_status: "reading",
 	favoriten: "favorite",
 	jahr: "year",
+	ki: "ai",
+	ai_style: "ai",
+	ai_screening: "ai",
 };
 
 /** All fields of the active project in display order (mutated in place by applySchema). */
@@ -132,6 +136,7 @@ export function isOtherValue(v: string): boolean {
 export const DERIVED_LABELS: Record<string, Record<string, string>> = {
 	inclusion: { included: "included", excluded: "excluded" },
 	favorite: { favorite: "★ favorite" },
+	ai: { none: "not screened" },
 };
 
 /**

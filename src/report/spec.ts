@@ -31,7 +31,7 @@ export interface BlockSpec {
 	hideEmpty: boolean;
 	/** Papers */
 	columns: string[];
-	order: "year" | "title" | "author" | "key";
+	order: "year" | "title" | "author" | "key" | "ai";
 	limit: number;
 	/** Gaps: list the hits under the table. */
 	list: boolean;
@@ -69,7 +69,7 @@ const KEYS = new Set([
 	"caption",
 ]);
 
-export const PAPER_COLUMNS = ["title", "year", "topic", "authors", "venue", "key", "reading"];
+export const PAPER_COLUMNS = ["title", "year", "topic", "authors", "venue", "key", "reading", "ai"];
 const DEFAULT_COLUMNS = ["year", "topic", "title"];
 
 function strings(v: unknown): string[] {
@@ -189,7 +189,7 @@ export function parseBlockSpec(raw: unknown): { spec: BlockSpec; errors: string[
 	};
 	// "sort" means the matrix order in a matrix and the list order elsewhere.
 	if (spec.view === "matrix") spec.sort = oneOf(o.sort, ["schema", "total"] as const, "schema", "sort", errors);
-	else spec.order = oneOf(o.sort, ["year", "title", "author", "key"] as const, "year", "sort", errors);
+	else spec.order = oneOf(o.sort, ["year", "title", "author", "key", "ai"] as const, "year", "sort", errors);
 	if (spec.view === "matrix" && !spec.preset && (!spec.rows || !spec.cols)) {
 		errors.push("matrix: give a preset, or rows and cols");
 	}

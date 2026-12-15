@@ -2,6 +2,7 @@ import type { Corpus, NoteMeta, Paper } from "../types";
 import { NO_STATUS, READING_STATUSES, readStatusFromFrontmatter } from "../analysis/reading";
 import { OTHER, isInformative, isOtherValue } from "./fields";
 import type { ExtractionRecord } from "./extraction";
+import { AI_FIELD, AI_LEVELS, AI_NONE } from "./aiScreening";
 import { ProjectSchema, SchemaField, codeOf, fieldRole } from "./schema";
 
 export interface LoadOptions {
@@ -200,6 +201,8 @@ export function buildProjectCorpus(entries: SourceEntry[], schema: ProjectSchema
 		raw.tags = values.tags = tagValues(note, opts.tagNamespaces ?? []);
 		raw.reading = values.reading = [note?.readStatus ?? NO_STATUS];
 		raw.favorite = values.favorite = [];
+		const ai = rec?.aiScreening ?? null;
+		raw[AI_FIELD] = values[AI_FIELD] = [ai ? ai.level : AI_NONE];
 
 		const date = note ? parseNoteDate(note.date, note.year) : { year: null, month: null };
 		raw.year = values.year = date.year ? [String(date.year)] : [];
@@ -243,6 +246,7 @@ export function buildProjectCorpus(entries: SourceEntry[], schema: ProjectSchema
 			searchText: [key, title, keyFinding, ...Object.values(evidence)].join("\n").toLowerCase(),
 			readStatus: note?.readStatus ?? null,
 			readStatusDate: note?.readStatusDate ?? null,
+			ai,
 		};
 		papers.push(paper);
 		byKey.set(key, paper);
@@ -259,6 +263,8 @@ export function buildProjectCorpus(entries: SourceEntry[], schema: ProjectSchema
 	if (sourceId && !order[sourceId]?.length) order[sourceId] = [...new Set(papers.map((p) => p.source).filter(Boolean))].sort();
 	order.tags = [...new Set(papers.flatMap((p) => p.values.tags))].sort();
 	const seenStatus = new Set(papers.map((p) => p.values.reading[0]));
+	const seenAi = new Set(papers.map((p) => p.values[AI_FIELD][0]));
+	order[AI_FIELD] = [...AI_LEVELS, ...[...seenAi].filter((l) => !AI_LEVELS.includes(l) && l !== AI_NONE).sort(), AI_NONE];
 	order.reading = [...READING_STATUSES, ...[...seenStatus].filter((s) => !READING_STATUSES.includes(s) && s !== NO_STATUS).sort(), NO_STATUS];
 
 	return {

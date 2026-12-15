@@ -86,6 +86,14 @@ Each paper's extraction is a child note in Zotero titled **TagFlow · \<project\
 - paste an LLM answer to the extraction prompt, or
 - run **Push extractions to Zotero** for a batch, with a dry run first.
 
+### AI style screening
+
+A paper can carry an estimate of how much its prose resembles LLM-written text, produced by an external script and stored as `ai_screening` in its extraction note (score 0–1, level `low`/`medium`/`high`, corpus percentile, sub-signals and matched markers). **Add AI screening to extraction notes** reads a JSON file from the vault, either the script output (`{"KEY": {"score": …, "level": …}}`) or an extraction file with `papers[].ai_style_signals`, shows how many notes change and writes only that section. Then:
+- the paper view shows score, level and percentile, with the signals behind them;
+- **AI style** is a facet in the filter panel and a matrix dimension;
+- the graph can colour nodes by level and size them by score;
+- code blocks take `columns: [ai]` and `sort: ai` (highest score first).
+
 ## Embedding views in notes
 
 A `tagflow` code block shows a live view of the active project in any note and updates when the data changes:
@@ -106,7 +114,7 @@ filter:
 | `gap` | Gaps view: only these gaps. Papers view: the hits of these gaps. |
 | `base` | `included` (default) or `all` (also excluded and context papers, if loaded) |
 | `preset`, `rows`, `cols`, `mode`, `sort`, `hide-empty` | Matrix |
-| `columns`, `sort`, `limit` | Papers: columns such as `year`, `topic`, `authors`, `venue`, any field |
+| `columns`, `sort`, `limit` | Papers: columns such as `year`, `topic`, `authors`, `venue`, `ai`, any field; `sort`: `year`, `title`, `author`, `key`, `ai` |
 | `list` | Gaps: list the papers under the table |
 | `by`, `grain`, `from`, `max-series` | Timeline |
 | `project`, `caption` | Show the block only for this project; a title line |
@@ -123,6 +131,7 @@ You don't have to write blocks by hand: **Copy code block** in the Gaps, Matrix 
 | Reload data | Reads notes, project note and citations again (normally automatic). |
 | Add paper to Zotero by DOI | DOI, arXiv id or Semantic Scholar link → new item in the project's `inbox` collection. |
 | Push extractions to Zotero | Batch import of extraction blocks, with dry run. |
+| Add AI screening to extraction notes | Writes AI style scores from a JSON file into the extraction notes, with dry run. |
 | Export project overview to Markdown | Static export, see above. |
 
 ## Reading status (Reading List+)
@@ -136,7 +145,7 @@ Reading List+ stores the status in the Zotero **Extra** field as `Read_Status: <
 
   | Service | When | What is sent |
   | --- | --- | --- |
-  | Zotero Web API (`api.zotero.org`) | Saving an extraction, **Push extractions**, **Add paper** | Your API key, the extraction note contents, Zotero keys, the new item's metadata and collection names |
+  | Zotero Web API (`api.zotero.org`) | Saving an extraction, **Push extractions**, **Add AI screening**, **Add paper** | Your API key, the extraction note contents, Zotero keys, the new item's metadata and collection names |
   | Semantic Scholar (`api.semanticscholar.org`) | **Fetch** in the Citations tab, **Add paper** | DOIs, arXiv ids and titles of the papers |
   | OpenAlex (`api.openalex.org`) | **Fetch**, for papers without a reference list on Semantic Scholar | DOIs, titles and OpenAlex ids |
 

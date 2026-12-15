@@ -1,3 +1,4 @@
+import { aiLabel } from "../data/aiScreening";
 /**
  * Content of a ```tagflow block or of the static export, as plain strings
  * (Markdown, SVG) plus the matrix result for the live heat table. No DOM.
@@ -112,6 +113,7 @@ function sortPapers(papers: Paper[], order: BlockSpec["order"]): Paper[] {
 		title: (a, b) => a.title.localeCompare(b.title),
 		author: (a, b) => author(a).localeCompare(author(b)) || (a.year ?? 0) - (b.year ?? 0),
 		key: (a, b) => a.key.localeCompare(b.key),
+		ai: (a, b) => (b.ai?.score ?? -1) - (a.ai?.score ?? -1) || a.shortName.localeCompare(b.shortName),
 	};
 	return [...papers].sort(by[order]);
 }
@@ -134,6 +136,8 @@ function cell(p: Paper, col: string, label: Label): string {
 			return p.key;
 		case "reading":
 			return p.readStatus ?? "";
+		case "ai":
+			return p.ai ? aiLabel(p.ai) : "";
 		default: {
 			const vals = p.values[col]?.length ? p.values[col] : p.raw[col] ?? [];
 			return vals.length ? vals.map((v) => label(col, v)).join(", ") : p.text[col] ?? "";
@@ -142,7 +146,7 @@ function cell(p: Paper, col: string, label: Label): string {
 }
 
 function columnTitle(col: string): string {
-	const t: Record<string, string> = { title: "Title", year: "Year", topic: "Topic", authors: "Authors", venue: "Venue", key: "Key", reading: "Reading" };
+	const t: Record<string, string> = { title: "Title", year: "Year", topic: "Topic", authors: "Authors", venue: "Venue", key: "Key", reading: "Reading", ai: "AI style" };
 	return t[col] ?? fieldLabel(col);
 }
 

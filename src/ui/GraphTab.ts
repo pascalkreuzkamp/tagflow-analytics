@@ -6,7 +6,7 @@ import { clusterProfile, findBridges, knnEdges, labelPropagation, normalizeProfi
 import { FIELDS, FIELD_BY_ID, OTHER, clusterFields, isInformative } from "../data/fields";
 import { PLANNED_KEY, orderedValues } from "../data/store";
 import type { Paper } from "../types";
-import { ViewContext, button, checkbox, copyToClipboard, fieldLabel, labelled, readingConfig, select, setTopicIdx, slider } from "./common";
+import { ViewContext, button, checkbox, copyToClipboard, fieldLabel, labelled, readingConfig, select, setTopicIdx, slider, valueLabel } from "./common";
 import { STATE_LABELS, readingState } from "../analysis/reading";
 import { topicCode } from "../data/loader";
 import type { Tab, UpdateReason } from "./ResearchView";
@@ -61,10 +61,10 @@ export class GraphTab implements Tab {
 	private mode: Mode = "sim";
 	private dim = "D4_efficiency_method";
 	private citeLayer = false;
-	private colorBy: "topic" | "cluster" | "reading" = "topic";
+	private colorBy: "topic" | "cluster" | "reading" | "ai" = "topic";
 	private highlight = "";
 	private outside: "dim" | "remove" = "dim";
-	private size: "uniform" | "citations" | "degree" = "uniform";
+	private size: "uniform" | "citations" | "degree" | "ai" = "uniform";
 	private showBridges = true;
 	private showPlanned = true;
 	/** Bubbles around papers sharing a value: "" = off, "cluster", or a field id. */
@@ -250,10 +250,11 @@ export class GraphTab implements Tab {
 				{ value: "topic", label: "Topic" },
 				{ value: "cluster", label: "Cluster (label propagation)" },
 				{ value: "reading", label: "Reading status" },
+				{ value: "ai", label: "AI style" },
 			],
 			this.colorBy,
 			(v) => {
-				this.colorBy = v as "topic" | "cluster" | "reading";
+				this.colorBy = v as "topic" | "cluster" | "reading" | "ai";
 				this.renderLegend();
 				this.ctx.refreshDetail();
 				this.repaint();
@@ -283,10 +284,11 @@ export class GraphTab implements Tab {
 				{ value: "uniform", label: "uniform" },
 				{ value: "degree", label: "Degree" },
 				{ value: "citations", label: hasCites ? "Citations in corpus" : "Citations (no data)" },
+				{ value: "ai", label: "AI style score" },
 			],
 			this.size,
 			(v) => {
-				this.size = v as "uniform" | "citations" | "degree";
+				this.size = v as "uniform" | "citations" | "degree" | "ai";
 				this.repaint();
 			}
 		);
@@ -581,6 +583,7 @@ export class GraphTab implements Tab {
 		if (n.kind === "value") return 4 + 1.6 * Math.sqrt(n.count ?? 1);
 		if (this.size === "citations") return 3 + 1.8 * Math.sqrt(this.ctx.data().citations?.inCorpusCitations[n.id] ?? 0);
 		if (this.size === "degree") return 2.5 + 0.9 * Math.sqrt(this.degree.get(n.id) ?? 0) * 1.5;
+		if (this.size === "ai") return n.paper?.ai ? 2.5 + 9 * n.paper.ai.score : 2.5;
 		return 4;
 	}
 
@@ -590,6 +593,7 @@ export class GraphTab implements Tab {
 		if (!p) return pal.planned;
 		if (!p.included) return pal.excluded;
 		if (this.colorBy === "reading") return pal.reading[readingState(p, readingConfig(this.ctx.plugin.settings))];
+		if (this.colorBy === "ai") return aiColor(pal, p);
 		if (this.colorBy === "cluster") {
 			const c = this.clusterOf.get(p.key);
 			return c === undefined ? pal.faint : pal.cluster[c % pal.cluster.length];
@@ -1147,6 +1151,15 @@ export class GraphTab implements Tab {
 				const n = papers.filter((p) => readingState(p, cfg) === s).length;
 				sw(sec, `${STATE_LABELS[s]} (${n})`, `tf-progress-seg is-${s}`);
 			}
+		} else if (this.colorBy === "ai") {
+			const sec = el.createDiv({ cls: "tf-legend-sec" });
+			sec.createDiv({ cls: "tf-legend-title", text: "Colour = AI style" });
+			const papers = state.corpus.papers;
+			for (const l of ["high", "medium", "low", "none"] as const) {
+				const n = papers.filter((p) => (p.ai?.level ?? "none") === l).length;
+				const s = sw(sec, `${valueLabel(state, "ai", l)} (${n})`, "tf-ai-swatch");
+				s.dataset.level = l;
+			}
 		} else {
 			const sec = el.createDiv({ cls: "tf-legend-sec" });
 			sec.createDiv({ cls: "tf-legend-title", text: "Colour = cluster" });
@@ -1185,4 +1198,9 @@ export class GraphTab implements Tab {
 		}
 		other.createDiv({ cls: "tf-muted tf-small", text: "Click: detail · double-click/Ctrl-click: open note" });
 	}
+}
+
+function aiColor(pal: Palette, p: Paper): string {
+	const l = p.ai?.level;
+	return l === "high" || l === "medium" || l === "low" ? pal.ai[l] : pal.ai.none;
 }

@@ -18,6 +18,7 @@ import { Cancelled, FetchTarget, Http, fetchCitations, fetchPaperMeta, s2IdOfInp
 import { zoteroItem } from "./zotero/item";
 import { defaultConfig, parseConfig, serializeConfig } from "./data/config";
 import { ExtractionRecord, LegacyEntry, inferLegacySchema, legacyEntries, sameRecord } from "./data/extraction";
+import { AiScreening, aiScreeningsFromJson, sameAiScreening } from "./data/aiScreening";
 import { ZoteroClient } from "./zotero/ZoteroClient";
 import { extractionNoteHtml, yamlFromNoteHtml } from "./zotero/notes";
 import { runZotflowSync } from "./zotero/sync";
@@ -583,6 +584,67 @@ export class DataService {
 		runZotflowSync(this.app);
 	}
 
+	/** Read AI screening results from a JSON file in the vault. */
+	async readAiScreenings(path: string): Promise<Map<string, AiScreening>> {
+		const text = await this.app.vault.adapter.read(normalizePath(path));
+		return aiScreeningsFromJson(JSON.parse(text));
+	}
+
+	/** Which extraction notes get the AI screening, which are unchanged or cannot be written. */
+	planAiScreening(screenings: Map<string, AiScreening>): AiScreeningPlan {
+		const plan: AiScreeningPlan = { update: [], unchanged: [], notSynced: [], withoutNote: [] };
+		const s = this.state;
+		if (!s) return plan;
+		for (const [key, ai] of screenings) {
+			const ex = s.notes.get(key)?.extraction;
+			if (!ex?.record || !ex.noteKey) plan.withoutNote.push(key);
+			else if (s.pending.has(key) || this.created.has(key)) plan.notSynced.push(key);
+			else if (sameAiScreening(ex.record.aiScreening ?? null, ai)) plan.unchanged.push(key);
+			else plan.update.push({ key, noteKey: ex.noteKey, record: { ...ex.record, aiScreening: ai } });
+		}
+		return plan;
+	}
+
+	/**
+	 * Write the AI screening into the TagFlow notes in Zotero. Only the
+	 * ai_screening section changes; a note that changed in Zotero since the
+	 * last sync is skipped. Reloads and starts the ZotFlow sync at the end.
+	 */
+	async writeAiScreening(items: AiScreeningPlan["update"], onProgress?: (done: number) => void): Promise<{ written: string[]; failed: { key: string; message: string }[] }> {
+		const s = this.state;
+		const p = s?.project;
+		if (!s || !p) throw new Error("No project loaded.");
+		if (!this.settings.allowNetwork || !this.settings.zoteroApiKey) {
+			throw new Error("To write to Zotero, allow network access and enter an API key (Settings → Zotero and network).");
+		}
+		const client = new ZoteroClient(this.settings.zoteroApiKey, p.library);
+		const access = await client.checkAccess();
+		if (!access.write) throw new Error(`The key has no write access to ${p.library}.`);
+		const written: string[] = [];
+		const failed: { key: string; message: string }[] = [];
+		let done = 0;
+		for (const it of items) {
+			try {
+				const base = s.notes.get(it.key)?.extraction?.record;
+				const item = await client.getItem(it.noteKey);
+				const remoteYaml = yamlFromNoteHtml(String(item.data.note ?? ""));
+				const remote = remoteYaml === null ? null : parseExtractionBlock(this.yaml.parse(remoteYaml)).record;
+				if (!remote || !base || !sameRecord(remote, base)) throw new Error("note changed in Zotero, sync ZotFlow first");
+				await client.updateNote(it.noteKey, extractionNoteHtml(p.name, it.record, p.schema, this.yaml), item.version);
+				this.pendingEdits.set(it.key, it.record);
+				written.push(it.key);
+			} catch (e) {
+				failed.push({ key: it.key, message: e instanceof Error ? e.message : String(e) });
+			}
+			onProgress?.(++done);
+		}
+		if (written.length) {
+			await this.reload();
+			runZotflowSync(this.app);
+		}
+		return { written, failed };
+	}
+
 	/** Export folder: "Export" next to the project note (or the configuration). */
 	exportFolder(): string {
 		const cfg = this.state?.configPath ?? "";
@@ -628,4 +690,13 @@ export class DataService {
 		for (const f of files) out.push(await this.writeExport(f.name, f.content));
 		return out;
 	}
+}
+
+export interface AiScreeningPlan {
+	update: { key: string; noteKey: string; record: ExtractionRecord }[];
+	unchanged: string[];
+	/** Extraction note written but not yet synced back by ZotFlow. */
+	notSynced: string[];
+	/** Not in the corpus or without extraction note. */
+	withoutNote: string[];
 }

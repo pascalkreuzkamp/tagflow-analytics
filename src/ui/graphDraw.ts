@@ -75,6 +75,8 @@ export interface Palette {
 	font: string;
 	background: string;
 	reading: Record<"done" | "active" | "open" | "skip", string>;
+	/** AI style level → colour. */
+	ai: Record<"high" | "medium" | "low" | "none", string>;
 }
 
 
@@ -105,6 +107,12 @@ export function readPalette(el: HTMLElement): Palette {
 			active: v("--tf-read-active", "--color-yellow"),
 			open: v("--tf-read-open", "--text-faint"),
 			skip: v("--tf-read-skip", "--color-red"),
+		},
+		ai: {
+			high: v("--tf-ai-high", "--color-red"),
+			medium: v("--tf-ai-medium", "--color-orange"),
+			low: v("--tf-ai-low", "--color-green"),
+			none: v("--tf-ai-none", "--text-faint"),
 		},
 	};
 }

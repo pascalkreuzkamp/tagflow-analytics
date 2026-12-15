@@ -99,6 +99,7 @@ export class FilterPanel {
 			if (!f.facet) continue;
 			if (f.id === "tags" && !s.tagFacet) continue;
 			if (f.id === "inclusion" && !s.showExcluded) continue;
+			if (f.id === "ai" && !this.ctx.data().corpus.papers.some((p) => p.ai)) continue;
 			if (f.facet === "more") more.push(f);
 			else this.renderFacet(f, this.facetsEl);
 		}

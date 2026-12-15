@@ -1,3 +1,4 @@
+import type { AiScreening } from "./data/aiScreening";
 /** Metadata of a ZotFlow paper note, read from the frontmatter (never written). */
 export interface NoteMeta {
 	path: string;
@@ -66,6 +67,8 @@ export interface Paper {
 	/** Reading status from the note (null = none). */
 	readStatus: string | null;
 	readStatusDate: string | null;
+	/** AI style screening, null if not screened. */
+	ai: AiScreening | null;
 }
 
 export interface Corpus {
