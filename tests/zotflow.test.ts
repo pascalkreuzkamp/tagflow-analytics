@@ -128,7 +128,7 @@ describe("renamed collections", () => {
 		expect(seen.has("R/06/03 By Topic")).toBe(true);
 		expect(missingCollectionHint("R/06/03 By Topic", seen)).toBeNull();
 		expect(missingCollectionHint("R/06/03 Korpus nach Thema", seen)).toBe(
-			'No ZotFlow note is in the collection "R/06/03 Korpus nach Thema". Collections in "R/06": R/06/01 Foundations, R/06/03 By Topic. If it was renamed in Zotero, change it in the project note.'
+			'No ZotFlow note is in the collection "R/06/03 Korpus nach Thema". Collections in "R/06": R/06/01 Foundations, R/06/03 By Topic. If it was renamed in Zotero, TagFlow follows it by its key when network access is on; otherwise change it in the project note.'
 		);
 		expect(missingCollectionHint("anything", new Set())).toBeNull();
 	});

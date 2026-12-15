@@ -224,7 +224,7 @@ export function missingCollectionHint(collection: string, seen: Set<string>, wha
 	const parent = want.includes("/") ? want.slice(0, want.lastIndexOf("/")) : "";
 	const siblings = [...seen].filter((s) => (parent ? s.startsWith(parent + "/") && !s.slice(parent.length + 1).includes("/") : !s.includes("/"))).sort();
 	const there = siblings.length ? ` Collections in "${parent || "the library"}": ${siblings.join(", ")}.` : "";
-	return `No ZotFlow note is in the ${what} "${want}".${there} If it was renamed in Zotero, change it in the project note.`;
+	return `No ZotFlow note is in the ${what} "${want}".${there} If it was renamed in Zotero, TagFlow follows it by its key when network access is on; otherwise change it in the project note.`;
 }
 
 /** A ZotFlow note with its parsed body. */

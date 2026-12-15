@@ -60,9 +60,13 @@ context:                         # shown greyed out, outside all analyses
   Foundations:
     - My Review/Foundations
     - Reading list/Foundations
+collection-keys:                 # maintained by TagFlow: Zotero key of each path above
+  My Review/Corpus: ABCD2345
 schema-version: 1
 ---
 ```
+
+Collections are named by path, because that is what ZotFlow writes into the notes. With network access on, TagFlow looks up the Zotero key of each path once and keeps it in `collection-keys`. If you later rename or move a collection in Zotero, TagFlow finds the new path by its key, updates the project note and says so. Without network access, change the paths by hand.
 
 Blocks, each as ` ```yaml tagflow-<name> `:
 
@@ -141,11 +145,12 @@ Reading List+ stores the status in the Zotero **Extra** field as `Read_Status: <
 ## Privacy and network access
 
 - **Offline by default.** Without **Allow network access** (**Settings → TagFlow Research → Zotero and network**), TagFlow makes no network requests. There is no telemetry.
-- **With network access**, TagFlow connects only when you start an action:
+- **With network access**, TagFlow connects when you start an action, and in one case on its own: it reads the collection list of your library when a collection path of the project has no known key yet, or no ZotFlow note is in it (renamed collection). That happens at most once per case and session.
 
   | Service | When | What is sent |
   | --- | --- | --- |
   | Zotero Web API (`api.zotero.org`) | Saving an extraction, **Push extractions**, **Add AI screening**, **Add paper** | Your API key, the extraction note contents, Zotero keys, the new item's metadata and collection names |
+  | Zotero Web API (`api.zotero.org`) | Loading a project whose collection keys are unknown or whose collection was not found (read only) | Your API key; the response is the list of collection names and keys |
   | Semantic Scholar (`api.semanticscholar.org`) | **Fetch** in the Citations tab, **Add paper** | DOIs, arXiv ids and titles of the papers |
   | OpenAlex (`api.openalex.org`) | **Fetch**, for papers without a reference list on Semantic Scholar | DOIs, titles and OpenAlex ids |
 

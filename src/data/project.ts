@@ -35,6 +35,8 @@ export interface Project {
 	context?: { label: string; collection: string }[];
 	/** Zotero collection for papers added by DOI or from snowballing. */
 	inbox?: string;
+	/** Zotero key of each collection path above (path → key), kept up to date by TagFlow. */
+	collectionKeys?: Record<string, string>;
 	/** Research question and scope, for the prompts. */
 	description: string;
 	schema: ProjectSchema;
@@ -137,6 +139,7 @@ export function parseProjectNote(md: string, yaml: Yaml, fallbackName = ""): { p
 			subcollectionsAs: fm["subcollections-as"] === undefined ? "topic" : str(fm["subcollections-as"]),
 			context: parseContext(fm.context, errors),
 			inbox: str(fm.inbox).replace(/^\/+|\/+$/g, "") || undefined,
+			collectionKeys: parseKeys(fm["collection-keys"]),
 			description: str(fm.description),
 			schema,
 			criteria,
@@ -144,6 +147,17 @@ export function parseProjectNote(md: string, yaml: Yaml, fallbackName = ""): { p
 		},
 		errors,
 	};
+}
+
+/** `collection-keys:` in the frontmatter, a map collection path → Zotero key. */
+function parseKeys(v: unknown): Record<string, string> {
+	if (!isObj(v)) return {};
+	const out: Record<string, string> = {};
+	for (const [path, key] of Object.entries(v)) {
+		const k = str(key);
+		if (/^[A-Z0-9]{8}$/.test(k)) out[path.replace(/^\/+|\/+$/g, "")] = k;
+	}
+	return out;
 }
 
 /** `context:` in the frontmatter, a map label → collection path or list of paths. */
@@ -199,6 +213,7 @@ function frontmatterOf(p: Project): Obj {
 		"subcollections-as": p.subcollectionsAs,
 		...(p.context?.length ? { context: renderContext(p.context) } : {}),
 		...(p.inbox ? { inbox: p.inbox } : {}),
+		...(p.collectionKeys && Object.keys(p.collectionKeys).length ? { "collection-keys": p.collectionKeys } : {}),
 		"schema-version": p.schema.version,
 		...(p.description ? { description: p.description } : {}),
 	};

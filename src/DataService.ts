@@ -26,6 +26,7 @@ import { parseExtractionBlock } from "./data/extraction";
 import { applySchema } from "./data/fields";
 import { buildProjectCorpus, noteMetaFromFrontmatter } from "./data/loader";
 import { Project, Section, Yaml, parseProjectNote, renderProjectNote } from "./data/project";
+import { pathsToCheck, reconcileCollections } from "./data/collectionKeys";
 import type { ProjectSchema } from "./data/schema";
 import { ParsedNote, assembleEntries, collectionPathsOf, findExtraction, membership, missingCollectionHint, parseSourceNoteBody } from "./data/zotflow";
 import { applyGroups } from "./data/query";
@@ -85,6 +86,8 @@ export class DataService {
 	private lastCitationsText: string | null = null;
 	/** Collection paths found in the notes of the last load. */
 	private seenCollections = new Set<string>();
+	/** Collection checks already asked of Zotero in this session (one per set of paths). */
+	private checkedCollections = new Set<string>();
 	readonly yaml: Yaml = { parse: (s) => parseYaml(s), stringify: (v) => stringifyYaml(v) };
 
 	constructor(private plugin: TagFlowPlugin) {}
@@ -180,6 +183,7 @@ export class DataService {
 				...(project.context ?? []).map((c) => missingCollectionHint(c.collection, this.seenCollections, `context collection (${c.label})`)),
 			];
 			problems.push(...hints.filter((h): h is string => h !== null));
+			void this.checkCollectionKeys(project, projectPath);
 		}
 		const entries = assembled.entries;
 		const corpus = buildProjectCorpus(entries, schema, {
@@ -494,7 +498,7 @@ export class DataService {
 		const known = s.library.match({ title: meta.title, doi: meta.doi, arxiv: meta.arxiv });
 		if (known) throw new Error(`Already in the library: ${meta.title} (${known})`);
 		const client = new ZoteroClient(this.settings.zoteroApiKey, p.library);
-		const collection = await client.ensureCollection(p.inbox);
+		const collection = p.collectionKeys?.[p.inbox] ?? (await client.ensureCollection(p.inbox));
 		const key = await client.createItem(zoteroItem(meta, collection));
 		const added: Work = work ?? { title: meta.title, doi: meta.doi || undefined, arxiv: meta.arxiv || undefined };
 		this.addedWorks.add(workId(added));
@@ -533,6 +537,36 @@ export class DataService {
 		await this.plugin.saveData(this.settings);
 		this.applyFavorites(this.state.corpus, project);
 		this.notify(this.state, []);
+	}
+
+	/**
+	 * Learn the Zotero key of each collection path of the project, and follow
+	 * a renamed or moved collection to its new path. Asks Zotero only when a
+	 * key is missing or a path is in no ZotFlow note, once per case and session.
+	 */
+	private async checkCollectionKeys(project: Project, path: string): Promise<void> {
+		if (!this.settings.allowNetwork || !this.settings.zoteroApiKey) return;
+		const check = pathsToCheck(project, this.seenCollections);
+		const id = `${path}|${project.library}|${check.join("|")}`;
+		if (!check.length || this.checkedCollections.has(id)) return;
+		this.checkedCollections.add(id);
+		try {
+			const client = new ZoteroClient(this.settings.zoteroApiKey, project.library);
+			const zotero = new Map((await client.collections()).map((c) => [c.key, c.path]));
+			const r = reconcileCollections(project, zotero);
+			if (!r.changed) return;
+			const prev = await this.app.vault.adapter.read(path);
+			if (prev !== this.lastProjectText) return; // edited meanwhile: the next load checks again
+			const text = renderProjectNote(r.project, this.yaml, prev, []);
+			this.lastProjectText = text;
+			await this.app.vault.adapter.write(path, text);
+			if (r.renamed.length) {
+				new Notice(`TagFlow: collection renamed in Zotero, project note updated:\n${r.renamed.map((x) => `${x.from} → ${x.to}`).join("\n")}`, 10000);
+				await this.reload();
+			}
+		} catch (e) {
+			console.warn("TagFlow Research: collection keys not checked:", e);
+		}
 	}
 
 	/**
