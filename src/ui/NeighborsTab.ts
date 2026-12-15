@@ -1,6 +1,6 @@
 import { Notice, setTooltip } from "obsidian";
 import { profileValues, uncoveredCombinations, ZeroCombination } from "../analysis/cooccurrence";
-import { Neighbor, Reference, coverageColumns, coverageOf, coverageSymbol, referenceOf } from "../analysis/neighbors";
+import { Neighbor, Reference, coverageColumns, coverageOf, coverageSymbol, profileProblems, referenceOf } from "../analysis/neighbors";
 import { FIELD_BY_ID } from "../data/fields";
 import { PLANNED_KEY } from "../data/store";
 import { tableToMarkdown } from "../export";
@@ -125,7 +125,10 @@ export class NeighborsTab implements Tab {
 			text: `Weighted Jaccard similarity over ${ctx.similarity().fields.map((f) => `${FIELD_BY_ID.get(f.field)?.short ?? f.field} ${f.weight}`).join(", ")} (weights in the configuration). ✓ covers · ◐ partly · ✗ not.`,
 		});
 
-		const wrap = sec.createDiv({ cls: "tf-table-wrap" });
+		if (ctx.store.reference === PLANNED_KEY) {
+			for (const p of profileProblems(state.config.planned_paper, state.corpus.papers)) sec.createDiv({ cls: "tf-warning tf-small", text: `⚠ ${p}` });
+		}
+				const wrap = sec.createDiv({ cls: "tf-table-wrap" });
 		const table = wrap.createEl("table", { cls: "tf-nb-table" });
 		const hr = table.createEl("thead").createEl("tr");
 		for (const t of ["#", "Paper", "Sim."]) hr.createEl("th", { text: t });

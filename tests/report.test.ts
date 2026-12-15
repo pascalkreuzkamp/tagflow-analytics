@@ -4,6 +4,7 @@ import { renderBlock, ReportData } from "../src/report/render";
 import { blockObject, parseBlockSpec } from "../src/report/spec";
 import { buildStaticExport } from "../src/report/static";
 import { SimilarityMatrix, paperItem, profileItem, resolveWeights } from "../src/analysis/similarity";
+import { profileProblems } from "../src/analysis/neighbors";
 import { lwmConfig } from "./fixtures/lwm-config";
 import { loadCorpus, parseMarkdownTable, readFixture } from "./helpers";
 
@@ -122,6 +123,18 @@ describe("tagflow code block: neighbors", () => {
 		expect(out.markdown.trim().split("\n")).toHaveLength(2 + 1 + 5);
 		expect(out.markdown.split("\n").slice(3).join("\n")).not.toContain(ref.shortName + "]]");
 		expect(block("view: neighbors\nreference: NOPE1234").out.warnings[0]).toMatch(/reference/);
+	});
+
+	it("flags profile values that cannot match, e.g. a value split at its commas", () => {
+		const planned = data.config.planned_paper;
+		expect(profileProblems(planned, corpus.papers)).toEqual([]);
+		const field = Object.keys(planned.values)[0];
+		const broken = { ...planned, topic: "Z9 Nothing", values: { ...planned.values, [field]: ["image corruption (blur", "noise"], nofield: ["x"] } };
+		const msgs = profileProblems(broken, corpus.papers);
+		expect(msgs).toContain('unknown field "nofield"');
+		expect(msgs.some((m) => m.includes('"image corruption (blur"') && m.includes("quotes"))).toBe(true);
+		expect(msgs.some((m) => m.includes('"noise"') && !m.includes("quotes"))).toBe(true);
+		expect(msgs).toContain('topic "Z9 Nothing" occurs in no paper');
 	});
 
 	it("blockObject keeps reference and k", () => {

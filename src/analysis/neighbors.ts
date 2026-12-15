@@ -3,11 +3,11 @@
  * reference profile, ranking by weighted Jaccard similarity and the coverage
  * of the reference's values. Shared by the Neighbors tab and the code block.
  */
-import { OTHER, isInformative, profileFields, resolveField } from "../data/fields";
+import { FIELD_BY_ID, OTHER, isInformative, profileFields, resolveField, schemaField } from "../data/fields";
 import { PLANNED_KEY } from "../data/store";
 import type { Corpus, Paper, PlannedPaper } from "../types";
 import { COVERAGE_SYMBOL, Coverage, coverage } from "./cooccurrence";
-import { SimItem, WeightedField, normalizeProfile, paperItem, profileItem, similarity } from "./similarity";
+import { SimItem, WeightedField, normalizeProfile, paperItem, profileItem, similarity, topicCodeOf } from "./similarity";
 
 export interface Reference {
 	label: string;
@@ -72,4 +72,31 @@ export function coverageOf(ref: Reference, paper: Paper, field: string): Coverag
 export function coverageSymbol(ref: Reference, paper: Paper, field: string): string {
 	const cov = coverageOf(ref, paper, field);
 	return cov ? COVERAGE_SYMBOL[cov] : "";
+}
+
+/**
+ * Values of the planned profile that cannot match any paper: unknown fields,
+ * values that are neither in the field's value list nor coded in any paper
+ * (typos, or a value split at its commas in a YAML [a, b] list), and a topic
+ * no paper has. One message each.
+ */
+export function profileProblems(planned: PlannedPaper, papers: Paper[]): string[] {
+	const out: string[] = [];
+	for (const f of Object.keys(planned.values)) if (!resolveField(f)) out.push(`unknown field "${f}"`);
+	const profile = normalizeProfile(planned);
+	for (const [id, vals] of Object.entries(profile)) {
+		if (id === "topic") continue;
+		const known = new Set([...(schemaField(id)?.values ?? []), ...papers.flatMap((p) => p.values[id] ?? [])]);
+		const short = FIELD_BY_ID.get(id)?.short ?? id;
+		for (const v of vals) {
+			if (known.has(v)) continue;
+			const hint = /[(]/.test(v) !== /[)]/.test(v) ? " (split at a comma? Put the value in quotes)" : "";
+			out.push(`${short}: "${v}" is no value of the field and occurs in no paper${hint}`);
+		}
+	}
+	if (planned.topic) {
+		const code = topicCodeOf(planned.topic);
+		if (!papers.some((p) => p.topicCode === code || p.topic === planned.topic)) out.push(`topic "${planned.topic}" occurs in no paper`);
+	}
+	return out;
 }

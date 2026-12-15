@@ -27,6 +27,7 @@ import { applySchema } from "./data/fields";
 import { buildProjectCorpus, noteMetaFromFrontmatter } from "./data/loader";
 import { Project, Section, Yaml, parseProjectNote, renderProjectNote } from "./data/project";
 import { pathsToCheck, reconcileCollections } from "./data/collectionKeys";
+import { profileProblems } from "./analysis/neighbors";
 import type { ProjectSchema } from "./data/schema";
 import { ParsedNote, assembleEntries, collectionPathsOf, findExtraction, membership, missingCollectionHint, parseSourceNoteBody } from "./data/zotflow";
 import { applyGroups } from "./data/query";
@@ -205,6 +206,7 @@ export class DataService {
 			config = defaultConfig();
 		}
 		problems.push(...applyGroups(corpus, config.groups).map((e) => `Config: ${e}`));
+		problems.push(...profileProblems(config.planned_paper, corpus.papers).map((e) => `Planned paper: ${e}`));
 
 		const citationsPath = normalizePath(resolveCitationsPath(this.settings));
 		let citationFile: ParsedCitationFile | null = null;
