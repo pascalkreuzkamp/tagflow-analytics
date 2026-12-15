@@ -1,11 +1,10 @@
 {
-	"id": "obsidian-tagflow-analytics",
-	"name": "TagFlow Analytics",
-	"version": "1.0.0",
-	"minAppVersion": "0.15.0",
-	"description": "A custom graph view for Obsidian with advanced filtering and nested tag visualization.",
-	"author": "Obsidian",
-	"authorUrl": "https://obsidian.md",
-	"fundingUrl": "https://obsidian.md/pricing",
+	"id": "tagflow-analytics",
+	"name": "TagFlow Research",
+	"version": "3.0.0",
+	"minAppVersion": "1.4.0",
+	"description": "Systematic literature reviews on top of Zotero and ZotFlow: project schema, research-gap cards, heatmaps, similarity and citation graphs, snowballing, embeddable views.",
+	"author": "Pascal Leuthner",
+	"authorUrl": "https://github.com/97GP",
 	"isDesktopOnly": false
 }
