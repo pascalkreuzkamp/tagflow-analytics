@@ -7,7 +7,7 @@ import type { MatrixMode, MatrixSort } from "../analysis/matrix";
 import { resolveField } from "../data/fields";
 import type { FacetState, Query } from "../types";
 
-export const BLOCK_VIEWS = ["matrix", "gaps", "papers", "timeline"] as const;
+export const BLOCK_VIEWS = ["matrix", "gaps", "papers", "timeline", "neighbors"] as const;
 export type BlockView = (typeof BLOCK_VIEWS)[number];
 
 export interface BlockSpec {
@@ -40,8 +40,13 @@ export interface BlockSpec {
 	grain: "year" | "month";
 	from: number | null;
 	maxSeries: number;
+	/** Neighbors: "planned" or the Zotero key of a corpus paper, and how many papers. */
+	reference: string;
+	k: number;
 	caption: string;
 }
+
+export const DEFAULT_K = 15;
 
 const KEYS = new Set([
 	"view",
@@ -66,6 +71,8 @@ const KEYS = new Set([
 	"grain",
 	"from",
 	"max-series",
+	"reference",
+	"k",
 	"caption",
 ]);
 
@@ -185,6 +192,8 @@ export function parseBlockSpec(raw: unknown): { spec: BlockSpec; errors: string[
 		grain: oneOf(o.grain, ["year", "month"] as const, "year", "grain", errors),
 		from: num(o.from, "from", null),
 		maxSeries: num(o["max-series"], "max-series", 12) ?? 12,
+		reference: o.reference === undefined || o.reference === null || o.reference === "" ? "planned" : String(o.reference).trim(),
+		k: Math.max(1, num(o.k, "k", DEFAULT_K) ?? DEFAULT_K),
 		caption: o.caption === undefined || o.caption === null ? "" : String(o.caption),
 	};
 	// "sort" means the matrix order in a matrix and the list order elsewhere.
@@ -212,6 +221,10 @@ export function blockObject(spec: Partial<BlockSpec> & { view: BlockView }): Rec
 		if (spec.by && spec.by !== "topic") o.by = spec.by;
 		if (spec.grain && spec.grain !== "year") o.grain = spec.grain;
 		if (spec.from) o.from = spec.from;
+	}
+	if (spec.view === "neighbors") {
+		if (spec.reference && spec.reference !== "planned") o.reference = spec.reference;
+		o.k = spec.k ?? DEFAULT_K;
 	}
 	if (spec.base === "all") o.base = "all";
 	const filter: Record<string, string[]> = {};

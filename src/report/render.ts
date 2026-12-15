@@ -4,11 +4,13 @@ import { aiLabel } from "../data/aiScreening";
  * (Markdown, SVG) plus the matrix result for the live heat table. No DOM.
  */
 import { GapResult, evaluateGaps } from "../analysis/gaps";
+import { Neighbor, Reference, coverageColumns, coverageSymbol, nearestPapers, referenceItem, referenceOf } from "../analysis/neighbors";
+import { resolveWeights } from "../analysis/similarity";
 import { MatrixResult, arrange, crossTab } from "../analysis/matrix";
 import { Timeline, bucketLabel, timeline } from "../analysis/timeline";
-import { fieldLabel } from "../data/fields";
+import { FIELD_BY_ID, fieldLabel } from "../data/fields";
 import { compileQuery } from "../data/query";
-import { filterPapers, orderedValues } from "../data/store";
+import { PLANNED_KEY, filterPapers, orderedValues } from "../data/store";
 import { matrixToMarkdown, tableToMarkdown } from "../export";
 import type { Corpus, FacetState, Paper, TagflowConfig } from "../types";
 import type { BlockSpec } from "./spec";
@@ -188,6 +190,26 @@ export function timelineMarkdown(t: Timeline, field: string, label: Label): stri
 	);
 }
 
+/** Comparison table: the reference row, then the neighbours with similarity and ✓ / ◐ / ✗ per profile field. */
+export function neighborsMarkdown(ref: Reference, nb: Neighbor[], label: Label): string {
+	const cols = coverageColumns(ref);
+	const short = (c: string) => FIELD_BY_ID.get(c)?.short ?? c;
+	const refName = ref.paper ? paperLink(ref.paper) : ref.label;
+	const rows = [
+		["★", `**${refName}**`, "", ...cols.map((c) => (ref.profile[c] ?? []).map((v) => label(c, v)).join(", "))],
+		...nb.map((n, i) => [String(i + 1), paperLink(n.paper), n.sim.toFixed(2), ...cols.map((c) => coverageSymbol(ref, n.paper, c))]),
+	];
+	return tableToMarkdown(["#", "Paper", "Sim.", ...cols.map(short)], rows);
+}
+
+/** Reference of a block: "planned" or a paper key (any case). */
+function blockReference(spec: BlockSpec, data: ReportData): string | null {
+	const want = spec.reference.trim();
+	if (!want || want.toLowerCase() === "planned") return PLANNED_KEY;
+	if (data.corpus.byKey.has(want)) return want;
+	return data.corpus.papers.find((p) => p.key.toLowerCase() === want.toLowerCase())?.key ?? null;
+}
+
 export function timelineOf(spec: Pick<BlockSpec, "by" | "grain" | "from" | "maxSeries">, papers: Paper[], data: ReportData): Timeline {
 	let order = orderedValues(papers, spec.by, data.corpus.order[spec.by]);
 	if (spec.maxSeries > 0 && order.length > spec.maxSeries) {
@@ -248,6 +270,21 @@ export function renderBlock(spec: BlockSpec, data: ReportData, label: Label): Bl
 			const shown = spec.limit > 0 ? sorted.slice(0, spec.limit) : sorted;
 			out.summary = `${papers.length} ${what}${shown.length < sorted.length ? ` · first ${shown.length} shown` : ""}`;
 			out.markdown = shown.length ? papersMarkdown(shown, spec.columns, label) : "_No papers match._\n";
+			break;
+		}
+		case "neighbors": {
+			const key = blockReference(spec, data);
+			const fields = resolveWeights(data.config.similarity.weights);
+			const ref = key ? referenceOf(key, data.corpus, data.config.planned_paper) : null;
+			const item = key ? referenceItem(key, data.corpus, data.config.planned_paper, fields) : null;
+			if (!ref || !item) {
+				warnings.push(`reference: no paper "${spec.reference}" (use planned or a Zotero key)`);
+				out.summary = `${papers.length} ${what}`;
+				break;
+			}
+			const nb = nearestPapers(item, papers, fields, spec.k);
+			out.summary = `${nb.length} nearest of ${papers.length} ${what} to ${ref.label} · weighted Jaccard over ${fields.map((f) => FIELD_BY_ID.get(f.field)?.short ?? f.field).join(", ")}`;
+			out.markdown = nb.length ? neighborsMarkdown(ref, nb, label) : "_No similar papers._\n";
 			break;
 		}
 		case "timeline": {

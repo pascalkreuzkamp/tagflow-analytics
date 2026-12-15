@@ -5,7 +5,8 @@ import { fieldLabel } from "../data/fields";
 import { BlockOutput, renderBlock } from "../report/render";
 import { BlockSpec, BlockView, blockObject, parseBlockSpec } from "../report/spec";
 import type { FilterState } from "../types";
-import { valueLabel } from "./common";
+import { TabId, valueLabel } from "./common";
+import { PLANNED_KEY } from "../data/store";
 
 export const BLOCK_LANGUAGE = "tagflow";
 const MAX_TITLES = 12;
@@ -136,7 +137,11 @@ export class TagflowBlock extends MarkdownRenderChild {
 		const session = this.plugin.session;
 		const filter: FilterState = { facets: spec.filter, modes: {}, search: spec.search };
 		session.store.setFilter(filter, null);
-		const tab: Record<BlockView, "matrix" | "gaps" | "time" | "matrix"> = { matrix: "matrix", gaps: "gaps", timeline: "time", papers: "matrix" };
+		const tab: Record<BlockView, TabId> = { matrix: "matrix", gaps: "gaps", timeline: "time", papers: "matrix", neighbors: "neighbors" };
+		if (spec.view === "neighbors") {
+			const ref = spec.reference.toLowerCase() === "planned" ? PLANNED_KEY : spec.reference;
+			if (ref === PLANNED_KEY || session.state?.corpus.byKey.has(ref)) session.store.setReference(ref);
+		}
 		if (spec.view === "matrix" && spec.preset) session.openMatrixPreset(spec.preset);
 		else session.switchTab(tab[spec.view]);
 	}

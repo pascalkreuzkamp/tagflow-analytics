@@ -1,21 +1,18 @@
 import { Notice, setTooltip } from "obsidian";
-import { COVERAGE_SYMBOL, coverage, profileValues, uncoveredCombinations, ZeroCombination } from "../analysis/cooccurrence";
-import { normalizeProfile } from "../analysis/similarity";
-import { FIELD_BY_ID, OTHER, isInformative, profileFields, resolveField } from "../data/fields";
+import { profileValues, uncoveredCombinations, ZeroCombination } from "../analysis/cooccurrence";
+import { Neighbor, Reference, coverageColumns, coverageOf, coverageSymbol, referenceOf } from "../analysis/neighbors";
+import { FIELD_BY_ID } from "../data/fields";
 import { PLANNED_KEY } from "../data/store";
 import { tableToMarkdown } from "../export";
 import type { Paper } from "../types";
 import { ViewContext, button, checkbox, copyToClipboard, labelled, select, slider, topicChip } from "./common";
+import { blockSource, filterForBlock } from "./CodeBlock";
 import { PROFILE_FIELDS, ProfileModal } from "./ProfileModal";
 import type { Tab, UpdateReason } from "./ResearchView";
 import { assignViewState, pickViewState } from "./viewState";
 
 /** Columns of the comparison table (short codes), in this order where the reference has values. */
 
-interface Neighbor {
-	paper: Paper;
-	sim: number;
-}
 
 /** Nearest papers to the planned paper (or any corpus paper), coverage table and uncovered combinations. */
 export class NeighborsTab implements Tab {
@@ -55,23 +52,10 @@ export class NeighborsTab implements Tab {
 	}
 
 	/** Profile of the reference as canonical field → usable values. */
-	private referenceProfile(): { label: string; profile: Record<string, string[]>; paper: Paper | null } {
+	private referenceProfile(): Reference {
 		const state = this.ctx.data();
 		const ref = this.ctx.store.reference;
-		if (ref === PLANNED_KEY) {
-			const prof = normalizeProfile(state.config.planned_paper);
-			delete prof.topic;
-			return { label: state.config.planned_paper.label, profile: prof, paper: null };
-		}
-		const p = state.corpus.byKey.get(ref);
-		if (!p) return { label: ref, profile: {}, paper: null };
-		const profile: Record<string, string[]> = {};
-		for (const short of profileFields()) {
-			const id = resolveField(short) as string;
-			const vals = (p.values[id] ?? []).filter((v) => v !== OTHER && isInformative(v));
-			if (vals.length) profile[id] = vals;
-		}
-		return { label: `${p.shortName} (${p.key})`, profile, paper: p };
+		return referenceOf(ref, state.corpus, state.config.planned_paper) ?? { label: ref, profile: {}, paper: null };
 	}
 
 	private neighbors(): Neighbor[] {
@@ -124,12 +108,17 @@ export class NeighborsTab implements Tab {
 
 		const ref = this.referenceProfile();
 		const nb = this.neighbors();
-		const cols = profileFields().map((s) => resolveField(s) as string).filter((id) => (ref.profile[id] ?? []).length > 0);
+		const cols = coverageColumns(ref);
 
 		const sec = this.el.createDiv({ cls: "tf-section" });
 		const h = sec.createDiv({ cls: "tf-section-head" });
 		h.createEl("h4", { text: `${nb.length} nearest papers to ${ref.label}` });
-		button(h, "Copy as Markdown", () => void this.copyTable(ref.label, cols, ref.profile, nb));
+		button(h, "Copy as Markdown", () => void this.copyTable(ref, cols, nb));
+		button(h, "Copy code block", () => {
+			const reference = ctx.store.reference === PLANNED_KEY ? "planned" : ctx.store.reference;
+			const filter = this.onlyFiltered ? filterForBlock(ctx.plugin, ctx.store.filter) : {};
+			void copyToClipboard(blockSource(ctx.plugin, { view: "neighbors", reference, k: this.k, ...filter })).then(() => new Notice("Code block copied"));
+		}).setAttr("aria-label", "A tagflow code block that shows this table in any note and stays up to date");
 		button(h, "As selection", () => ctx.store.setScope({ label: `Neighbors of ${ref.label}`, keys: nb.map((n) => n.paper.key) }));
 		sec.createDiv({
 			cls: "tf-muted tf-small",
@@ -161,8 +150,8 @@ export class NeighborsTab implements Tab {
 			name.createSpan({ cls: "tf-paper-key", text: n.paper.key });
 			tr.createEl("td", { text: n.sim.toFixed(2) });
 			for (const c of cols) {
-				const cov = coverage(ref.profile[c] ?? [], n.paper.values[c] ?? []);
-				const td = tr.createEl("td", { cls: `tf-cov is-${cov ?? "na"}`, text: cov ? COVERAGE_SYMBOL[cov] : "" });
+				const cov = coverageOf(ref, n.paper, c);
+				const td = tr.createEl("td", { cls: `tf-cov is-${cov ?? "na"}`, text: coverageSymbol(ref, n.paper, c) });
 				const have = (n.paper.raw[c] ?? []).join("\n") || "not extracted";
 				setTooltip(td, `${FIELD_BY_ID.get(c)?.label ?? c}\n${have}`, { placement: "top" });
 			}
@@ -225,16 +214,14 @@ export class NeighborsTab implements Tab {
 		sec.createDiv({ cls: "tf-muted tf-small", text: "Select a row to use papers with the more frequent values as selection." });
 	}
 
-	private async copyTable(label: string, cols: string[], profile: Record<string, string[]>, nb: Neighbor[]) {
+	private async copyTable(ref: Reference, cols: string[], nb: Neighbor[]) {
+		const { label, profile } = ref;
 		const header = ["Key", "Paper", "Sim.", ...cols.map((c) => FIELD_BY_ID.get(c)?.short ?? c)];
 		const rows = nb.map((n) => [
 			`\`${n.paper.key}\``,
 			n.paper.shortName,
 			n.sim.toFixed(2),
-			...cols.map((c) => {
-				const cov = coverage(profile[c] ?? [], n.paper.values[c] ?? []);
-				return cov ? COVERAGE_SYMBOL[cov] : "";
-			}),
+			...cols.map((c) => coverageSymbol(ref, n.paper, c)),
 		]);
 		rows.unshift(["**Reference**", `**${label}**`, "", ...cols.map((c) => (profile[c] ?? []).join(", "))]);
 		await copyToClipboard(tableToMarkdown(header, rows));

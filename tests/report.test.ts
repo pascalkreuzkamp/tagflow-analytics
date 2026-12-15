@@ -3,6 +3,7 @@ import { parseYaml } from "./mocks/obsidian";
 import { renderBlock, ReportData } from "../src/report/render";
 import { blockObject, parseBlockSpec } from "../src/report/spec";
 import { buildStaticExport } from "../src/report/static";
+import { SimilarityMatrix, paperItem, profileItem, resolveWeights } from "../src/analysis/similarity";
 import { lwmConfig } from "./fixtures/lwm-config";
 import { loadCorpus, parseMarkdownTable, readFixture } from "./helpers";
 
@@ -92,6 +93,42 @@ describe("tagflow code block: output", () => {
 		expect(out.svg).toMatch(/^<svg xmlns="http:\/\/www.w3.org\/2000\/svg"/);
 		expect(out.svg).toContain("<rect");
 		expect(parseMarkdownTable(out.markdown).header[0]).toBe("Topic");
+	});
+});
+
+describe("tagflow code block: neighbors", () => {
+	it("lists the k nearest included papers to the planned paper, as the Neighbors tab does", () => {
+		const { out, errors } = block("view: neighbors\nk: 15");
+		expect(errors).toEqual([]);
+		expect(out.warnings).toEqual([]);
+		expect(out.summary).toMatch(/^15 nearest of \d+ included papers to /);
+		const lines = out.markdown.trim().split("\n");
+		expect(lines[0]).toMatch(/^\| # \| Paper \| Sim\. \|/);
+		expect(lines[2]).toMatch(/^\| ★ \|/);
+		expect(lines).toHaveLength(2 + 1 + 15);
+		// same ranking as the similarity matrix of the tab
+		const fields = resolveWeights(data.config.similarity.weights);
+		const m = new SimilarityMatrix([profileItem("__planned__", data.config.planned_paper, fields), ...corpus.papers.map((p) => paperItem(p, fields))], fields);
+		const included = (j: number) => !!corpus.byKey.get(m.items[j].key)?.included;
+		const want = m.neighbors(0, 15, 0, included).map((x) => m.items[x.index].key);
+		const got = lines.slice(3).map((l) => corpus.papers.find((p) => l.includes(p.note ? p.note.path.replace(/\.md$/, "") : `| ${p.shortName} |`))?.key);
+		expect(got).toEqual(want);
+	});
+
+	it("takes a paper as reference, leaves it out of its neighbours and warns about unknown keys", () => {
+		const ref = corpus.papers.find((p) => p.included) as (typeof corpus.papers)[number];
+		const { out } = block(`view: neighbors\nreference: ${ref.key.toLowerCase()}\nk: 5`);
+		expect(out.summary).toContain(ref.key);
+		expect(out.markdown.trim().split("\n")).toHaveLength(2 + 1 + 5);
+		expect(out.markdown.split("\n").slice(3).join("\n")).not.toContain(ref.shortName + "]]");
+		expect(block("view: neighbors\nreference: NOPE1234").out.warnings[0]).toMatch(/reference/);
+	});
+
+	it("blockObject keeps reference and k", () => {
+		const o = blockObject({ view: "neighbors", reference: "ABCD1234", k: 8 });
+		expect(o).toEqual({ view: "neighbors", reference: "ABCD1234", k: 8 });
+		expect(parseBlockSpec(o).spec).toMatchObject({ view: "neighbors", reference: "ABCD1234", k: 8 });
+		expect(blockObject({ view: "neighbors", reference: "planned" })).toEqual({ view: "neighbors", k: 15 });
 	});
 });
 

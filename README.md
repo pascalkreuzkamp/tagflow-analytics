@@ -104,7 +104,7 @@ A `tagflow` code block shows a live view of the active project in any note and u
 
 ````markdown
 ```tagflow
-view: matrix              # matrix | gaps | papers | timeline
+view: matrix              # matrix | gaps | papers | timeline | neighbors
 preset: topic_x_features  # or rows: topic / cols: D4
 filter:
   topic: [E1, "!R2"]      # value, code or label; "!" excludes
@@ -113,7 +113,7 @@ filter:
 
 | Key | Meaning |
 | --- | --- |
-| `view` | `matrix`, `gaps`, `papers` (table with links to the notes), `timeline` (chart with table) |
+| `view` | `matrix`, `gaps`, `papers` (table with links to the notes), `timeline` (chart with table), `neighbors` (nearest papers with ✓ / ◐ / ✗ per profile field) |
 | `filter`, `where`, `group`, `search` | Which papers. `where` takes the query language. |
 | `gap` | Gaps view: only these gaps. Papers view: the hits of these gaps. |
 | `base` | `included` (default) or `all` (also excluded and context papers, if loaded) |
@@ -121,9 +121,10 @@ filter:
 | `columns`, `sort`, `limit` | Papers: columns such as `year`, `topic`, `authors`, `venue`, `ai`, any field; `sort`: `year`, `title`, `author`, `key`, `ai` |
 | `list` | Gaps: list the papers under the table |
 | `by`, `grain`, `from`, `max-series` | Timeline |
+| `reference`, `k` | Neighbors: `planned` (default) or the Zotero key of a paper; how many papers (default 15). The filter keys narrow the candidates. |
 | `project`, `caption` | Show the block only for this project; a title line |
 
-You don't have to write blocks by hand: **Copy code block** in the Gaps, Matrix and Timeline tabs copies one with the current settings and global filter.
+You don't have to write blocks by hand: **Copy code block** in the Gaps, Matrix, Timeline and Neighbors tabs copies one with the current settings and global filter.
 
 **Static export:** **Export project overview to Markdown** (command, or **Export** in the project bar) writes `Overview.md` (gaps with hits, every matrix preset, timeline), `Papers.md` and `Timeline by topic.svg` to `Export/` next to the project note. Each export overwrites these files.
 
