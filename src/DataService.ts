@@ -18,7 +18,7 @@ import { Cancelled, FetchTarget, Http, fetchCitations, fetchPaperMeta, s2IdOfInp
 import { zoteroItem } from "./zotero/item";
 import { defaultConfig, parseConfig, serializeConfig } from "./data/config";
 import { ExtractionRecord, LegacyEntry, inferLegacySchema, legacyEntries, sameRecord } from "./data/extraction";
-import { AiScreening, aiScreeningsFromJson, sameAiScreening } from "./data/aiScreening";
+import { AiScreening, aiScreeningsFromJson, resolveScreeningKeys, sameAiScreening, titlesFromJson } from "./data/aiScreening";
 import { ZoteroClient } from "./zotero/ZoteroClient";
 import { extractionNoteHtml, yamlFromNoteHtml } from "./zotero/notes";
 import { runZotflowSync } from "./zotero/sync";
@@ -585,17 +585,21 @@ export class DataService {
 	}
 
 	/** Read AI screening results from a JSON file in the vault. */
-	async readAiScreenings(path: string): Promise<Map<string, AiScreening>> {
-		const text = await this.app.vault.adapter.read(normalizePath(path));
-		return aiScreeningsFromJson(JSON.parse(text));
+	async readAiScreenings(path: string): Promise<{ screenings: Map<string, AiScreening>; titles: Map<string, string> }> {
+		const json: unknown = JSON.parse(await this.app.vault.adapter.read(normalizePath(path)));
+		return { screenings: aiScreeningsFromJson(json), titles: titlesFromJson(json) };
 	}
 
 	/** Which extraction notes get the AI screening, which are unchanged or cannot be written. */
-	planAiScreening(screenings: Map<string, AiScreening>): AiScreeningPlan {
-		const plan: AiScreeningPlan = { update: [], unchanged: [], notSynced: [], withoutNote: [] };
+	planAiScreening(screenings: Map<string, AiScreening>, titles: Map<string, string> = new Map()): AiScreeningPlan {
+		const plan: AiScreeningPlan = { update: [], unchanged: [], notSynced: [], withoutNote: [], unmatched: [], remapped: 0 };
 		const s = this.state;
 		if (!s) return plan;
-		for (const [key, ai] of screenings) {
+		const targets = [...s.notes.values()].map((n) => ({ key: n.meta.zoteroKey, title: n.meta.title, attachments: n.body.attachments.map((a) => a.name) }));
+		const { resolved, unresolved } = resolveScreeningKeys(screenings, targets, titles);
+		plan.unmatched = unresolved;
+		for (const [key, { ai, from }] of resolved) {
+			if (from !== key) plan.remapped++;
 			const ex = s.notes.get(key)?.extraction;
 			if (!ex?.record || !ex.noteKey) plan.withoutNote.push(key);
 			else if (s.pending.has(key) || this.created.has(key)) plan.notSynced.push(key);
@@ -697,6 +701,10 @@ export interface AiScreeningPlan {
 	unchanged: string[];
 	/** Extraction note written but not yet synced back by ZotFlow. */
 	notSynced: string[];
-	/** Not in the corpus or without extraction note. */
+	/** Paper found, but without extraction note. */
 	withoutNote: string[];
+	/** Keys of the file that match no paper (by key, attachment name or title). */
+	unmatched: string[];
+	/** Found through the attachment name or the title instead of the key. */
+	remapped: number;
 }

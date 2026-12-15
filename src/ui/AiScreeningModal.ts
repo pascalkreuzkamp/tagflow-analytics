@@ -7,6 +7,7 @@ import type { AiScreeningPlan } from "../DataService";
 export class AiScreeningModal extends Modal {
 	private path = "";
 	private screenings: Map<string, AiScreening> | null = null;
+	private titles = new Map<string, string>();
 	private error = "";
 
 	constructor(app: App, private plugin: TagFlowPlugin) {
@@ -32,7 +33,9 @@ export class AiScreeningModal extends Modal {
 		this.error = "";
 		if (path) {
 			try {
-				this.screenings = await this.plugin.data.readAiScreenings(path);
+				const r = await this.plugin.data.readAiScreenings(path);
+				this.screenings = r.screenings;
+				this.titles = r.titles;
 				if (!this.screenings.size) this.error = "No AI screening found in this file (expected {KEY: {score, …}} or papers[].ai_style_signals).";
 			} catch (e) {
 				this.error = e instanceof Error ? e.message : String(e);
@@ -64,13 +67,15 @@ export class AiScreeningModal extends Modal {
 		if (this.error) contentEl.createDiv({ cls: "tf-chip tf-chip-warn", text: this.error });
 		if (!this.screenings?.size) return;
 
-		const plan: AiScreeningPlan = this.plugin.data.planAiScreening(this.screenings);
+		const plan: AiScreeningPlan = this.plugin.data.planAiScreening(this.screenings, this.titles);
 		const ul = contentEl.createEl("ul");
 		ul.createEl("li", { text: `${this.screenings.size} papers in the file` });
+		if (plan.remapped) ul.createEl("li", { text: `${plan.remapped} found by attachment name or title (key differs, e.g. after moving libraries)` });
 		ul.createEl("li", { text: `${plan.update.length} notes to update` });
 		ul.createEl("li", { text: `${plan.unchanged.length} already up to date` });
 		if (plan.notSynced.length) ul.createEl("li", { text: `${plan.notSynced.length} not yet synced (sync ZotFlow first): ${plan.notSynced.slice(0, 8).join(", ")}` });
 		if (plan.withoutNote.length) ul.createEl("li", { text: `${plan.withoutNote.length} without extraction note (skipped): ${plan.withoutNote.slice(0, 8).join(", ")}` });
+		if (plan.unmatched.length) ul.createEl("li", { text: `${plan.unmatched.length} not found in the vault (skipped): ${plan.unmatched.slice(0, 8).join(", ")}` });
 		if (!plan.update.length) return;
 
 		const status = contentEl.createDiv({ cls: "tf-muted" });

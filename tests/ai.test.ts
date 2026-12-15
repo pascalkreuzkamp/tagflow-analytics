@@ -73,3 +73,21 @@ describe("AI screening", () => {
 		expect(lines[2]).toContain("0.20 · low");
 	});
 });
+
+describe("AI screening: matching keys", () => {
+	it("finds papers by key, by attachment name and by title", async () => {
+		const { resolveScreeningKeys } = await import("../src/data/aiScreening");
+		const a = parseAiScreening({ score: 0.3 })!;
+		const screenings = new Map([["NEWKEY01", a], ["22F7YEA7", a], ["OLDKEY99", a], ["LOST0000", a]]);
+		const targets = [
+			{ key: "NEWKEY01", title: "One", attachments: [] },
+			{ key: "ZB5WN9I8", title: "Escaping Latent Traps", attachments: ["22F7YEA7.pdf"] },
+			{ key: "ZZZZZZZZ", title: "Planning in 8 Tokens: A Compact Tokenizer", attachments: [] },
+		];
+		const titles = new Map([["OLDKEY99", "Planning in 8 tokens — a compact tokenizer"]]);
+		const { resolved, unresolved } = resolveScreeningKeys(screenings, targets, titles);
+		expect([...resolved.keys()].sort()).toEqual(["NEWKEY01", "ZB5WN9I8", "ZZZZZZZZ"]);
+		expect(resolved.get("ZB5WN9I8")!.from).toBe("22F7YEA7");
+		expect(unresolved).toEqual(["LOST0000"]);
+	});
+});
